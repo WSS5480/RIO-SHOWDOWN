@@ -133,6 +133,35 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 - Canva notes: only about 4 image jobs run at once (the fifth returns "exceeded your credit quota"; wait and retry). Unarmed figures pass the safety filter. Chrome blocks repeated automatic downloads from one site, so store each image in the page's IndexedDB and save them as one pack from a clicked button.
 - Not built yet: server, accounts, live 1v1, friend challenge, ladder, seasons, Turf map, payments.
 
+## 7c. THE REAL GAME — approved plan (Steve, Dec 5 2026: "Too basic. Need a real game." then "All")
+
+Steve's verdict on Build 8: a 3-minute battle plus a six-battle trail is a mini-game. He approved all three layers below. Build them in this order. Read sections 1, 7b and this one before starting.
+
+**Rules that still hold:** nothing is ever bought for power (progress is earned by playing); phone-first; realistic painted look (Canva art, see the Canva notes in 7b); every screen drills down; nothing goes to `main` without "ship it" — `main` auto-deploys to https://rio-showdown.onrender.com.
+
+### Layer 1 — The town and the map (build first)
+1. **Town screen.** A painted frontier town the player owns. Buildings with levels 1–10: Fort (caps everything else), Barracks (soldier levels), Stables (riders), Foundry (cannon, Gatling), Saloon (recruits bandits and heroes), Sawmill, Ranch, Bank. Tap a building for its card: what it does, cost and time to upgrade, what the next level unlocks.
+2. **Resources.** Gold, timber, cattle. Produced over real time by Bank, Sawmill and Ranch (capped by storage so it rewards checking in), and paid out as battle loot.
+3. **Army progress.** Each card has a level (1–10) raised with resources at its building. Levels raise health and damage by a small step (about 6% a level) so skill still matters. New cards unlock from building levels instead of all 18 being open on day one.
+4. **The map.** The Rio Grande Valley as a painted map with about 30 territories from Brownsville up to Rio Grande City (McAllen, Mission, Edinburg, Pharr, Harlingen, Weslaco, South Padre and so on). Each territory is a battle with its own enemy deck, modifiers (night, tough walls, fast enemy energy: the `newMatch` options already exist) and loot. Every fifth territory is a boss fort with a named outlaw. Held territories pay resources daily. The Trail's six battles become the first six territories.
+5. **Coming back.** Daily reward, three daily tasks, a weekly event.
+6. **Saving.** Player progress must live on a server, not only in the phone, so it survives a new phone: accounts by cell number + PIN (Steve's standard), one small JSON row per player read by id (never a whole-table read; see the Oddable lesson in section 6). This needs a web service and a database, which means a Render slot (the account is at its 25-service limit: ask Steve which service to retire or to upgrade the plan).
+
+### Layer 2 — Deeper battles
+1. **Heroes.** Named characters, one per deck, each with a power on a cooldown (for example a Ranger captain who rallies nearby soldiers, an outlaw boss who calls a dynamite wagon).
+2. **More cards**, up to about 30, with separate Ranger and Outlaw soldier art (both sides share art today).
+3. **Terrain that matters.** High ground adds range, cover cuts damage, a ford lets units cross away from the bridges.
+4. **Weather.** Dust storm (short sight), rain (slow movement, damp powder), night.
+5. **Walking animation.** Soldiers currently slide; needs two or three frames per figure.
+
+### Layer 3 — Other people
+1. Live 1v1 against a friend by link, then ranked matchmaking with two-week seasons. The engine in `game.js` is already pure so the server can run it; the server must be authoritative.
+2. Crews (alliances) that hold map territories together, crew chat, war nights.
+3. Needs a paid always-on Render web service with WebSockets.
+
+### Suggested first session
+Town screen with four buildings, the three resources, card levels, and the map with the first ten territories, saved on the phone only. Show Steve that before building accounts and the server.
+
 ## 8. Open items
 
 1. Name — proposals given to Steve Dec 5 2026: "Border Guns", "Rio Showdown", "Lone Star Siege". None checked against the App Store or trademarks yet; check before locking.
@@ -144,6 +173,7 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 ## 9. Change log
 
 - Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Steve on Build 8: "Too basic. Need a real game." He approved the full three-layer plan in section 7c ("All"). No code changed for this entry.
 - Dec 5 2026 — Build 8 (Steve sent a phone screenshot: "widen to the screen", "I don't see the new real look, add more"). The field now fills the phone's width: `fit()` sets `VY`, a top-to-bottom squash (down to 0.7) applied to the ground only, while `sprite()` and `drawTower()` counter-scale so figures and buildings keep their shape; it reads as a tilted camera. The realistic look is on from the first second: golden light from the start (deepening to night), a low sun glow from the west, cloud shadows drifting over the field, birds with shadows, sparkle on the river, chimney smoke from the forts.
 - Dec 5 2026 — Build 7 (Steve: "make it more real and add… show me what you can do"). Realism: the light changes through a match (afternoon, golden hour in the last minute and a half, night in overtime and on night missions) with lantern glow on buildings and gunfire lighting the ground; shadows lengthen at dusk; fallen soldiers stay on the field for about 12 seconds; blowing dust; a slow-motion zoom on the fort that falls; fuller gunshot sound and a wind bed. Added: **The Trail** (six-battle campaign in `TRAIL`, stars saved in `rio-trail`, each battle has its own enemy deck and some have `night`, `hp1` tougher towers or `e1` faster enemy energy via `newMatch` options), a pause menu, and "Your top guns" on the result screen (damage per card from `stats[side].by`).
 - Dec 5 2026 — Live at https://rio-showdown.onrender.com (Render static site `rio-showdown` in MY APPS, auto-deploys from `main`). Hold the Fort is served from `/fort`: `fort_site/` is a copy of that game's built `dist/` (source in WSS5480/HOLD-THE-FORT); rebuild there and copy again to update. Render is at its 25-service limit, which is why it shares this site.
