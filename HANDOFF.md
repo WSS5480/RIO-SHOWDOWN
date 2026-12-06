@@ -1,0 +1,139 @@
+# HANDOFF — Warlords (working title) — standalone live strategy game
+
+Written Dec 5 2026 by the session that built Oddable's Head-to-Head and The Betters Club.
+Build 1 (bot play, one phone, no server) exists. This file is the approved spec and the rules for building it.
+Keep this file in the repo root and update it in the same commit as every change.
+
+## 1. Start here: how Steve works
+
+- Steve (owner) is terse and usually dictates by voice on his phone. Keep replies phone-length, answer first.
+- To-do lists are numbered so he can reply by number, with tappable links and step-by-step instructions.
+- Render settings: give the exact environment variable name, and each value in its own copy box with no stray spaces.
+- When he interjects while you work, keep working unless he says "stop".
+- The session holder is the manager. The manager hires the coders and reviewers and swaps them out itself. All agents run on Opus 5.5. Watch credit burn: don't spawn agents for small jobs.
+- Nothing goes to the live branch without Steve saying "ship it" in that turn. Work on a branch, show him, then ship.
+- When the session gets long, write this file up to date and hand off to a fresh session.
+- UI rules for every app he owns: wrapped cards and pickers, never sideways-scrolling tables; table headers line up with their columns (numbers right, text left); every summary number or tile drills down to its detail with a back button.
+- End every reply with the game link (once it exists), My Apps https://my-apps-management.onrender.com/ and Dev Billing https://dev-billing.onrender.com
+
+## 2. What Steve decided (date, decision, reason)
+
+- Dec 5 2026 — A new game, NOT part of Oddable. Reason: he wants a second product to sell.
+- Dec 5 2026 — A live strategy game that beats the top Apple strategy games by being fair. Reason: players hate pay-to-win, wait timers, fake ads, endless grind and playing with strangers.
+- Dec 5 2026 — Option 3 "Warlords": build Siege Duel (real-time 1v1) first, then add the Turf map. Reason: playable fast, long-term hook later.
+- Dec 5 2026 — Theme: Texas outlaws vs rangers (Wild West, RGV flavor).
+- Dec 5 2026 — Name: not locked. He asked for proposals (see section 8). Use the working title until he picks.
+- Dec 5 2026 — Build order: bot play first, then live 1v1, then ladder and friends.
+
+## 3. Phase 1 spec — Siege Duel
+
+**Match**
+- Portrait arena, two lanes, a river (the Rio Grande) across the middle with two crossings.
+- Each side: 2 corner towers (jail towers) and 1 king tower (the Courthouse for Rangers, the Hideout for Outlaws).
+- 3 minutes. If tied on towers at the buzzer, 1 minute of overtime; first tower down wins. Still tied: lowest-health tower loses.
+- Win: destroy the king tower, or hold more towers at the buzzer.
+
+**Energy**
+- Fills 1 point per second, cap 10. Twice as fast in the last minute and in overtime.
+- Cards cost 2–8. A hand shows 4 cards, with the next card previewed. Deck of 8, cycles.
+
+**Sides**
+- Outlaws and Rangers are looks only (art, colors, voice lines). Stats are identical. A player picks a side as a cosmetic.
+
+**16 launch cards (pick 8)** — every card unlocked and equal strength for everyone
+
+Fighters:
+1. Ranger (cost 3) — solid melee single unit
+2. Riflemen (3) — two ranged shooters, fragile
+3. Blacksmith (5) — slow, huge health, attacks buildings only
+4. Bandits (2) — three fast weak melee
+5. Vaqueros (4) — fast mounted charger, first hit double
+6. Snake-Oil Doc (5) — ranged splash damage
+7. Dynamiter (4) — lobs dynamite, splash, hits ground only
+8. Sawbones (4) — heals friendly units around him, weak attack
+
+Spells:
+9. Powder Keg (4) — area blast, reduced damage to towers
+10. Volley (3) — wide light damage, kills swarms
+11. Blue Norther (4) — freezes everything in the area for 4 seconds
+
+Buildings:
+12. Gatling Gun (4) — ground-targeting turret, 30-second life
+13. Watchtower (5) — long-range turret, hits anything, 35-second life
+14. Saloon (6) — spawns a Bandit every few seconds for 40 seconds
+
+Two more to round out 16:
+15. Sharpshooter (5) — very long range, slow shots, single target
+16. Stampede (6) — spell: a herd runs down one lane, damages and knocks back
+
+Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of matches) before Steve plays, the same way Football Duel was retuned.
+
+**Ways to play**
+1. Bots: easy, medium, hard. Build this first.
+2. Friend challenge by link (and "Text the challenge" button, and a pop-up for the invited player that opens the match — Steve asked for both in Oddable).
+3. Ranked ladder with random match. Seasons last 2 weeks, everyone restarts equal.
+
+**Look and sound**
+- Original cartoon characters. No copies of any existing game's art, names or characters.
+- Hit, explosion and tower-collapse effects. Steve disliked Oddable's first football game for being too plain and too basic: make the action visible and lively from the first build.
+- Announcer is "Bella": Kokoro TTS voice `af_bella` (kokoro-onnx, model files `kokoro-v1.0.onnx` and `voices-v1.0.bin`). Pre-render the lines to audio files ("Tower down!", "Overtime!", "Draw!", win and lose lines).
+
+## 4. Phase 2 spec — Turf map
+
+- A real map of the player's city (start with the RGV: McAllen, Mission, Edinburg, Pharr, Harlingen, Brownsville, South Padre) split into territories.
+- Crews of friends claim a territory by winning duels there.
+- Live war nights, a season leaderboard for who rules the map, reset every 2 weeks.
+
+## 5. Money (never power)
+
+- Free to play. Money buys looks only: tower skins, card art, victory emotes.
+- $4.99 season pass with extra cosmetics and badges.
+- Crew, bar and league tournaments, sold through My Apps.
+- Subscriber sign-up must use Steve's one-subscriber-flow through the My Apps console (repo WSS5480/MY_APPS_MANAGEMENT, live branch `karaoke-bars`), the same as Oddable.
+- No real-money wagering inside the game.
+
+## 6. How to build it
+
+- A web app that installs from a link (PWA), phone-first, portrait.
+- Node server on Render, workspace MY APPS (tea-d9vtr0u1egvs73fd7de0), its own service and its own GitHub repo under WSS5480.
+- The server runs the match (fixed tick, about 10 per second) and sends state over WebSocket. The phone only sends "play card X at spot Y" and draws what the server says. This stops cheating.
+- The match engine is one pure module (no network, no clock of its own) so bots, simulation and tests all use the same code.
+- Client draws on a canvas, interpolating between server ticks.
+- Accounts: cell number + PIN, like Steve's other apps.
+- Storage: its own database, not Oddable's `oddable_sync` table. Lesson from Dec 5: Oddable went down because bulk reads pulled a 34 MB table. Never read a whole table; read by id or by a narrow filter, and never store growing logs in the same table as player rows.
+- Tests: an engine test file and a server test file from the first commit. Run them before every commit.
+- On Render, a free web service sleeps; a live game needs a paid instance so matches don't drop.
+
+## 7. Lessons from the Oddable games (same owner, same phone)
+
+- Record demo videos with Playwright at 390x844 and scale up; Playwright records CSS pixels.
+- Check every screen at phone width before showing Steve.
+- Game links must open straight into the match for an invited player.
+- After creating something (a group, a match), go straight to the next screen he needs; he reported it when the rules screen did not open by itself.
+- Apple App Store later needs a native wrapper, an Apple Developer account ($99/yr) and Apple review. Not in Phase 1.
+
+## 7b. What exists now (Build 1, Dec 5 2026)
+
+- `game.js` — the match engine and the three bots. Pure (no DOM, clock or network), so the future server runs the same file.
+- `game.test.js` — `node game.test.js`: 28 checks plus bot-vs-bot balance runs (300 hard-v-hard matches). Run before every commit.
+- `app.html` — the phone screens: home, side picker, deck builder, match (canvas), result, record with drill-down, how to play.
+- `snd/` + `voice.py` — Bella's announcer lines (Kokoro `af_bella`).
+- `build.js` — `node build.js` writes `dist/index.html`, one self-contained file (engine + sounds inlined).
+- `shot.js` — Playwright run at 390 px wide that plays a match and saves screenshots; look at them before showing Steve.
+- Published for Steve to play as a Claude artifact titled "Rio Showdown" (working title, his pick still open).
+- Changed from the spec: energy fills 1 point every 2 seconds (1 per second was too frantic on a phone); tower health 1,400 and king 2,500 after simulation; all units are ground units.
+- Balance from the last run: sides 146–154, no draws, card win rates 40%–61% (Blacksmith highest, Sawbones lowest). About half of hard-v-hard matches reach overtime: consider more offense.
+- Not built yet: server, accounts, live 1v1, friend challenge, ladder, seasons, Turf map, payments.
+
+## 8. Open items
+
+1. Name — proposals given to Steve Dec 5 2026: "Border Guns", "Rio Showdown", "Lone Star Siege". None checked against the App Store or trademarks yet; check before locking.
+2. GitHub repo and Render service do not exist yet.
+3. Database choice (new Supabase project vs Render Postgres) not made.
+4. Card balance numbers not set.
+5. Art style sample not yet shown to Steve.
+
+## 9. Change log
+
+- Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Build 1: engine, bots, tests, phone screens, Bella lines. Bot play only, runs fully on the phone.
