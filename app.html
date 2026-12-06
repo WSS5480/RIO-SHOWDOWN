@@ -104,7 +104,7 @@ ol.how li{margin-bottom:6px}
     <button class="btn" id="bDeck">My deck <small id="deckS"></small></button>
     <button class="btn" id="bRec">My record <small id="recS"></small></button>
     <button class="btn ghost" id="bHow">How to play <small>30 seconds</small></button>
-    <div class="sub" style="font-size:12px">Every card is unlocked and equal. Skill wins. · Build 2</div>
+    <div class="sub" style="font-size:12px">Every card is unlocked and equal. Skill wins. · Build 3</div>
   </div>
 </div>
 
@@ -168,6 +168,8 @@ ol.how li{margin-bottom:6px}
 'use strict';
 var G = Game, C = G.CARDS, W = G.W, H = G.H, PAD = 2.1;
 var SND = /*SND*/{};
+var ART = /*ART*/{}, IMG = {};
+Object.keys(ART).forEach(function(k){ var i = new Image(); i.onload = function(){ IMG[k] = i; if (typeof S !== 'undefined' && S) makeBg(); }; i.src = ART[k]; });
 var $ = function(id){ return document.getElementById(id); };
 var TEAM = [
   { name:'Rangers', light:'#7fb2f2', body:'#3f78c4', dark:'#22477d', hat:'#ecdcb2', hatD:'#b89f68', flag:'#4d8fe6' },
@@ -512,6 +514,16 @@ function makeBg(){
   bg = document.createElement('canvas'); bg.width = cv.width; bg.height = cv.height;
   var c = bg.getContext('2d'), u = U, R = G.rng(bgSeed), i, top = -PAD, ht = H + PAD;
   c.translate(0, PAD*u);
+  if (IMG.field) {
+    var ppu = IMG.field.width / W, y0 = G.RIVER - (IMG.field.height / 2) / ppu;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(IMG.field, 0, y0*u, W*u, IMG.field.height / ppu * u);
+    c.fillStyle = teamOf(1).body + '10'; c.fillRect(0, top*u, W*u, (G.RIVER - G.BANK - top)*u);
+    c.fillStyle = teamOf(0).body + '10'; c.fillRect(0, (G.RIVER + G.BANK)*u, W*u, H*u);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    var vg0 = c.createRadialGradient(bg.width/2, bg.height/2, bg.height*0.3, bg.width/2, bg.height/2, bg.height*0.72); vg0.addColorStop(0, 'rgba(0,0,0,0)'); vg0.addColorStop(1, 'rgba(30,14,4,0.45)'); c.fillStyle = vg0; c.fillRect(0, 0, bg.width, bg.height);
+    return;
+  }
   var g = c.createLinearGradient(0, top*u, 0, H*u); g.addColorStop(0, '#c9944f'); g.addColorStop(0.45, '#e4c080'); g.addColorStop(0.55, '#e4c080'); g.addColorStop(1, '#d2a360');
   c.fillStyle = g; c.fillRect(0, top*u, W*u, ht*u);
   for (i = 0; i < 46; i++) { c.fillStyle = R() < 0.5 ? 'rgba(125,80,35,0.07)' : 'rgba(255,240,200,0.08)'; c.beginPath(); c.ellipse(R()*W*u, (top + R()*ht)*u, (0.8 + R()*2.4)*u, (0.3 + R()*0.8)*u, R()*3, 0, 7); c.fill(); }
@@ -576,7 +588,7 @@ function draw(){
   // placement overlay
   if (sel >= 0) {
     var k0 = S.hand[0][sel];
-    if (C[k0].type !== 'spell') { c.fillStyle = 'rgba(179,38,30,0.28)'; c.fillRect(0, -PAD*u, W*u, (G.RIVER + 1.6 + PAD)*u); c.strokeStyle = '#fffc'; c.setLineDash([u*0.3, u*0.3]); c.lineWidth = u*0.07; c.beginPath(); c.moveTo(0, (G.RIVER + 1.6)*u); c.lineTo(W*u, (G.RIVER + 1.6)*u); c.stroke(); c.setLineDash([]); }
+    if (C[k0].type !== 'spell') { c.fillStyle = 'rgba(179,38,30,0.28)'; c.fillRect(0, -PAD*u, W*u, (G.RIVER + G.EDGE + PAD)*u); c.strokeStyle = '#fffc'; c.setLineDash([u*0.3, u*0.3]); c.lineWidth = u*0.07; c.beginPath(); c.moveTo(0, (G.RIVER + G.EDGE)*u); c.lineTo(W*u, (G.RIVER + G.EDGE)*u); c.stroke(); c.setLineDash([]); }
   }
   // ground fx
   fx.forEach(function(f){
@@ -651,6 +663,23 @@ function draw(){
 function bar(c, x, y, w, p, T){ var h = U*0.24; c.fillStyle = '#1b120c'; rr(c, x - w/2 - 1, y - 1, w + 2, h + 2, h*0.5); c.fill(); c.fillStyle = p > 0.5 ? T.flag : p > 0.25 ? '#f0b63a' : '#ff5a3c'; rr(c, x - w/2, y, Math.max(h, w*p), h, h*0.5); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x - w/2 + h*0.3, y + h*0.15, Math.max(0, w*p - h*0.6), h*0.25); }
 function drawTower(c, e, x, y, u, T, gt, fl){
   var k = e.kind === 'king', R = e.r*u, hpP = Math.max(0, e.hp)/e.max, i;
+  if (IMG.tower && IMG.fort) {
+    var im = k ? IMG.fort : IMG.tower, sw = (k ? 4.3 : 2.4)*u, sh = sw*im.height/im.width, cy = y - (k ? 0.1 : 0.45)*u;
+    c.strokeStyle = T.flag; c.lineWidth = u*0.16; c.globalAlpha = 0.85; rr(c, x - sw/2 - u*0.12, cy - sh/2 - u*0.12, sw + u*0.24, sh + u*0.24, u*0.3); c.stroke(); c.globalAlpha = 1;
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = u*0.5; c.shadowOffsetX = u*0.3; c.shadowOffsetY = u*0.35;
+    c.translate(x, cy); if (k && e.side === 0) c.rotate(Math.PI); c.drawImage(im, -sw/2, -sh/2, sw, sh); c.restore();
+    if (hpP < 0.6) { c.fillStyle = 'rgba(15,8,2,' + (hpP < 0.3 ? 0.4 : 0.2) + ')'; rr(c, x - sw/2, cy - sh/2, sw, sh, u*0.2); c.fill(); }
+    if (fl > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,' + (0.3*fl) + ')'; rr(c, x - sw/2, cy - sh/2, sw, sh, u*0.2); c.fill(); c.globalCompositeOperation = 'source-over'; }
+    var fx0 = x, fy0 = cy - (k ? 0 : sh*0.12), fs = (k ? 1.5 : 1.0)*u, wv = Math.sin(gt*5 + x)*0.08;
+    c.strokeStyle = '#1b120c'; c.lineWidth = u*0.1; c.beginPath(); c.moveTo(fx0, fy0); c.lineTo(fx0, fy0 - fs); c.stroke();
+    c.fillStyle = T.flag; c.beginPath(); c.moveTo(fx0, fy0 - fs); c.quadraticCurveTo(fx0 + fs*0.45, fy0 - fs*(0.98 + wv), fx0 + fs*0.85, fy0 - fs*0.75); c.lineTo(fx0, fy0 - fs*0.5); c.closePath(); c.fill(); ink(c, u);
+    if (k) { if (T === TEAM[0]) star(c, fx0 + fs*0.3, fy0 - fs*0.76, fs*0.16, '#ffd95a'); }
+    var bw = (k ? 3.4 : 2.3)*u, by2 = cy + sh/2 + u*0.12, bh = u*0.46;
+    c.fillStyle = '#1b120c'; rr(c, x - bw/2 - 1, by2 - 1, bw + 2, bh + 2, bh*0.4); c.fill();
+    c.fillStyle = hpP > 0.5 ? T.flag : hpP > 0.25 ? '#f0b63a' : '#ff5a3c'; rr(c, x - bw/2, by2, Math.max(bh*0.6, bw*hpP), bh, bh*0.4); c.fill();
+    c.fillStyle = '#fff'; c.font = '800 ' + (u*0.4) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = u*0.08; c.strokeStyle = '#1b120c'; c.strokeText(Math.max(0, Math.ceil(e.hp)), x, by2 + bh*0.55); c.fillText(Math.max(0, Math.ceil(e.hp)), x, by2 + bh*0.55); c.textBaseline = 'alphabetic';
+    return;
+  }
   c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x + R*0.25, y + R*0.3, R*1.45, R*0.55, 0, 0, 7); c.fill();
   // stone base
   var sg = c.createLinearGradient(x - R, 0, x + R, 0); sg.addColorStop(0, '#b3aa9a'); sg.addColorStop(0.55, '#8f877a'); sg.addColorStop(1, '#5f594f');
@@ -695,7 +724,7 @@ function tryPlace(p){
   var key = S.hand[0][sel], c = C[key];
   if (S.energy[0] < c.cost) { tip('Not enough energy yet'); sfx.no(); ghost = null; return; }
   var y = p.y;
-  if (c.type !== 'spell' && y < G.RIVER + 1.6) { if (y > G.RIVER - 1.5) y = G.RIVER + 1.6; else { tip('Troops go on your side of the river'); sfx.no(); ghost = null; return; } }
+  if (c.type !== 'spell' && y < G.RIVER + G.EDGE) { if (y > G.RIVER - G.EDGE) y = G.RIVER + G.EDGE; else { tip('Troops go on your side of the river'); sfx.no(); ghost = null; return; } }
   var x = Math.max(0.6, Math.min(W - 0.6, p.x)); y = Math.max(0.6, Math.min(H - 0.6, y));
   var ev = [], err = G.play(S, 0, sel, x, y, ev);
   if (err) { sfx.no(); return; }

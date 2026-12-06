@@ -5,7 +5,7 @@
   else root.Game = factory();
 })(this, function () {
   'use strict';
-  var W = 18, H = 32, RIVER = 16, BR = [4.5, 13.5], DT = 0.1, BANK = 1.2;
+  var W = 18, H = 32, RIVER = 16, BR = [4.5, 13.5], DT = 0.1, BANK = 2.2, EDGE = BANK + 0.4;
   var MATCH = 180, OT = 60, EMAX = 10, ERATE = 0.5;
 
   // type: troop | spell | bldg
@@ -73,7 +73,7 @@
     var c = CARDS[key];
     if (!c || !(x >= 0.5 && x <= W - 0.5 && y >= 0.5 && y <= H - 0.5)) return false;
     if (c.type === 'spell') return true;
-    return side === 0 ? y >= RIVER + 1.6 : y <= RIVER - 1.6;
+    return side === 0 ? y >= RIVER + EDGE : y <= RIVER - EDGE;
   }
 
   function spawn(s, side, key, x, y) {
@@ -312,7 +312,7 @@
     function go(i, x, y) {
       x = Math.max(0.6, Math.min(W - 0.6, x)); y = Math.max(0.6, Math.min(H - 0.6, y));
       var c = CARDS[hand[i]];
-      if (c.type !== 'spell') y = side === 0 ? Math.max(RIVER + 1.7, y) : Math.min(RIVER - 1.7, y);
+      if (c.type !== 'spell') y = side === 0 ? Math.max(RIVER + EDGE + 0.1, y) : Math.min(RIVER - EDGE - 0.1, y);
       return play(s, side, i, x, y, ev) === null;
     }
     var foes = [], friends = [], i, e;
@@ -399,6 +399,6 @@
     }
   }
 
-  return { W: W, H: H, RIVER: RIVER, BR: BR, DT: DT, BANK: BANK, CARDS: CARDS, KEYS: KEYS, DEFAULT_DECK: DEFAULT_DECK, TOWER: TOWER, KING: KING,
+  return { W: W, H: H, RIVER: RIVER, BR: BR, DT: DT, BANK: BANK, EDGE: EDGE, CARDS: CARDS, KEYS: KEYS, DEFAULT_DECK: DEFAULT_DECK, TOWER: TOWER, KING: KING,
     rng: rng, validDeck: validDeck, newMatch: newMatch, canPlace: canPlace, play: play, step: step, towers: towers, makeBot: makeBot, botStep: botStep };
 });

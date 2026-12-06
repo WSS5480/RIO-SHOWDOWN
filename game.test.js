@@ -43,7 +43,7 @@ ok(!wet, 'ranger used the bridge');
 
 // blacksmith ignores units
 s = G.newMatch(null, null, 3); s.energy = [10, 10]; s.hand[0][0] = 'smith'; s.hand[1][0] = 'bandits';
-G.play(s, 0, 0, 4.5, 18); G.play(s, 1, 0, 4.5, 14);
+G.play(s, 0, 0, 4.5, 19); G.play(s, 1, 0, 4.5, 13);
 let smithHitUnit = false;
 for (let i = 0; i < 300; i++) G.step(s).forEach(e => { if (e.e === 'atk' && e.c === 'smith' && e.ty > 8) smithHitUnit = true; });
 ok(!smithHitUnit, 'blacksmith only hits buildings');
@@ -65,7 +65,7 @@ ok(r.y !== y0, 'unit thaws');
 
 // field cannon outranges a tower and its shell lands later
 s = G.newMatch(null, null, 3); s.energy[0] = 10; s.hand[0][0] = 'cannon';
-G.play(s, 0, 0, 4.5, 17.7);
+G.play(s, 0, 0, 4.5, 18.7);
 const tw2 = s.ents.find(e => e.side === 1 && e.kind === 'tower' && e.x === 4.5);
 let fired = 0, landed = 0;
 for (let i = 0; i < 200 && tw2.hp === G.TOWER.hp; i++) G.step(s).forEach(e => { if (e.e === 'atk' && e.c === 'cannon') fired = s.t; if (e.e === 'boom') landed = s.t; });

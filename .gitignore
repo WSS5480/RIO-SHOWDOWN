@@ -1,3 +1,5 @@
 node_modules
 *.png
 snd/*.wav
+art/*_src.png
+art/field.png
