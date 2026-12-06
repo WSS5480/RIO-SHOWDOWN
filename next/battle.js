@@ -32,14 +32,42 @@
       var L = this.load;
       L.image('field', 'art/field.jpg'); L.image('tower', 'art/tower.webp'); L.image('fort', 'art/fort.webp'); L.image('saloon', 'art/saloon.webp');
       Object.keys(G.CARDS).forEach(function (k) { if (G.CARDS[k].type === 'troop' || k === 'gatling') L.image('u_' + k, 'art/units/' + k + '.webp'); });
+      (window.BART || []).forEach(function (f) { L.image('b_' + f.replace(/\.[^.]+$/, ''), 'art/battle/' + f); });
+      L.image('b_saloon', 'art/town/saloon.webp');
       A.preload(this);
+    },
+    // painted props in art/battle replace the code-drawn ones by name (wagon.webp -> 'wagon', icon_keg.webp -> 'ic_keg' ...)
+    swapProps: function () {
+      var sc = this, MAP = { dynamite: 'dstick', cannonball: 'ball' };
+      (window.BART || []).forEach(function (f) {
+        var n = f.replace(/\.[^.]+$/, ''), key = MAP[n] || n.replace(/^icon_/, 'ic_');
+        if (/^(tower|fort)(_ruin)?$/.test(n) || !sc.textures.exists(key) || !sc.textures.exists('b_' + n)) return;
+        sc.textures.remove(key); sc.textures.renameTexture('b_' + n, key);
+      });
+    },
+    // fit a prop to a size in screen px by its long side, whatever the art's resolution
+    fitPx: function (o, px) { var t = o.frame; o.setScale(px / Math.max(t.width, t.height)); return o; },
+    // fort.webp flies a painted Texas flag: paint it out (our animated team flag goes on the same pole)
+    cleanFort: function () {
+      if (!this.textures.exists('b_fort')) return;
+      var src = this.textures.get('b_fort').getSourceImage(), W = src.width, H = src.height;
+      TEX.mk(this, 'b_fort_clean', W, H, function (c) {
+        c.drawImage(src, 0, 0);
+        var x0 = Math.round(W * 0.68), x1 = Math.round(W * 0.82), y1 = Math.round(H * 0.18), d = c.getImageData(x0, 0, x1 - x0, y1), p = d.data, w = x1 - x0;
+        for (var i = 0; i < p.length; i += 4) {
+          var r = p[i], g = p[i + 1], b = p[i + 2], y = (i / 4 / w) | 0, cloth = (r > 120 && g < 90 && b < 90) || (b > r + 20 && b > 60) || (r > 170 && g > 160 && b > 140);
+          if (!cloth && !(y < H * 0.115 && (i / 4) % w > W * 0.008)) continue;
+          if (y < H * 0.115) p[i + 3] = 0; else { p[i] = 112; p[i + 1] = 78; p[i + 2] = 46; } // sky -> clear, over the palisade -> stake brown
+        }
+        c.putImageData(d, x0, 0);
+      });
     },
 
     create: function () {
       var sc = this;
       document.getElementById('boot').style.display = 'none';
       this.VW = this.scale.width / Q; this.VH = this.scale.height / Q;
-      TEX.make(this); A.setup(this);
+      TEX.make(this); this.swapProps(); this.cleanFort(); A.setup(this);
       this.makeFieldTex();
       // layers: world (shaken) and ui (steady)
       var L = this.L = {};
@@ -53,14 +81,16 @@
       this.buildAmbient();
       this.buildHud();
       this.setupInput();
-      this.pool = {}; this.txtPool = [];
+      this.pool = {}; this.txtPool = []; this.fxk = 1; this.qLevel = 0; this.qT = { n: 0, sum: 0, bad: 0, t0: 0, last: 0, cool: 0 };
       this.phase = 'title'; this.speed = 1; this.freeze = 0; this.simAcc = 0; this.gt = 0; this.diff = QS.get('bot') || 'medium';
       this.attract = !QS.has('noattract'); // a bot-vs-bot battle plays behind the title
       this.newMatch();
       this.showTitle();
       this.fpsT = txt(this, 4, this.VH - 4, '', 10, { ox: 0, oy: 1, st: 2 }).setVisible(QS.has('fps')); this.L.ui.add(this.fpsT);
       window.__rs = this.debugApi();
-      this.scale.on('resize', function () { location.reload(); });
+      // FIT letterboxes small size changes (phone address bar); only a real rotation outside a match relays out the page
+      var w0 = window.innerWidth;
+      this.scale.on('resize', function () { if (!sc.resizing && sc.phase !== 'play' && Math.abs(window.innerWidth - w0) > w0 * 0.25) location.reload(); });
     },
 
     // ------------------------------------------------------------------ geometry
@@ -143,6 +173,8 @@
       this.bars = this.add.graphics(); L.bars.add(this.bars);
       this.fires = [];
     },
+    // particle burst scaled by the quality level (fxk 1 -> 0.5 -> 0.35)
+    burst: function (k, n, x, y) { n = Math.max(1, Math.round(n * this.fxk)); this.P[k].explode(n, x, y); },
     img: function (layer, tex) {
       var p = this.pool[tex] || (this.pool[tex] = []), o = null;
       for (var i = 0; i < p.length; i++) if (!p[i].visible) { o = p[i]; break; }
@@ -274,7 +306,7 @@
       var big = 0;
       this.vis.forEach(function (v) {
         var d = v.lastHp - Math.max(0, v.e.hp);
-        if (d > 0.5) { v.fig.hit(d); v.hitT = 0; if (d >= 100) sc.dmgNum(sc.X(v.cx), sc.Y(v.cy) - v.fig.head * 0.9, d, v.e.side); big = Math.max(big, d); }
+        if (d > 0.5) { v.fig.hit(d); v.hitT = 0; if (d >= 100) sc.dmgNum(sc.X(v.cx), sc.Y(v.cy) - v.fig.top * 0.9, d, v.e.side); big = Math.max(big, d); }
       });
       this.towersV.forEach(function (t) {
         var d = t.lastHp - Math.max(0, t.e.hp);
@@ -327,8 +359,8 @@
       }
       if (C.type === 'spell') {
         if (e.c === 'keg') {
-          var k = this.img(this.L.fx, 'keg').setPosition(x, y - 120).setScale(1.3);
-          this.tweens.add({ targets: k, y: y, scale: 0.9, duration: 170, ease: 'Quad.easeIn', onComplete: function () { k.setVisible(false); sc.explode(x, y, C.radius, 1.6); } });
+          var k = this.fitPx(this.img(this.L.fx, 'keg').setPosition(x, y - 120), this.ux * 2.4);
+          this.tweens.add({ targets: k, y: y, scale: k.scale * 0.75, duration: 170, ease: 'Quad.easeIn', onComplete: function () { k.setVisible(false); sc.explode(x, y, C.radius, 1.6); } });
           SFX.play('whistle');
         } else if (e.c === 'volley') this.volley(x, y, C.radius, e.side);
         else if (e.c === 'norther') this.norther(x, y, C.radius);
@@ -342,7 +374,7 @@
       var ring = this.img(this.L.ground, 'ring').setPosition(x, y + r * 0.1).setTint(0xe8c890).setAlpha(0.8);
       ring.setDisplaySize(r * 0.6, r * 0.36);
       this.fadeOut(ring, { displayWidth: r * 2.6, displayHeight: r * 1.5, alpha: 0, duration: 380, ease: 'Cubic.easeOut' });
-      this.P.dust.explode(5 + (r / 8 | 0), x, y + r * 0.1);
+      this.burst('dust', 5 + (r / 8 | 0), x, y + r * 0.1);
       if ({ smith: 1, cannon: 1, gatling: 1, vaqueros: 1 }[fig.c]) this.shake(90, 0.0025);
       SFX.play('drop');
     },
@@ -366,7 +398,7 @@
       if (e.ft) {
         var tex = e.c === 'doc' ? 'bottle' : e.c === 'dyna' ? 'dstick' : 'ball', h = e.c === 'cannon' ? 3.4 : 2.2;
         this.proj(tex, m.x, m.y, tx, ty, e.ft, h * this.ux, e.c);
-        if (e.c === 'cannon') { this.muzzle(m.x, m.y, m.a, 2.2); this.P.smoke.explode(4, m.x, m.y); this.P.dust.explode(4, v.fig.x, v.fig.y); this.shake(110, 0.003); SFX.play('cannon'); }
+        if (e.c === 'cannon') { this.muzzle(m.x, m.y, m.a, 2.2); this.burst('smoke', 4, m.x, m.y); this.burst('dust', 4, v.fig.x, v.fig.y); this.shake(110, 0.003); SFX.play('cannon'); }
         else SFX.play('throw');
         return;
       }
@@ -388,14 +420,14 @@
       this.tweens.add({ targets: t, alpha: 0, delay: Math.max(50, d * 0.35) - 30, duration: 40 });
     },
     impact: function (x, y, s, melee) {
-      this.P.spark.explode(melee ? 4 : 3 + (s * 3 | 0), x, y);
-      this.P.dust.explode(melee ? 3 : 2, x, y);
+      this.burst('spark', melee ? 4 : 3 + (s * 3 | 0), x, y);
+      this.burst('dust', melee ? 3 : 2, x, y);
       var f = this.img(this.L.fx, 'flash').setPosition(x, y).setBlendMode(Phaser.BlendModes.ADD).setScale(0.12 * s).setAlpha(0.9).setRotation(Math.random() * TAU);
       this.fadeOut(f, { scale: 0.28 * s, alpha: 0, duration: 110 });
     },
     proj: function (tex, x0, y0, x1, y1, ft, h, c) {
       var img = this.img(this.L.fx, tex).setDepth(1), sh = this.img(this.L.ground, 'shadow').setAlpha(0.4).setDisplaySize(14, 6);
-      if (tex === 'ball') img.setScale(0.75); else img.setScale(0.8);
+      this.fitPx(img, tex === 'ball' ? this.ux * 0.75 : this.ux * 1.15);
       var simT = this.s.t;
       this.projs.push({ img: img, sh: sh, x0: x0, y0: y0, x1: x1, y1: y1, t0: simT, t1: simT + ft, h: h, c: c, spin: (Math.random() < 0.5 ? -1 : 1) * 14 });
     },
@@ -403,9 +435,9 @@
       var x = this.X(e.x), y = this.Y(e.y), sc = this;
       var mk = this.img(this.L.ground, 'ringthin').setPosition(x, y).setTint(0xff4a2a).setAlpha(0.9).setDisplaySize(this.ux * 2.4, this.ux * 1.5);
       this.tweens.add({ targets: mk, displayWidth: this.ux * 1.2, displayHeight: this.ux * 0.75, duration: Math.max(200, (e.at - this.s.t) * 1000), onComplete: function () { mk.setVisible(false); } });
-      var img = this.img(this.L.fx, 'ball'), sh = this.img(this.L.ground, 'shadow').setAlpha(0.35);
+      var img = this.fitPx(this.img(this.L.fx, 'ball'), this.ux * 0.75), sh = this.img(this.L.ground, 'shadow').setAlpha(0.35);
       var sx = x + (this.s.t % 2 ? 1 : -1) * this.ux * 2;
-      this.projs.push({ img: img, sh: sh, x0: sx, y0: y + this.VH * 0.55 * (e.y > G.RIVER ? 1 : -1), x1: x, y1: y, t0: this.s.t, t1: e.at, h: this.ux * 7, c: 'barrage', spin: 0, sky: 1 });
+      this.projs.push({ bs: img.scale, img: img, sh: sh, x0: sx, y0: y + this.VH * 0.55 * (e.y > G.RIVER ? 1 : -1), x1: x, y1: y, t0: this.s.t, t1: e.at, h: this.ux * 7, c: 'barrage', spin: 0, sky: 1 });
       SFX.play('whistle');
     },
     updProjs: function (simT) {
@@ -414,7 +446,7 @@
         var x = lerp(p.x0, p.x1, k), y = lerp(p.y0, p.y1, k), z = Math.sin(k * PI) * p.h;
         if (p.sky) { z = (1 - k) * p.h; y = lerp(p.y0, p.y1, Math.pow(k, 0.35)); }
         p.img.setPosition(x, y - z).setRotation(p.img.rotation + p.spin * 0.016);
-        if (p.sky) p.img.setScale(0.7 + (1 - k) * 0.9);
+        if (p.sky) p.img.setScale(p.bs * (0.9 + (1 - k) * 1.2));
         p.sh.setPosition(x, y + 3).setDisplaySize(10 + 10 * (1 - z / (p.h + 1)), 5 + 4 * (1 - z / (p.h + 1))).setAlpha(0.15 + 0.35 * k);
         if (p.c === 'cannon' || p.c === 'barrage') { if (Math.random() < 0.6) this.P.smoke.emitParticleAt(x, y - z, 1); }
         if (p.c === 'dyna' && Math.random() < 0.7) this.P.spark.emitParticleAt(x, y - z, 1);
@@ -429,7 +461,7 @@
       var fl2 = this.img(this.L.fx, 'flash').setPosition(x, y).setBlendMode(ADD).setTint(0xffe6a0).setDisplaySize(R * 1.5, R * 1.5).setRotation(Math.random() * TAU);
       this.fadeOut(fl2, { displayWidth: R * 3.2, displayHeight: R * 3.2, alpha: 0, duration: 160 });
       // 2 fireball: solid billows that swell, cool to red-brown and lift
-      var nb = power > 2 ? 9 : power > 1.2 ? 7 : 5;
+      var nb = Math.max(3, Math.round((power > 2 ? 9 : power > 1.2 ? 7 : 5) * this.fxk));
       for (i = 0; i < nb; i++) {
         var a = Math.random() * TAU, d = (0.25 + Math.random() * 0.6) * R * (i ? 1 : 0), sz = R * (i ? 0.7 + Math.random() * 0.6 : 1.3);
         var f = this.img(this.L.fx, 'fireball').setPosition(x + Math.cos(a) * d * 0.5, y + Math.sin(a) * d * 0.4).setRotation(Math.random() * TAU).setDisplaySize(sz * 0.25, sz * 0.25).setDepth(2);
@@ -446,12 +478,12 @@
       var ring2 = this.img(this.L.ground, 'ring').setPosition(x, y + R * 0.1).setTint(0xb89060).setAlpha(0.85).setDisplaySize(R * 0.6, R * 0.38);
       this.fadeOut(ring2, { displayWidth: R * 4.4, displayHeight: R * 2.8, alpha: 0, duration: 700, ease: 'Cubic.easeOut' });
       // 4 sparks, debris, embers, dust
-      this.P.spark.explode(Math.round(16 * power + 8), x, y);
-      this.P.debris.explode(Math.round(8 * power + 4), x, y);
-      this.P.ember.explode(Math.round(6 * power), x, y);
-      this.P.dust.explode(Math.round(10 * power), x, y + R * 0.2);
+      this.burst('spark', Math.round(16 * power + 8), x, y);
+      this.burst('debris', Math.round(8 * power + 4), x, y);
+      this.burst('ember', Math.round(6 * power), x, y);
+      this.burst('dust', Math.round(10 * power), x, y + R * 0.2);
       // 5 thick smoke that billows up after the fire
-      var np = power > 2 ? 7 : power > 1.2 ? 5 : 3;
+      var np = Math.max(2, Math.round((power > 2 ? 7 : power > 1.2 ? 5 : 3) * this.fxk));
       for (i = 0; i < np; i++) {
         var pa = Math.random() * TAU, pd = Math.random() * R * 0.6, ps = R * (1 + Math.random() * 0.8);
         var pf = this.img(this.L.smoke, 'puff').setPosition(x + Math.cos(pa) * pd, y + Math.sin(pa) * pd * 0.7).setRotation(Math.random() * TAU).setDisplaySize(ps * 0.4, ps * 0.4).setAlpha(0);
@@ -468,7 +500,7 @@
       this.fadeOut(g, { displayWidth: R * 2.4, displayHeight: R * 1.8, alpha: 0, duration: 380 });
       var ring = this.img(this.L.fx, 'ring').setPosition(x, y).setTint(0xb0ff80).setAlpha(0.8).setDisplaySize(R * 0.3, R * 0.2);
       this.fadeOut(ring, { displayWidth: R * 2.2, displayHeight: R * 1.4, alpha: 0, duration: 360 });
-      this.P.green.explode(18, x, y); this.P.smoke.explode(2, x, y);
+      this.burst('green', 18, x, y); this.burst('smoke', 2, x, y);
       var st = this.decal('stain', x, y, R * 1.6, R * 1); st.setTint(0x3a8a20);
       SFX.play('glass'); this.shake(80, 0.0018);
     },
@@ -478,7 +510,7 @@
         sc.time.delayedCall(i * 16 + Math.random() * 40, function () {
           var a = Math.random() * TAU, d = Math.sqrt(Math.random()) * R, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d * 0.85;
           var sy = side === 0 ? sc.VH + 20 : -20; sc.tracer(px - (px - x) * 0.3 + (Math.random() - 0.5) * 60, sy, px, py, 1.4);
-          sc.time.delayedCall(70, function () { sc.P.dust.explode(2, px, py); sc.P.spark.explode(2, px, py); });
+          sc.time.delayedCall(70, function () { sc.burst('dust', 2, px, py); sc.burst('spark', 2, px, py); });
         });
       })(i);
       this.time.delayedCall(140, function () { sc.shake(160, 0.003); });
@@ -490,7 +522,7 @@
       this.fadeOut(g, { displayWidth: R * 2.6, displayHeight: R * 2.1, alpha: 0, duration: 600 });
       var ring = this.img(this.L.fx, 'ring').setPosition(x, y).setTint(0xdff4ff).setDisplaySize(R * 0.2, R * 0.15);
       this.fadeOut(ring, { displayWidth: R * 2.3, displayHeight: R * 1.6, alpha: 0, duration: 520 });
-      this.P.frost.explode(36, x, y);
+      this.burst('frost', 36, x, y);
       var ic = this.decal('ice', x, y, R * 1.8, R * 1.3); ic.setAlpha(0.5).setBlendMode(ADD).setTint(0xcfefff);
       this.time.delayedCall(3800, function () { ic.setVisible(false); });
       SFX.play('ice'); this.shake(120, 0.002);
@@ -505,8 +537,8 @@
     unitDie: function (v) {
       var f = v.fig, x = f.x === undefined ? this.X(v.cx) : f.x, y = f.y === undefined ? this.Y(v.cy) : f.y;
       f.die(); if (f.q3) this.corpses.push(f);
-      this.P.dust.explode(6, x, y);
-      if (v.e.kind === 'bldg') { this.explode(x, y, 1.2, 0.9); this.P.debris.explode(10, x, y); }
+      this.burst('dust', 6, x, y);
+      if (v.e.kind === 'bldg') { this.explode(x, y, 1.2, 0.9); this.burst('debris', 10, x, y); }
       else {
         this.decal('stain', x, y, f.foot * 1.2, f.foot * 0.7); SFX.play('hit');
         if (!f.q3 && !{ cannon: 1, gatling: 1, smith: 1 }[v.e.c]) { // the hat goes flying
@@ -562,10 +594,10 @@
       this.time.delayedCall(last ? 2000 : 1150, function () { if (sc.phase === 'result') return; sc.cam.pan(sc.VW / 2, sc.VH / 2, 500, 'Sine.easeInOut', true); sc.cam.zoomTo(Q, 500, 'Sine.easeInOut', true); });
       this.explode(x, y - tv.h * 0.2, 2.2, 2.6);
       for (var i = 1; i <= 4; i++) (function (i) { sc.time.delayedCall(140 * i, function () { sc.explode(x + (Math.random() - 0.5) * tv.w * 0.8, y + (Math.random() - 0.6) * tv.h * 0.5, 1.2, 1.2); }); })(i);
-      this.P.debris.explode(30, x, y); this.P.smoke.explode(18, x, y);
+      this.burst('debris', 30, x, y); this.burst('smoke', 18, x, y);
       this.flash.setAlpha(0.55); this.tweens.add({ targets: this.flash, alpha: 0, duration: 260, ease: 'Quad.easeOut' });
       this.shake(900, 0.009);
-      SFX.play('collapse'); SFX.play('big'); this.time.delayedCall(500, function () { SFX.say('tower'); });
+      SFX.play('collapse'); SFX.play('big'); buzz(e.side === 0 ? [60, 40, 120] : [30, 30, 70]); this.time.delayedCall(500, function () { SFX.say('tower'); });
       tv.fall();
       this.banner(e.side === 1 ? 'TOWER DOWN!' : 'TOWER LOST!', e.side === 1 ? '#ffd24a' : '#ff6a5a', true);
     },
@@ -599,11 +631,11 @@
         var bd = this.img(this.L.fx, 'badge').setPosition(x, y - 10).setDisplaySize(10, 10).setDepth(7);
         this.tweens.add({ targets: bd, displayWidth: 74, displayHeight: 74, y: y - 30, duration: 300, ease: 'Back.easeOut' });
         this.fadeOut(bd, { alpha: 0, y: y - 60, displayWidth: 40, displayHeight: 40, delay: 650, duration: 350, ease: 'Quad.easeIn' });
-        this.P.gold.explode(50, x, y);
+        this.burst('gold', 50, x, y);
         // each rallied soldier gets a pop of gold
-        (e.ids || []).forEach(function (id) { var v = sc.vis.get(id); if (!v) return; var fx = v.fig.x || sc.X(v.cx), fy = v.fig.y || sc.Y(v.cy); sc.P.gold.explode(10, fx, fy); var ch = sc.img(sc.L.fx, 'chev').setPosition(fx, fy - v.fig.len * 0.5).setScale(0.6); sc.fadeOut(ch, { y: fy - v.fig.len * 1.1, scale: 1, alpha: 0, duration: 700, ease: 'Cubic.easeOut' }); });
+        (e.ids || []).forEach(function (id) { var v = sc.vis.get(id); if (!v) return; var fx = v.fig.x || sc.X(v.cx), fy = v.fig.y || sc.Y(v.cy); sc.burst('gold', 10, fx, fy); var ch = sc.img(sc.L.fx, 'chev').setPosition(fx, fy - v.fig.len * 0.5).setScale(0.6); sc.fadeOut(ch, { y: fy - v.fig.len * 1.1, scale: 1, alpha: 0, duration: 700, ease: 'Cubic.easeOut' }); });
         this.shake(260, 0.005); this.hitStop(0.06);
-        SFX.play('bugle'); SFX.play('rally');
+        SFX.play('bugle'); SFX.play('rally'); if (e.side === 0) buzz(20);
         if (e.side === 0) this.banner('RALLY!', '#ffd24a');
       } else if (e.k === 'wagon') {
         this.wagV.set(e.id, new WagonView(this, e));
@@ -625,7 +657,7 @@
     // ------------------------------------------------------------------ frame
     update: function (time, delta) {
       var dt = Math.min(delta / 1000, 0.1), s = this.s, sc = this;
-      this.gt += dt;
+      this.gt += dt; if (this.phase === 'play') this.quality(delta);
       if (this.freeze > 0) { this.freeze -= dt; dt *= 0.02; }
       if (this.slowT > 0) { this.slowT -= delta / 1000; if (this.slowT <= 0) this.speed = 1; else if (this.slowT < 0.4) this.speed = lerp(1, 0.2, this.slowT / 0.4); }
       var sdt = dt * this.speed;
@@ -638,13 +670,14 @@
       this.ambient(dt);
       // figures
       var bars = this.bars; bars.clear();
+      this.spread(dt, alpha);
       this.vis.forEach(function (v) {
-        var x = sc.X(lerp(v.px, v.cx, alpha)), y = sc.Y(lerp(v.py, v.cy, alpha)), e = v.e;
+        var x = v.bx + v.ox, y = v.by + v.oy, e = v.e;
         v.fig.update(x, y, sdt, { frozen: e.fz > s.t, rally: e.rl > s.t });
         if (e.rl > s.t) { if (Math.random() < 0.2) sc.P.gold.emitParticleAt(x + (Math.random() - 0.5) * v.fig.foot, y - v.fig.len * 0.2, 1); v.chT = (v.chT || 0) - dt; if (v.chT <= 0) { v.chT = 0.45; var ch = sc.img(sc.L.fx, 'chev').setPosition(x, y - v.fig.len * 0.3).setScale(0.45).setAlpha(0.95); sc.fadeOut(ch, { y: y - v.fig.len * 0.95, alpha: 0, duration: 520 }); } }
         if (e.fz > s.t && Math.random() < 0.05) sc.P.frost.emitParticleAt(x, y - v.fig.len * 0.2, 1);
         v.hpShow = lerp(v.hpShow, Math.max(0, e.hp), Math.min(1, dt * 14)); v.hpLag = v.hpLag > v.hpShow ? lerp(v.hpLag, v.hpShow, Math.min(1, dt * 3)) : v.hpShow; v.hitT += dt;
-        if (e.hp < e.max || e.kind === 'bldg') sc.hpBar(bars, x, y - v.fig.head - 4, Math.max(20, Math.min(40, v.fig.foot * 1.1)), 4, v.hpShow / e.max, v.hpLag / e.max, e.side, e.kind === 'bldg' ? e.life / G.CARDS[e.c].life : -1);
+        if (e.hp < e.max - 0.5) sc.hpBar(bars, x, y - v.fig.top - 3, Math.max(16, Math.min(24, v.fig.foot * 0.75)), 3, v.hpShow / e.max, v.hpLag / e.max, e.side, e.kind === 'bldg' ? e.life / G.CARDS[e.c].life : -1);
       });
       for (var ci = this.corpses.length - 1; ci >= 0; ci--) { var cf = this.corpses[ci]; if (cf.gone) this.corpses.splice(ci, 1); else cf.update(cf.x, cf.y, sdt, {}); }
       this.towersV.forEach(function (t) { t.update(dt); if (!t.down) sc.hpBar(bars, t.x, t.barY, t.e.kind === 'king' ? 62 : 48, 7, t.hpShow / t.e.max, t.hpLag / t.e.max, t.e.side); });
@@ -656,6 +689,48 @@
       this.updProjs(simT);
       this.updHud(dt);
       if (this.fpsT.visible) this.fpsT.setText(Math.round(this.game.loop.actualFps) + ' fps  ' + this.vis.size + ' units');
+    },
+    // render-only separation: figures dropped on one spot drift apart into a loose formation. Engine state is untouched;
+    // each figure carries a small screen offset that eases toward "not overlapping my friends" and relaxes back to zero.
+    spread: function (dt, alpha) {
+      var arr = [], sc = this, R = this.ux * 1.25, k = Math.min(1, dt * 7), relax = Math.min(1, dt * 0.8), lim = this.ux * 1.3;
+      this.vis.forEach(function (v) {
+        v.bx = sc.X(lerp(v.px, v.cx, alpha)); v.by = sc.Y(lerp(v.py, v.cy, alpha)); if (v.ox === undefined) { v.ox = 0; v.oy = 0; }
+        if (v.e.kind === 'unit' && !v.fig.dead) arr.push(v);
+      });
+      for (var i = 0; i < arr.length; i++) for (var j = i + 1; j < arr.length; j++) {
+        var a = arr[i], b = arr[j]; if (a.e.side !== b.e.side) continue;
+        var dx = (a.bx + a.ox) - (b.bx + b.ox), dy = ((a.by + a.oy) - (b.by + b.oy)) * 1.7, d = Math.hypot(dx, dy);
+        if (d >= R) continue;
+        if (d < 0.01) { var ang = ((a.e.id * 7 + b.e.id * 3) % 12) / 12 * TAU; dx = Math.cos(ang); dy = Math.sin(ang); d = 0.01; } else { dx /= d; dy /= d; }
+        var push = (R - d) * 0.5 * k; a.ox += dx * push; a.oy += dy * push / 1.7; b.ox -= dx * push; b.oy -= dy * push / 1.7;
+      }
+      arr.forEach(function (v) { v.ox = clamp(v.ox * (1 - relax), -lim, lim); v.oy = clamp(v.oy * (1 - relax), -lim * 0.6, lim * 0.6); });
+    },
+    // automatic quality: watch real frame time; on a slow phone cut effects, then resolution. Nothing is shown to the player.
+    quality: function (delta) {
+      if (this.game.__manual || this.qLevel >= 3) return;
+      var q = this.qT, now = performance.now(); q.cool -= delta;
+      if (delta > 250) return; // tab switch or a hitch, not a trend
+      q.n++; q.sum += delta;
+      if (q.n < 90 && q.sum < 1500) return; // judge every ~1.5 s (or 90 frames)
+      var avg = q.sum / q.n; q.n = 0; q.sum = 0;
+      if (avg > 24 && q.cool <= 0) { q.bad++; if (q.bad >= (this.qLevel ? 2 : 1)) { q.bad = 0; q.cool = 2500; this.stepDown(); } } else if (avg <= 24) q.bad = 0;
+    },
+    stepDown: function () {
+      var sc = this; this.qLevel++;
+      if (this.qLevel === 1) { // fewer particles, no cloud shadows / drifting dust / river glints
+        this.fxk = 0.5; Object.keys(this.P).forEach(function (k) { sc.P[k].maxParticles = Math.max(20, Math.round((sc.P[k].maxParticles || 100) * 0.5)); });
+        this.clouds.forEach(function (c) { c.setVisible(false); }); this.dustDrift.stop(); this.P.glint.stop(); this.caus.forEach(function (t, i) { if (i % 2) t.setVisible(false); });
+      } else this.setRes(this.qLevel === 2 ? 1.5 : 1);
+      if (this.qLevel >= 2) this.fxk = 0.35;
+      window.__rsQ = this.qLevel;
+    },
+    setRes: function (q) {
+      if (Q <= q) return; Q = q; this.resizing = true;
+      this.scale.resize(Math.round(this.VW * Q), Math.round(this.VH * Q));
+      [this.cam, this.ucam].forEach(function (c) { c.setSize(Math.round(this.VW * Q), Math.round(this.VH * Q)); c.setZoom(Q); c.centerOn(this.VW / 2, this.VH / 2); }, this);
+      this.resizing = false;
     },
     hpBar: function (g, x, y, w, h, k, lag, side, life) {
       x = Math.round(x - w / 2); y = Math.round(y);
@@ -753,7 +828,7 @@
     cardArt: function (k) {
       var C = G.CARDS[k];
       if (C.type === 'spell' || k === 'watch') return this.textures.get('ic_' + k).getSourceImage();
-      if (k === 'saloon') return this.textures.get('saloon').getSourceImage();
+      if (k === 'saloon') return this.textures.get(this.textures.exists('b_saloon') ? 'b_saloon' : 'saloon').getSourceImage();
       if (A.has3q(this, k)) { var J = window.ANIM[k], cb = J.f.card, si = this.textures.get('sh_' + k + '_f').getSourceImage(), cv = document.createElement('canvas'); cv.width = cb[2]; cv.height = cb[3]; cv.getContext('2d').drawImage(si, cb[0], cb[1], cb[2], cb[3], 0, 0, cb[2], cb[3]); return cv; }
       var t = this.textures.get('u_' + k); if (!t || t.key === '__MISSING') return null;
       var im = t.getSourceImage();
@@ -803,7 +878,8 @@
         var C = G.CARDS[s.hand[0][i]], ok = en >= C.cost, p = sc.slots[i];
         if (c.flying) return;
         var lift = sc.sel === i ? -12 : 0;
-        c.y = lerp(c.y, p.y + lift, Math.min(1, dt * 18)); if (!c.shaking) c.x = lerp(c.x, p.x, Math.min(1, dt * 18));
+        var riding = sc.dragging && sc.sel === i && sc.dragMoved && !sc.dragOnField;
+        if (!riding) { c.y = lerp(c.y, p.y + lift, Math.min(1, dt * 18)); if (!c.shaking) c.x = lerp(c.x, p.x, Math.min(1, dt * 18)); }
         if (sc.dragging && sc.sel === i && sc.dragOnField) c.setAlpha(0.25); else c.setAlpha(1);
         var dim = sc.cardDim[i]; if (!ok) dim.setVisible(true).setPosition(c.x, c.y - sc.ch / 2).setDisplaySize(sc.cw - 2, Math.max(0.01, sc.ch * (1 - en / C.cost))); else dim.setVisible(false);
         if (!ok) c.setTint(0x8a8a8a);
@@ -834,7 +910,8 @@
     setupInput: function () {
       var sc = this;
       this.input.addPointer(1);
-      this.input.on('pointerdown', function (p) { sc.pDown(p.x / Q, p.y / Q); });
+      // a finger hides what is under it: on touch the ghost and the drop point sit above the thumb
+      this.input.on('pointerdown', function (p) { sc.lift = p.wasTouch ? 52 : 0; sc.pDown(p.x / Q, p.y / Q); });
       this.input.on('pointermove', function (p) { if (p.isDown) sc.pMove(p.x / Q, p.y / Q); else if (sc.heroArm) sc.pHover(p.x / Q, p.y / Q); });
       this.input.on('pointerup', function (p) { sc.pUp(p.x / Q, p.y / Q); });
     },
@@ -858,7 +935,8 @@
         var C = G.CARDS[this.s.hand[0][i]];
         this.heroArm = false; this.heroRing.setVisible(false);
         if (this.s.energy[0] < C.cost) { this.shakeObj(this.cards[i]); this.ebFlash = 0.5; SFX.play('no'); this.sel = -1; return; }
-        this.sel = i; this.dragging = true; this.dragOnField = false; this.downX = x; this.downY = y; SFX.play('pick');
+        this.sel = i; this.dragging = true; this.dragOnField = false; this.downX = x; this.downY = y; SFX.play('pick'); buzz(6);
+        var cd = this.cards[i]; this.tweens.killTweensOf(cd); cd.shaking = false; cd.setScale(cd.bsx * 1.15, cd.bsy * 1.15); // picked up at once, on touchstart
         return;
       }
       if (this.sel >= 0 && this.inField(x, y)) { this.tryPlay(this.sel, x, y); return; }
@@ -867,9 +945,10 @@
       if (this.phase !== 'play') return;
       if (this.heroArm) return this.pHover(x, y);
       if (!this.dragging || this.sel < 0) return;
-      var on = this.inField(x, y); this.dragOnField = on;
-      if (!on) { this.ghost.setVisible(false); this.zone(false); var c = this.cards[this.sel]; c.x = lerp(c.x, x, 0.5); return; }
-      this.showGhost(this.sel, x, y);
+      var gy = y - (this.lift || 0), on = this.inField(x, gy), c = this.cards[this.sel]; this.dragOnField = on;
+      if (Math.hypot(x - this.downX, y - this.downY) > 6) this.dragMoved = true;
+      if (!on) { this.ghost.setVisible(false); this.zone(false); if (this.dragMoved) { c.x = x; c.y = y - 18; } return; } // the card rides the finger
+      this.showGhost(this.sel, x, gy);
     },
     pHover: function (x, y) {
       if (!this.inField(x, y)) return; var R = G.HEROES.rally.radius * this.ux;
@@ -877,8 +956,10 @@
     },
     pUp: function (x, y) {
       if (this.phase !== 'play' || !this.dragging) return;
-      this.dragging = false; this.ghost.setVisible(false); this.zone(false);
-      if (this.sel >= 0 && this.inField(x, y)) this.tryPlay(this.sel, x, y);
+      this.dragging = false; this.dragMoved = false; this.ghost.setVisible(false); this.zone(false);
+      var c = this.sel >= 0 ? this.cards[this.sel] : null; if (c && !c.shaking) { this.tweens.killTweensOf(c); c.setScale(c.bsx, c.bsy); }
+      var gy = y - (this.lift || 0);
+      if (this.sel >= 0 && this.inField(x, gy)) this.tryPlay(this.sel, x, gy);
       // released on the hand: stays selected for tap-to-place
     },
     snapSpot: function (key, x, y) {
@@ -896,7 +977,7 @@
         this.ghostImgs.forEach(function (g) { g.setVisible(false); });
       } else {
         if (C.range && C.range > 2) { var rr = C.range * this.ux; gr.lineStyle(2, col, 0.55); gr.strokeEllipse(0, 0, rr * 2, rr * 2 * this.uy / this.ux); gr.fillStyle(col, 0.06); gr.fillEllipse(0, 0, rr * 2, rr * 2 * this.uy / this.ux); }
-        var n = C.type === 'troop' ? C.n : 1, tex = C.type === 'bldg' ? (key === 'watch' ? 'tower' : key === 'saloon' ? 'saloon' : 'u_' + key) : 'u_' + key;
+        var n = C.type === 'troop' ? C.n : 1, tex = C.type === 'bldg' ? (key === 'watch' ? 'b_tower' : key === 'saloon' ? 'b_saloon' : 'u_' + key) : 'u_' + key;
         this.ghostImgs.forEach(function (g, j) {
           if (j >= n) return g.setVisible(false);
           var a = (j / n) * TAU, o = n > 1 ? 0.6 * sc.ux : 0;
@@ -906,6 +987,7 @@
             return;
           }
           g.setVisible(true).setTexture(tex, A.CUTS[key] ? 'f' + (j % A.CUTS[key].length) : undefined).setOrigin(0.5).setFlipX(false);
+          if (C.type === 'bldg') { g.setOrigin(0.5, 0.92); g.setScale((key === 'watch' ? 3.9 : 3.3) * sc.ux / (key === 'watch' ? g.height : g.width)).setPosition(0, 0).setRotation(0).setTint(f.ok ? (key === 'watch' ? 0xc8b49a : 0xffffff) : 0xff6050).setAlpha(0.7); return; }
           var big = Math.max(g.width, g.height), px = (A.SIZE[key] || 2.2) * sc.ux * (A.CUTS[key] ? 0.8 : 1);
           g.setScale(px / big).setPosition(Math.cos(a) * o, Math.sin(a) * o * sc.uy / sc.ux).setRotation(key === 'cannon' || key === 'gatling' ? 0 : C.type === 'bldg' ? 0 : PI).setTint(f.ok ? 0xffffff : 0xff6050).setAlpha(0.7);
         });
@@ -926,7 +1008,7 @@
       var tx = this.X(f.x), ty = this.Y(f.y);
       this.tweens.add({ targets: fly, scaleX: fly.scaleX * 1.25, scaleY: fly.scaleY * 1.25, duration: 90, yoyo: false, ease: 'Quad.easeOut', onComplete: function () {
         sc.tweens.add({ targets: fly, x: tx, y: ty, scaleX: fly.scaleX * 0.25, scaleY: fly.scaleY * 0.25, rotation: (tx < sc.VW / 2 ? -1 : 1) * 0.5, alpha: 0.2, duration: 200, ease: 'Cubic.easeIn', onComplete: function () { fly.destroy(); } }); } });
-      SFX.play('card');
+      SFX.play('card'); buzz(14);
       // new card slides up into the slot
       this.sel = -1; this.refreshHand();
       c.y = this.slots[i].y + this.ch; c.setScale(c.bsx * 0.7, c.bsy * 0.7); this.tweens.add({ targets: c, scaleX: c.bsx, scaleY: c.bsy, duration: 260, ease: 'Back.easeOut' });
@@ -1087,35 +1169,44 @@
       };
     }
   });
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function HEROCD(h, t, cd) { if (!h) return 0; return Math.max(0, h.ready - t) / (cd || 1); }
 
   // ======================================================================= towers
+  // Three-quarter towers and forts (art/battle): the art stands on its tile, base anchored, y-sorted with the soldiers.
+  // On a fall: shudder, sink and crumble, then the ruin painting fades in under fire and smoke.
+  var BLD = {
+    tower: { tex: 'b_tower', ruin: 'b_tower_ruin', w: 2.55, oy: 0.95, base: 0.75, flag: [0.5, 0.0] },
+    king: { tex: 'b_fort_clean', ruin: 'b_fort_ruin', w: 6.2, oy: 0.6, base: 0.5, flagBox: [0.683, 0.012, 0.135, 0.16] }
+  };
   function TowerView(sc, e) {
-    this.sc = sc; this.e = e; var king = e.kind === 'king';
-    this.x = sc.X(e.x); this.y = sc.Y(e.y);
-    var tex = king ? 'fort' : 'tower', w = (king ? 4.6 : 2.7) * sc.ux, src = sc.textures.get(tex).getSourceImage(), h = w * src.height / src.width;
-    this.w = w; this.h = h;
-    this.shadow = sc.add.image(this.x + w * 0.12, this.y + h * 0.18, 'shadow').setDisplaySize(w * 1.35, h * 0.55).setAlpha(0.6); sc.L.ground.add(this.shadow);
-    var col = e.side === 0 ? BLUE : RED;
-    this.base = sc.add.image(this.x, this.y + h * 0.05, 'soft').setDisplaySize(w * 1.3, h * 0.8).setTint(col).setAlpha(0.35); sc.L.ground.add(this.base);
-    this.img = sc.add.image(this.x, this.y, tex).setDisplaySize(w, h).setDepth(this.y + h * 0.3); sc.L.units.add(this.img);
-    this.sx = this.img.scaleX; this.sy = this.img.scaleY;
-    if (e.side === 1) this.img.setTint(0xffe2d8);
-    this.lamp = sc.add.image(this.x, this.y + h * 0.1, 'glow').setDisplaySize(w * 2, w * 1.6).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffa040).setAlpha(0); sc.L.fx.add(this.lamp);
-    // waving team flag (Rope)
+    this.sc = sc; this.e = e; var king = e.kind === 'king', B = this.B = BLD[king ? 'king' : 'tower'];
+    var tex = sc.textures.exists(B.tex) ? B.tex : (king ? 'fort' : 'tower');
+    var src = sc.textures.get(tex).getSourceImage(), s = B.w * sc.ux / src.width, w = src.width * s, h = src.height * s;
+    this.s = s; this.w = w; this.h = h; this.x = sc.X(e.x); this.by = sc.Y(e.y + B.base);
+    this.top = this.by - h * B.oy; this.y = this.top + h * 0.5;
+    var col = e.side === 0 ? BLUE : RED, fw = king ? w * 0.95 : w * 0.85;
+    this.shadow = sc.add.image(this.x + w * 0.1, this.by - (king ? h * 0.1 : 2), 'shadow').setDisplaySize(fw * 1.25, fw * 0.5).setAlpha(0.65); sc.L.ground.add(this.shadow);
+    this.base = sc.add.image(this.x, this.by - (king ? h * 0.12 : 0), 'soft').setDisplaySize(fw * 1.2, fw * 0.55).setTint(col).setAlpha(0.4); sc.L.ground.add(this.base);
+    this.img = sc.add.image(this.x, this.by, tex).setOrigin(0.5, B.oy).setScale(s).setDepth(this.by); sc.L.units.add(this.img);
+    this.tint = e.side === 1 ? 0xffe4da : 0xffffff; this.img.setTint(this.tint);
+    this.lamp = sc.add.image(this.x, this.y, 'glow').setDisplaySize(w * 2, w * 1.6).setBlendMode(Phaser.BlendModes.ADD).setTint(0xffa040).setAlpha(0); sc.L.fx.add(this.lamp);
+    // animated team flag: on the fort's painted pole (covering the old flag), on a short pole above the tower roof
     if (sc.game.renderer.type === Phaser.WEBGL) {
       var ft = 'flag' + e.side;
-      if (!sc.textures.exists(ft)) TEX.mk(sc, ft, 48, 30, function (c) {
-        c.fillStyle = e.side === 0 ? '#1e5fb0' : '#a8201a'; c.fillRect(0, 0, 48, 30); c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(0, 0, 48, 6);
-        c.fillStyle = '#fff'; if (e.side === 0) { TEX.star(c, 16, 15, 10, 4, 5); c.fill(); } else { c.font = 'bold 20px serif'; c.fillText('☠', 6, 23); }
+      if (!sc.textures.exists(ft)) TEX.mk(sc, ft, 48, 36, function (c) {
+        var g = c.createLinearGradient(0, 0, 0, 36); g.addColorStop(0, e.side === 0 ? '#2f74c8' : '#c42a20'); g.addColorStop(1, e.side === 0 ? '#174a90' : '#7c1610');
+        c.fillStyle = g; c.fillRect(0, 0, 48, 36); c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(0, 0, 48, 5); c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(0, 32, 48, 4);
+        c.fillStyle = '#fff'; if (e.side === 0) { TEX.star(c, 22, 18, 12, 5, 5); c.fill(); } else { c.font = 'bold 26px serif'; c.textAlign = 'center'; c.fillText('☠', 23, 28); }
       });
-      var px = this.x + (king ? w * 0.1 : w * 0.28), py = this.y - h * (king ? 0.32 : 0.46), fw = king ? 22 : 17;
-      this.pole = sc.add.rectangle(px, py + 8, 2, 22, 0x2a1a0e).setOrigin(0.5, 1).setDepth(this.y + h * 0.31); sc.L.units.add(this.pole);
-      this.flag = sc.add.rope(px + fw / 2, py - 8, ft, null, 8, true); this.flag.setScale(fw / 48, fw * 0.62 / 30).setDepth(this.y + h * 0.32); sc.L.units.add(this.flag);
+      var fx, fy, fwid, fh;
+      if (king) { var fb = B.flagBox, il = this.x - w / 2; fx = il + fb[0] * w; fy = this.top + fb[1] * h; fwid = fb[2] * w * 1.12; fh = fb[3] * h * 1.12; }
+      else { fx = this.x + 1; fy = this.top - 15; fwid = 15; fh = 11; this.pole = sc.add.rectangle(this.x, this.top + 4, 1.8, 20, 0x2a1a0e).setOrigin(0.5, 1).setDepth(this.by + 0.1); sc.L.units.add(this.pole); }
+      this.flag = sc.add.rope(fx + fwid / 2, fy + fh / 2, ft, null, 8, true); this.flag.setScale(fwid / 48, fh / 36).setDepth(this.by + 0.2); sc.L.units.add(this.flag);
     }
     this.hpShow = e.hp; this.hpLag = e.hp; this.kick = 0; this.flashT = 0; this.down = false; this.smoke = 0;
-    this.barY = king && e.side === 1 ? this.y + h * 0.5 : this.y - h * 0.62; // the enemy fort's bar sits under it, clear of the timer
-    this.hpT = txt(sc, this.x, this.barY - 10, String(e.hp), 10, { st: 3 }); sc.L.bars.add(this.hpT);
+    this.barY = king && e.side === 1 ? this.by + h * (1 - B.oy) + 4 : this.top - 6; // the enemy fort's bar sits under it, clear of the timer
+    this.hpT = txt(sc, this.x, king && e.side === 1 ? this.barY + 16 : this.barY - 10, String(e.hp), 10, { st: 3 }); sc.L.bars.add(this.hpT);
   }
   TowerView.prototype.hit = function (d) { this.flashT = 0.08; this.shk = Math.min(1, d / 200); };
   TowerView.prototype.update = function (dt) {
@@ -1125,37 +1216,48 @@
     var s = String(Math.max(0, Math.round(e.hp))); if (this.hpT.text !== s) this.hpT.setText(s);
     this.kick = Math.max(0, this.kick - dt * 8); this.flashT -= dt; this.shk = Math.max(0, (this.shk || 0) - dt * 5);
     var j = this.shk * 2.5;
-    this.img.setPosition(this.x + (Math.random() - 0.5) * j, this.y + (Math.random() - 0.5) * j).setScale(this.sx * (1 + this.kick * 0.03), this.sy * (1 - this.kick * 0.02));
-    if (this.flashT > 0) this.img.setTintFill(0xffffff); else { var k = e.hp / e.max; this.img.setTint(k < 0.3 ? 0xd0a090 : e.side === 1 ? 0xffe2d8 : 0xffffff); }
+    this.img.setPosition(this.x + (Math.random() - 0.5) * j, this.by + (Math.random() - 0.5) * j * 0.4).setScale(this.s * (1 + this.kick * 0.015), this.s * (1 - this.kick * 0.012));
+    var k = e.hp / e.max; this.img.setTint(k < 0.3 ? 0xd0a898 : this.tint);
+    A.flashOver(this, this.img, Math.max(0, this.flashT / 0.08) * 0.8);
     this.lamp.setAlpha((sc.night || 0) * 0.5);
     // damaged towers smoke, badly damaged burn
-    var k2 = e.hp / e.max;
-    if (k2 < 0.6 && Math.random() < dt * (k2 < 0.3 ? 9 : 3)) sc.P.smoke.emitParticleAt(this.x + (Math.random() - 0.5) * this.w * 0.5, this.y - this.h * 0.3, 1);
-    if (k2 < 0.3 && Math.random() < dt * 14) sc.P.fire.emitParticleAt(this.x + (Math.random() - 0.5) * this.w * 0.5, this.y - this.h * 0.25 + Math.random() * this.h * 0.3, 1);
+    if (k < 0.6 && Math.random() < dt * (k < 0.3 ? 9 : 3)) sc.P.smoke.emitParticleAt(this.x + (Math.random() - 0.5) * this.w * 0.5, this.top + this.h * 0.25, 1);
+    if (k < 0.3 && Math.random() < dt * 14 * sc.fxk) sc.P.fire.emitParticleAt(this.x + (Math.random() - 0.5) * this.w * 0.5, this.top + this.h * (0.2 + Math.random() * 0.4), 1);
   };
   TowerView.prototype.fall = function () {
-    var sc = this.sc, me = this; this.down = true; this.hpT.setVisible(false);
-    sc.tweens.add({ targets: this.img, scaleY: this.sy * 0.25, scaleX: this.sx * 1.1, y: this.y + this.h * 0.3, alpha: 0, duration: 900, ease: 'Quad.easeIn' });
-    this.img.setTint(0x553322);
-    if (this.flag) sc.tweens.add({ targets: [this.flag, this.pole], alpha: 0, angle: 70, duration: 600 });
-    var rub = sc.add.image(this.x, this.y + this.h * 0.08, 'rubble').setDisplaySize(this.w * 1.3, this.w * 1.1).setAlpha(0).setDepth(this.y - 5); sc.L.units.add(rub); this.rub = rub;
-    sc.tweens.add({ targets: rub, alpha: 1, duration: 500, delay: 300 });
-    sc.decal('crater', this.x, this.y + this.h * 0.1, this.w * 1.8, this.w * 1.1);
-    // fire and a smoke column that keep going
-    var fire = sc.add.particles(this.x, this.y, 'soft', { lifespan: { min: 250, max: 550 }, speedY: { min: -45, max: -18 }, speedX: { min: -6, max: 6 }, scaleX: { start: 0.2, end: 0.02 }, scaleY: { start: 0.32, end: 0.04 }, alpha: { start: 0.95, end: 0 }, tint: [0xffe08a, 0xff9a30, 0xff5a10], blendMode: 'ADD', frequency: 40, quantity: 1, maxParticles: 40,
-      emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, this.w * 0.9, this.w * 0.45) } });
-    var smoke = sc.add.particles(this.x, this.y - this.h * 0.1, 'smoke', { lifespan: { min: 2000, max: 3400 }, speedY: { min: -38, max: -18 }, speedX: { min: 4, max: 14 }, scale: { start: 0.4, end: 1.6 }, alpha: { start: 0.45, end: 0 }, rotate: { min: 0, max: 360 }, tint: [0x2a2420, 0x3e3630], frequency: 220, maxParticles: 18 });
-    sc.L.fx.add(fire); sc.L.smoke.add(smoke); sc.fires.push({ fire: fire, smoke: smoke });
+    var sc = this.sc, me = this, B = this.B; this.down = true; this.hpT.setVisible(false); if (this.fl) this.fl.setVisible(false);
+    // shudder, then sink and crumble
+    sc.tweens.add({ targets: this.img, x: this.x + 3, duration: 40, yoyo: true, repeat: 4 });
+    sc.tweens.add({ targets: this.img, scaleY: this.s * 0.55, scaleX: this.s * 1.06, rotation: (this.e.id % 2 ? 1 : -1) * 0.06, delay: 200, duration: 420, ease: 'Quad.easeIn' });
+    sc.tweens.add({ targets: this.img, alpha: 0, delay: 460, duration: 220 });
+    this.img.setTint(0x6a4a38);
+    if (this.flag) sc.tweens.add({ targets: [this.flag, this.pole].filter(Boolean), alpha: 0, y: '+=12', duration: 500 });
+    sc.time.delayedCall(220, function () { sc.burst('dust', 24, me.x, me.by - 4); sc.burst('debris', 16, me.x, me.y); });
+    // the ruin
+    if (sc.textures.exists(B.ruin)) {
+      var rs = sc.textures.get(B.ruin).getSourceImage(), src = this.img.texture.getSourceImage();
+      var sr = this.s * src.width / rs.width * (this.e.kind === 'king' ? 1 : 1.25), below = src.height * (1 - B.oy) * this.s; // keep the ground line
+      var rub = sc.add.image(this.x, this.by, B.ruin).setOrigin(0.5, Math.min(1, (rs.height - below / sr) / rs.height)).setScale(sr).setAlpha(0).setDepth(this.by).setTint(this.tint);
+      sc.L.units.add(rub); this.rub = rub;
+      sc.tweens.add({ targets: rub, alpha: 1, delay: 480, duration: 380 });
+    }
+    sc.decal('crater', this.x, this.by - 2, this.w * 1.5, this.w * 0.7);
+    // fire and a smoke column that keep going, on the wreck
+    var fy = this.e.kind === 'king' ? this.by - this.h * 0.35 : this.by - this.h * 0.3;
+    var fire = sc.add.particles(this.x, fy, 'soft', { lifespan: { min: 250, max: 550 }, speedY: { min: -45, max: -18 }, speedX: { min: -6, max: 6 }, scaleX: { start: 0.34, end: 0.03 }, scaleY: { start: 0.55, end: 0.05 }, alpha: { start: 0.95, end: 0 }, tint: [0xffe08a, 0xff9a30, 0xff5a10], blendMode: 'ADD', frequency: 28 / sc.fxk, quantity: 1, maxParticles: Math.round(50 * sc.fxk),
+      emitZone: { type: 'random', source: new Phaser.Geom.Ellipse(0, 0, this.w * 0.8, this.w * 0.35) } });
+    var smoke = sc.add.particles(this.x, fy - 6, 'smoke', { lifespan: { min: 2000, max: 3400 }, speedY: { min: -38, max: -18 }, speedX: { min: 4, max: 14 }, scale: { start: 0.5, end: 2 }, alpha: { start: 0.55, end: 0 }, rotate: { min: 0, max: 360 }, tint: [0x2a2420, 0x3e3630], frequency: 160, maxParticles: 24 });
+    fire.setDepth(this.by + 1); sc.L.units.add(fire); sc.L.smoke.add(smoke); sc.fires.push({ fire: fire, smoke: smoke });
     sc.tweens.add({ targets: [this.base, this.shadow], alpha: 0.15, duration: 600 });
     this.lamp.setVisible(false);
   };
-  TowerView.prototype.destroy = function () { [this.img, this.shadow, this.base, this.lamp, this.flag, this.pole, this.hpT, this.rub].forEach(function (o) { if (o) o.destroy(); }); };
+  TowerView.prototype.destroy = function () { [this.img, this.shadow, this.base, this.lamp, this.flag, this.pole, this.hpT, this.rub, this.fl].forEach(function (o) { if (o) o.destroy(); }); };
 
   // ======================================================================= Dynamite Wagon
   function WagonView(sc, e) {
     this.sc = sc; this.e = e; this.cx = this.px = e.x; this.cy = this.py = e.y; this.go = e.go; this.t = 0;
     var dir = e.vy > 0 ? 1 : -1; this.dir = dir;
-    this.img = sc.add.image(sc.X(e.x), sc.Y(e.y), 'wagon').setDisplaySize(sc.ux * 1.7, sc.ux * 2.65).setRotation(dir > 0 ? 0 : PI); sc.L.units.add(this.img);
+    this.img = sc.add.image(sc.X(e.x), sc.Y(e.y), 'wagon').setOrigin(0.5, 0.86); sc.fitPx(this.img, sc.ux * 2.9); if (dir < 0) this.img.setFlipY(false); sc.L.units.add(this.img); this.bs = this.img.scale;
     this.sh = sc.add.image(0, 0, 'shadow').setDisplaySize(sc.ux * 2.2, sc.ux * 1.1).setAlpha(0.5); sc.L.ground.add(this.sh);
     // telegraph: red lane strip with marching arrows
     var x = sc.X(e.x), y0 = sc.Y(e.y), y1 = dir > 0 ? sc.Y(G.H - 1) : sc.Y(1);
@@ -1168,14 +1270,15 @@
     var sc = this.sc; this.t += dt;
     var waiting = simT < this.go, x = sc.X(lerp(this.px, this.cx, alpha)), y = sc.Y(lerp(this.py, this.cy, alpha));
     var j = waiting ? 1.5 : 0.6;
-    this.img.setPosition(x + (Math.random() - 0.5) * j, y + (Math.random() - 0.5) * j).setDepth(y);
+    var bob = waiting ? 0 : Math.abs(Math.sin(this.t * 14)) * 1.6; // wheels over ruts
+    this.img.setPosition(x + (Math.random() - 0.5) * j, y + (Math.random() - 0.5) * j - bob).setDepth(y).setRotation(waiting ? 0 : Math.sin(this.t * 9) * 0.03);
     this.sh.setPosition(x + 6, y + 8);
     var bl = 0.5 + 0.5 * Math.sin(this.t * 18);
     this.strip.setAlpha(waiting ? 0.12 + 0.12 * bl : 0.08);
     var me = this, L = this.y1 - this.y0;
     this.arrows.forEach(function (a, i) { var k = ((me.t * 0.9 + i / 6) % 1); a.setPosition(x, me.y0 + L * k).setAlpha((waiting ? 0.9 : 0.4) * Math.sin(k * PI)); });
     // lit fuse: sparks + smoke, dust under the wheels once rolling
-    var fz = { x: x + Math.sin(this.img.rotation) * -sc.ux * 0.2, y: y - this.dir * sc.ux * 0.55 };
+    var fz = { x: x + this.img.displayWidth * 0.2, y: y - this.img.displayHeight * 0.72 };
     if (Math.random() < 0.8) sc.P.spark.emitParticleAt(fz.x, fz.y, 1);
     if (Math.random() < 0.3) sc.P.smoke.emitParticleAt(fz.x, fz.y, 1);
     if (!waiting && Math.random() < 0.7) sc.P.dust.emitParticleAt(x + (Math.random() - 0.5) * sc.ux * 1.4, y - this.dir * sc.ux, 1);

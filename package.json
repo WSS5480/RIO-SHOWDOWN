@@ -5,8 +5,5 @@
  "scripts": {
   "build": "node build.js",
   "test": "node game.test.js && node town.test.js"
- },
- "dependencies": {
-  "phaser": "^3.90.0"
  }
 }

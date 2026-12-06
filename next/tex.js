@@ -147,8 +147,102 @@
       var im = sc.textures.get('ball').getSourceImage();
       [[40, 30], [90, 18], [120, 50], [62, 62]].forEach(function (p) { c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 6; c.beginPath(); c.moveTo(p[0] - 22, p[1] - 30); c.lineTo(p[0], p[1]); c.stroke(); c.drawImage(im, p[0] - 14, p[1] - 14, 28, 28); });
     });
-    icon('watch', function (c) { var im = sc.textures.get('tower').getSourceImage(); c.drawImage(im, 20, 8, 120, 146); });
+    icon('watch', function (c) { var t = sc.textures.exists('b_tower') ? 'b_tower' : 'tower', im = sc.textures.get(t).getSourceImage(), k = 150 / im.height; c.drawImage(im, 80 - im.width * k / 2, 5, im.width * k, im.height * k); });
+    props(sc);
   }
+
+  // ---- props drawn in code, shaded like the paintings (three-quarter, light from the upper left) ----
+  // Each is replaced by art/battle/<name>.webp when that file exists (see swap() in battle.js).
+  function lin(c, x0, y0, x1, y1, stops) { var g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); return g; }
+  function barrel(c, cx, top, w, h, wood) {
+    var rx = w / 2, ry = w * 0.22, bot = top + h;
+    c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(cx + 3, bot + 2, rx * 1.05, ry * 1.1, 0, 0, TAU); c.fill();
+    // bulging body
+    c.fillStyle = lin(c, cx - rx, 0, cx + rx, 0, [[0, '#3a210e'], [0.25, wood[1]], [0.45, wood[2]], [0.75, wood[0]], [1, '#24140a']]);
+    c.beginPath(); c.moveTo(cx - rx, top); c.bezierCurveTo(cx - rx * 1.14, top + h * 0.35, cx - rx * 1.14, top + h * 0.65, cx - rx, bot);
+    c.ellipse(cx, bot, rx, ry, 0, PI, 0, true); c.bezierCurveTo(cx + rx * 1.14, top + h * 0.65, cx + rx * 1.14, top + h * 0.35, cx + rx, top); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(30,15,5,0.55)'; c.lineWidth = 1; for (var i = 1; i < 6; i++) { var sx = cx - rx + (w * i / 6); c.beginPath(); c.moveTo(sx, top + ry * 0.6); c.quadraticCurveTo(sx + (sx - cx) * 0.12, top + h / 2, sx, bot + ry * 0.6); c.stroke(); }
+    // iron hoops
+    [0.14, 0.38, 0.62, 0.86].forEach(function (f) { var y = top + h * f, bul = 1 + 0.12 * Math.sin(f * PI); c.strokeStyle = '#1b1b1d'; c.lineWidth = Math.max(2, w * 0.06); c.beginPath(); c.ellipse(cx, y, rx * bul, ry, 0, 0, PI); c.stroke(); c.strokeStyle = 'rgba(200,200,210,0.45)'; c.lineWidth = 1; c.beginPath(); c.ellipse(cx, y - 1, rx * bul, ry, 0, PI * 0.15, PI * 0.45); c.stroke(); });
+    // lid
+    c.fillStyle = lin(c, cx - rx, top - ry, cx + rx, top + ry, [[0, wood[2]], [1, wood[0]]]); c.beginPath(); c.ellipse(cx, top, rx, ry, 0, 0, TAU); c.fill();
+    c.strokeStyle = '#1b1b1d'; c.lineWidth = Math.max(2, w * 0.05); c.stroke();
+    c.strokeStyle = 'rgba(40,20,5,0.5)'; c.lineWidth = 1; for (i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(cx + i * rx * 0.33, top - ry * 0.9); c.lineTo(cx + i * rx * 0.33, top + ry * 0.9); c.stroke(); }
+    // gloss
+    c.fillStyle = 'rgba(255,235,200,0.18)'; c.beginPath(); c.ellipse(cx - rx * 0.45, top + h * 0.5, rx * 0.16, h * 0.36, 0, 0, TAU); c.fill();
+  }
+  function fuse(c, x0, y0, x1, y1, spark) {
+    c.strokeStyle = '#2a2018'; c.lineWidth = 2.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2 + 6, (y0 + y1) / 2 - 6, x1, y1); c.stroke();
+    if (spark) { radial(c, x1, y1, spark, [[0, 'rgba(255,255,240,1)'], [0.3, 'rgba(255,210,90,0.9)'], [1, 'rgba(255,120,0,0)']]); c.fillStyle = '#fff'; star(c, x1, y1, spark * 0.9, spark * 0.2, 4); c.fill(); }
+  }
+  function props(sc) {
+    // powder keg (three-quarter): 64x76
+    mk(sc, 'keg', 64, 76, function (c) {
+      barrel(c, 32, 22, 42, 44, ['#6a3e1a', '#a8703c', '#c88a4c']);
+      c.fillStyle = 'rgba(25,12,4,0.85)'; c.font = '900 13px Georgia, serif'; c.textAlign = 'center'; c.fillText('XXX', 31, 52);
+      c.fillStyle = 'rgba(240,220,180,0.9)'; c.fillText('XXX', 30, 51);
+      fuse(c, 32, 21, 46, 6, 7);
+    });
+    // snake-oil bottle: 28x54
+    mk(sc, 'bottle', 28, 54, function (c) {
+      c.fillStyle = lin(c, 4, 0, 24, 0, [[0, '#1d5a12'], [0.35, '#5fd43a'], [0.55, '#8cf05c'], [1, '#1a4a10']]);
+      rr(c, 4, 20, 20, 32, 7); c.fill();
+      c.beginPath(); c.moveTo(9, 22); c.quadraticCurveTo(10, 12, 11, 8); c.lineTo(17, 8); c.quadraticCurveTo(18, 12, 19, 22); c.fill();
+      c.fillStyle = '#e8dcb8'; c.fillRect(5, 30, 18, 11); c.fillStyle = '#7a2a1a'; c.font = 'bold 6px serif'; c.textAlign = 'center'; c.fillText('ELIXIR', 14, 38);
+      c.fillStyle = '#6b4424'; rr(c, 10, 1, 8, 8, 2); c.fill(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(7, 22, 2.5, 22); c.fillRect(12, 10, 1.5, 9);
+      c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 1; rr(c, 4, 20, 20, 32, 7); c.stroke();
+    });
+    // dynamite bundle: 26x54
+    mk(sc, 'dstick', 26, 54, function (c) {
+      for (var i = 0; i < 3; i++) { var x = 3 + i * 7; c.fillStyle = lin(c, x, 0, x + 7, 0, [[0, '#6e120c'], [0.4, '#e2432e'], [1, '#7a160e']]); rr(c, x, 14, 7, 38, 3); c.fill(); }
+      c.fillStyle = '#d8c79a'; c.fillRect(2, 26, 22, 5); c.fillRect(2, 40, 22, 5); c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(2, 30, 22, 1);
+      c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(4.5, 16, 1.5, 34);
+      fuse(c, 13, 14, 18, 3, 6);
+    });
+    // cannonball: 40x40 iron with rim light
+    mk(sc, 'ball', 40, 40, function (c) {
+      radial(c, 15, 14, 22, [[0, '#8a8a8e'], [0.35, '#3c3c40'], [0.85, '#121214'], [1, '#050506']]);
+      c.strokeStyle = 'rgba(255,200,140,0.35)'; c.lineWidth = 2; c.beginPath(); c.arc(20, 20, 17, 0.2, 1.6); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,0.7)'; c.beginPath(); c.ellipse(13, 12, 4, 2.6, -0.6, 0, TAU); c.fill();
+    });
+    // Dynamite Wagon, three-quarter, rolling toward the viewer: 160x176
+    mk(sc, 'wagon', 160, 176, function (c) {
+      c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(82, 160, 70, 14, 0, 0, TAU); c.fill();
+      function wheel(x, y, rx, ry) {
+        c.fillStyle = '#20140a'; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
+        c.strokeStyle = '#7a5530'; c.lineWidth = 4; c.beginPath(); c.ellipse(x, y, rx - 3, ry - 3, 0, 0, TAU); c.stroke();
+        c.strokeStyle = '#5c3e20'; c.lineWidth = 2.5; for (var i = 0; i < 8; i++) { var a = i / 8 * TAU; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * (rx - 4), y + Math.sin(a) * (ry - 4)); c.stroke(); }
+        c.fillStyle = '#3a3a3e'; c.beginPath(); c.ellipse(x, y, rx * 0.22, ry * 0.22, 0, 0, TAU); c.fill();
+        c.strokeStyle = 'rgba(210,210,220,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y, rx - 1, ry - 1, 0, PI * 1.05, PI * 1.5); c.stroke();
+      }
+      // rear wheels (behind)
+      wheel(32, 104, 13, 26); wheel(132, 104, 13, 26);
+      // bed: top face then front face
+      c.fillStyle = lin(c, 0, 44, 0, 110, [[0, '#8a5e34'], [1, '#5e3c1e']]); c.beginPath(); c.moveTo(34, 44); c.lineTo(130, 44); c.lineTo(142, 110); c.lineTo(22, 110); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(30,15,5,0.6)'; c.lineWidth = 1.2; for (var i = 1; i < 7; i++) { var f = i / 7; c.beginPath(); c.moveTo(34 + (22 - 34) * 0 + f * 96, 44); c.lineTo(22 + f * 120, 110); c.stroke(); }
+      c.fillStyle = lin(c, 0, 110, 0, 140, [[0, '#6b4524'], [1, '#3e2612']]); c.fillRect(22, 110, 120, 28);
+      c.strokeStyle = '#1b1b1d'; c.lineWidth = 3; c.strokeRect(22, 110, 120, 28); c.beginPath(); c.moveTo(22, 124); c.lineTo(142, 124); c.stroke();
+      // cargo: barrels and red crates
+      barrel(c, 56, 44, 30, 36, ['#5e3618', '#9a6434', '#b8804a']); barrel(c, 104, 40, 30, 38, ['#5e3618', '#9a6434', '#b8804a']);
+      [[28, 84, 50, 26], [80, 80, 52, 30]].forEach(function (b) {
+        c.fillStyle = lin(c, 0, b[1], 0, b[1] + b[3], [[0, '#c23a26'], [1, '#7a1a10']]); c.fillRect(b[0], b[1], b[2], b[3]);
+        c.fillStyle = 'rgba(255,200,170,0.25)'; c.fillRect(b[0], b[1], b[2], 3);
+        c.strokeStyle = '#3a0c06'; c.lineWidth = 2; c.strokeRect(b[0], b[1], b[2], b[3]);
+        c.fillStyle = '#f0e2b8'; c.font = '900 13px Georgia, serif'; c.textAlign = 'center'; c.fillText('TNT', b[0] + b[2] / 2, b[1] + b[3] / 2 + 5);
+      });
+      // front wheels
+      wheel(20, 136, 16, 30); wheel(144, 136, 16, 30);
+      // tongue toward viewer
+      c.fillStyle = '#4a2e16'; c.beginPath(); c.moveTo(76, 138); c.lineTo(88, 138); c.lineTo(86, 172); c.lineTo(78, 172); c.closePath(); c.fill();
+      fuse(c, 90, 82, 112, 26, 10);
+    });
+    // Powder Keg card icon from the keg
+    mk(sc, 'ic_keg', 160, 160, function (c) {
+      radial(c, 80, 96, 76, [[0, 'rgba(255,190,80,0.6)'], [1, 'rgba(255,120,0,0)']]);
+      c.save(); c.translate(14, 10); c.scale(2.05, 1.85); c.drawImage(sc.textures.get('keg').getSourceImage(), 0, 0); c.restore();
+    });
+  }
+
 
   // red edge vignette (your tower is hit) and dark vignette, sized to the screen
   function vignette(sc, key, w, h, rgb, inner) {

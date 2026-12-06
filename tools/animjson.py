@@ -2,7 +2,7 @@
 # Sheets: 768x576 = 4x3 grid of 192x192 frames. Row 0 walk, row 1 attack (wind-up, aim, FIRE, recover), row 2 die.
 # Per-frame anchors are measured from the alpha so the figure stays planted (the painted frames drift sideways).
 # Hand-picked per unit: fire frame, which way the figure aims as painted (aim: 1 right, -1 left, 0 symmetric),
-# bad frames swapped for a neighbour, on-field size (frame height in tiles).
+# bad frames swapped for a neighbour, on-field size (frame height in tiles), degreen (frames whose green glow is removed at load).
 import json, os
 from PIL import Image
 D = os.path.join(os.path.dirname(__file__), '..', 'art', 'anim')
@@ -10,7 +10,7 @@ FW = 192
 UNITS = {
   #            size  f: fire aim  b: fire aim   fixes {view: {frame: replacement}}
   'ranger':   (3.3, (2, 1),  (2, -1), {}),
-  'rifles':   (3.1, (2, 1),  (2, -1), {}),
+  'rifles':   (3.1, (2, 1),  (2, -1), {'b': {10: 11}}),  # rifles_b die 3rd frame sits up oddly
   'smith':    (3.7, (2, -1), (2, -1), {}),
   'bandits':  (2.9, (1, -1), (1, 1),  {}),
   'vaqueros': (3.8, (2, 1),  (2, 1),  {'b': {11: 10}}),
@@ -53,5 +53,6 @@ for u, (size, ff, fb, fix) in UNITS.items():
     x0, y0, x1, y1 = m[0][1]
     out[v] = {'walk': frames[0:4], 'attack': frames[4:8], 'fire': fire, 'die': frames[8:12], 'aim': aim, 'anchor': anchor,
               'height': rowBottom[0] - y0, 'card': [x0, y0, x1 - x0, y1 - y0]}
+  if u == 'doc': out['degreen'] = {'b': [8, 9]}  # doc_b die frames carry a bright green alchemy glow
   json.dump(out, open(os.path.join(D, u + '.json'), 'w'), separators=(',', ':'))
   print(u, 'f h', out['f']['height'], 'b h', out['b']['height'])

@@ -20,9 +20,10 @@ console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
 
 // ---- /next: Phaser battle vertical slice (next/ -> dist/next/). Phaser ships as a local file, no CDN. ----
 (function buildNext() {
-  const ph = 'node_modules/phaser/dist/phaser.min.js';
+  // Phaser is vendored in next/vendor (tracked), so Render builds with plain `node build.js`
+  const ph = 'next/vendor/phaser.min.js';
   if (!fs.existsSync('next/index.html')) return;
-  if (!fs.existsSync(ph)) { console.log('note: phaser not installed (run npm install), dist/next skipped'); return; }
+  if (!fs.existsSync(ph)) { console.log('note: next/vendor/phaser.min.js missing, dist/next skipped'); return; }
   const out = 'dist/next', cp = (a, b) => { fs.mkdirSync(require('path').dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   cp(ph, out + '/phaser.min.js'); cp('game.js', out + '/game.js');
@@ -30,6 +31,10 @@ console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
   if (fs.existsSync('next/art')) for (const f of fs.readdirSync('next/art')) cp('next/art/' + f, out + '/art/' + f);
   ['field.jpg', 'tower.webp', 'fort.webp', 'saloon.webp'].forEach(f => cp('art/' + f, out + '/art/' + f));
   for (const f of fs.readdirSync('art/units')) cp('art/units/' + f, out + '/art/units/' + f);
+  // three-quarter battle art: towers, forts, ruins, and painted props that replace the code-drawn ones (data swap by file name)
+  const bart = [];
+  if (fs.existsSync('art/battle')) for (const f of fs.readdirSync('art/battle')) if (/\.(webp|png)$/.test(f)) { cp('art/battle/' + f, out + '/art/battle/' + f); bart.push(f); }
+  if (fs.existsSync('art/town/saloon.webp')) cp('art/town/saloon.webp', out + '/art/town/saloon.webp');
   for (const f of fs.readdirSync('snd')) if (f.endsWith('.mp3')) cp('snd/' + f, out + '/snd/' + f);
   // sprite sheets: art/anim/<unit>.png + <unit>.json. Present sheets are listed in the page; a unit without one gets procedural life.
   const anim = {};
@@ -43,7 +48,7 @@ console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
       imgs.forEach(i => cp('art/anim/' + i, out + '/art/anim/' + i)); anim[m[1]] = j;
     } catch (e) { console.log('note: bad sheet json for', m[1], e.message); }
   }
-  let h = fs.readFileSync('next/index.html', 'utf8').replace('/*ANIM*/{}', () => JSON.stringify(anim)).replace(/__V__/g, Date.now().toString(36));
+  let h = fs.readFileSync('next/index.html', 'utf8').replace('/*ANIM*/{}', () => JSON.stringify(anim)).replace('/*BART*/[]', () => JSON.stringify(bart)).replace(/__V__/g, Date.now().toString(36));
   fs.writeFileSync(out + '/index.html', h);
   console.log('dist/next/index.html (+ phaser, art, snd), sheets:', Object.keys(anim).join(', ') || 'none yet');
 })();

@@ -14,6 +14,16 @@
   // group art cut into single figures (image px)
   var CUTS = { bandits: [[88, 0, 136, 142], [0, 124, 140, 174], [170, 124, 121, 176]], rifles: [[0, 0, 130, 233], [148, 0, 152, 233]] };
   var MACHINE = { cannon: 1, gatling: 1 }, FIXED = { saloon: 1, watch: 1 }, RIDER = { vaqueros: 1 };
+  // building cards use the three-quarter paintings (art/battle/tower.webp, art/town/saloon.webp) standing on their tile
+  var BSIZE = { watch: 3.9, saloon: 3.3 }, FIXEDOY = { watch: 0.95, saloon: 0.86 };
+  function FIXEDTEX(sc, k) { var t = k === 'watch' ? 'b_tower' : 'b_saloon'; return sc.textures.exists(t) ? t : (k === 'watch' ? 'tower' : 'saloon'); }
+  // hit flash: a brief additive copy of the figure at ~35%, never a solid white silhouette
+  function flashOver(o, spr, k) {
+    if (k <= 0) { if (o.fl) o.fl.setVisible(false); return; }
+    if (!o.fl) { o.fl = o.sc.add.sprite(0, 0, spr.texture.key).setBlendMode(Phaser.BlendModes.ADD); o.sc.L.units.add(o.fl); }
+    o.fl.setVisible(true).setTexture(spr.texture.key, spr.frame.name).setOrigin(spr.originX, spr.originY).setFlipX(spr.flipX)
+      .setPosition(spr.x, spr.y).setScale(spr.scaleX, spr.scaleY).setRotation(spr.rotation).setDepth(spr.depth + 0.01).setTintFill(0xfff4e0).setAlpha(0.38 * k);
+  }
   var RANGED = { rifles: 'gun', sharp: 'rifle', doc: 'throw', dyna: 'throw', sawbones: 'gun', cannon: 'cannon', gatling: 'gat', watch: 'gun' };
 
   function sheetRows(j) {
@@ -38,6 +48,21 @@
     setup: function (sc) {
       Object.keys(CUTS).forEach(function (k) { var t = sc.textures.get('u_' + k); if (!t || t.key === '__MISSING') return; CUTS[k].forEach(function (r, i) { t.add('f' + i, 0, r[0], r[1], r[2], r[3]); }); });
       var A = window.ANIM || {};
+      // json "degreen": {"b":[8,9]} pulls a painted green glow out of those frames (alchemy sparks that read as bugs)
+      Object.keys(A).forEach(function (k) {
+        var j = A[k]; if (j.view !== '3q' || !j.degreen) return;
+        Object.keys(j.degreen).forEach(function (v) {
+          var key = 'sh_' + k + '_' + v; if (!sc.textures.exists(key)) return;
+          var src = sc.textures.get(key).getSourceImage(), cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+          var c = cv.getContext('2d'); c.drawImage(src, 0, 0); var fw = j.frameWidth, fh = j.frameHeight, cols = j.cols || 4;
+          j.degreen[v].forEach(function (f) {
+            var x0 = (f % cols) * fw, y0 = Math.floor(f / cols) * fh, d = c.getImageData(x0, y0, fw, fh), p = d.data;
+            for (var i = 0; i < p.length; i += 4) { var r = p[i], g = p[i + 1], b = p[i + 2]; if (g > r + 25 && g > b + 15) { var m = Math.min(70, (r + b) / 2 + 10); p[i] = m; p[i + 1] = m; p[i + 2] = m + 4; } }
+            c.putImageData(d, x0, y0);
+          });
+          sc.textures.remove(key); sc.textures.addSpriteSheet(key, cv, { frameWidth: fw, frameHeight: fh });
+        });
+      });
       Object.keys(A).forEach(function (k) {
         if (A[k].view === '3q') return;
         var j = A[k], rows = sheetRows(j), tex = sc.textures.get('sheet_' + k); if (!tex || tex.key === '__MISSING') return;
@@ -65,20 +90,23 @@
     this.sc = sc; this.G = G; this.id = e.id; this.c = e.c; this.side = e.side; this.kind = e.kind;
     var k = e.c, sheet = Anim.hasSheet(sc, k);
     this.sheet = sheet ? window.ANIM[k] : null;
-    var tex = sheet ? 'sheet_' + k : (FIXED[k] ? (k === 'watch' ? 'tower' : 'saloon') : 'u_' + k);
+    var tex = sheet ? 'sheet_' + k : (FIXED[k] ? FIXEDTEX(sc, k) : 'u_' + k);
     var frame = !sheet && CUTS[k] ? 'f' + (e.id % CUTS[k].length) : undefined;
     var spr = this.spr = sc.add.sprite(0, 0, tex, frame);
     sc.L.units.add(spr);
     var tiles = (this.sheet && this.sheet.size) || SIZE[k] || 2.2;
     var big = Math.max(spr.width, spr.height), px = tiles * G.ux;
     if (CUTS[k] && !sheet) px *= 0.8; // one figure out of the group art
+    if (FIXED[k]) { px = BSIZE[k] * G.ux; big = spr.height; spr.setOrigin(0.5, FIXEDOY[k]); }
     this.base = px / big; spr.setScale(this.base);
     this.len = px; // long side in px
     this.off = sheet ? faceOff(this.sheet.faces) : MACHINE[k] ? PI / 2 : -PI / 2;
     this.side3 = sheet && this.sheet.view === 'side';
     this.tint = e.side === 1 ? 0xffd2c8 : 0xffffff;
+    if (k === 'watch') this.tint = e.side === 1 ? 0xd8a890 : 0xc8b49a; // weathered, darker than the lane towers
     spr.setTint(this.tint);
     var foot = Math.min(spr.width, spr.height) * this.base;
+    if (FIXED[k]) { foot = spr.width * this.base * 0.75; this.top = spr.height * this.base * FIXEDOY[k] + 4; }
     this.foot = foot;
     this.shadow = sc.add.image(0, 0, 'shadow').setDisplaySize(foot * 1.25, foot * 0.62).setAlpha(0.55); sc.L.ground.add(this.shadow); this.shB = [this.shadow.scaleX, this.shadow.scaleY];
     var col = e.side === 0 ? 0x4aa8ff : 0xff4a3a;
@@ -87,7 +115,7 @@
     this.aura = null;
     this.head = e.side === 0 ? -PI / 2 : PI / 2; this.want = this.head;
     this.phase = Math.random() * 2; this.mv = 0; this.atkT = 9; this.atkKind = null; this.flash = 0; this.dead = false;
-    this.spawnT = 0; this.landed = false; this.lx = null; this.ly = null; this.rec = 0; this.cur = null; this.head = this.len * 0.52;
+    this.spawnT = 0; this.landed = false; this.lx = null; this.ly = null; this.rec = 0; this.cur = null; this.top = this.len * 0.52;
     if (FIXED[k] || MACHINE[k] && e.kind === 'bldg') this.head = e.side === 0 ? -PI / 2 : PI / 2;
     if (sheet) this.play('walk');
   }
@@ -156,9 +184,8 @@
     this.shadow.setAlpha(0.55 * (1 - Math.min(0.6, lift / (this.G.ux * 4))));
     this.ring.setPosition(x, gy).setAlpha(0.85 * k2); this.disc.setPosition(x, gy).setAlpha(0.3 * k2);
     // tints: hit flash > frozen > team
-    if (this.flash > 0.045) spr.setTintFill(0xffffff);
-    else if (this.flash > 0) spr.setTint(0xff9a8a);
-    else if (st.frozen) spr.setTint(0x9fd4ff);
+    flashOver(this, spr, this.flash / 0.09);
+    if (st.frozen) spr.setTint(0x9fd4ff);
     else spr.setTint(this.tint);
     // Rally glow
     if (st.rally) {
@@ -168,7 +195,7 @@
     } else if (this.aura) this.aura.setVisible(false);
   };
   Figure.prototype.die = function () {
-    if (this.dead) return; this.dead = true;
+    if (this.dead) return; this.dead = true; if (this.fl) this.fl.setVisible(false);
     var sc = this.sc, spr = this.spr, dir = this.id % 2 ? 1 : -1, back = this.head + PI, me = this;
     if (this.sheet && sc.anims.exists(this.c + '_die')) { this.play('die'); }
     spr.setTint(0x6a4a3a);
@@ -177,7 +204,7 @@
     sc.tweens.add({ targets: [this.shadow, this.ring, this.disc], alpha: 0, duration: 400 });
     if (this.aura) this.aura.setVisible(false);
   };
-  Figure.prototype.destroy = function () { [this.spr, this.shadow, this.ring, this.disc, this.aura].forEach(function (o) { if (o) o.destroy(); }); };
+  Figure.prototype.destroy = function () { [this.spr, this.shadow, this.ring, this.disc, this.aura, this.fl].forEach(function (o) { if (o) o.destroy(); }); };
   // ---------------------------------------------------------------- Figure3Q: painted three-quarter sheets
   // Upright figures: the back sheet when heading up-screen, the front sheet when heading down; mirrored by the x of the
   // heading/aim; walk frames advance with distance walked (about 8 fps at the unit's normal speed); the FIRE frame lands
@@ -191,7 +218,7 @@
     this.figH = j.size * 0.88 * G.ux; // on-screen figure height
     var spr = this.spr = sc.add.sprite(0, 0, 'sh_' + k + '_' + this.view, 0); sc.L.units.add(spr);
     this.tint = e.side === 1 ? 0xffe0d8 : 0xffffff;
-    var w = this.figH * 0.62; this.foot = w; this.len = this.figH; this.head = this.figH + 2;
+    var w = this.figH * 0.62; this.foot = w; this.len = this.figH; this.top = this.figH + 2;
     this.shadow = sc.add.image(0, 0, 'shadow').setDisplaySize(w * 1.15, w * 0.42).setAlpha(0.6); sc.L.ground.add(this.shadow); this.shB = [this.shadow.scaleX, this.shadow.scaleY];
     var col = e.side === 0 ? 0x4aa8ff : 0xff4a3a;
     this.ring = sc.add.image(0, 0, 'ringthin').setDisplaySize(w * 0.95, w * 0.38).setTint(col).setAlpha(0.85); sc.L.ground.add(this.ring);
@@ -260,7 +287,8 @@
     var shK = 0.45 + 0.55 * k2;
     this.shadow.setPosition(x + this.foot * 0.08, y + 1).setScale(this.shB[0] * shK, this.shB[1] * shK).setAlpha(0.6 * (1 - Math.min(0.6, fall / (G.ux * 4))));
     this.ring.setPosition(x, y).setAlpha(0.85 * k2); this.disc.setPosition(x, y).setAlpha(0.3 * k2);
-    if (this.flash > 0.045) spr.setTintFill(0xffffff); else if (this.flash > 0) spr.setTint(0xff9a8a); else if (st.frozen) spr.setTint(0x9fd4ff); else spr.setTint(this.tint);
+    flashOver(this, spr, this.flash / 0.09);
+    if (st.frozen) spr.setTint(0x9fd4ff); else spr.setTint(this.tint);
     if (st.rally) {
       if (!this.aura) { this.aura = this.sc.add.image(x, y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffc430); this.sc.L.ground.add(this.aura); }
       var pu = 0.75 + Math.sin(this.spawnT * 9) * 0.25;
@@ -268,7 +296,7 @@
     } else if (this.aura) this.aura.setVisible(false);
   };
   Figure3Q.prototype.die = function () {
-    if (this.dead) return; this.dead = true; this.dieT = 0;
+    if (this.dead) return; this.dead = true; this.dieT = 0; if (this.fl) this.fl.setVisible(false);
     this.spr.setTint(this.tint); if (this.aura) this.aura.setVisible(false);
     this.sc.tweens.add({ targets: [this.ring, this.disc], alpha: 0, duration: 300 });
   };
@@ -282,8 +310,9 @@
     if (this.dieT < 0.5) this.spr.setTint(0xffffff); else this.spr.setTint(0xb8a898);
     if (fade <= 0) this.destroy();
   };
-  Figure3Q.prototype.destroy = function () { if (this.gone) return; this.gone = true; [this.spr, this.shadow, this.ring, this.disc, this.aura].forEach(function (o) { if (o) o.destroy(); }); };
+  Figure3Q.prototype.destroy = function () { if (this.gone) return; this.gone = true; [this.spr, this.shadow, this.ring, this.disc, this.aura, this.fl].forEach(function (o) { if (o) o.destroy(); }); };
   var A_RANGED = RANGED;
+  Anim.flashOver = flashOver;
   Anim.Figure = Figure;
   window.ANIMLAYER = Anim;
 })();
