@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Rio Showdown</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a0f08">
 <style>
 :root{--bg:#1d1410;--wood:#3a2618;--wood2:#553822;--gold:#f0c35a;--ink:#f6ead2;--mut:#bfa98a;--blue:#3b6fb5;--red:#b5413b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -131,7 +137,7 @@ ol.how li{margin-bottom:6px}
       <button class="tile" id="bHow"><b>How to play</b><span>30 seconds</span></button>
     </div>
     <div class="fair"><span>Every card unlocked</span><span>No pay-to-win</span><span>No wait timers</span></div>
-    <div class="sub" style="font-size:11px;opacity:.7">Build 5</div>
+    <div class="sub" style="font-size:11px;opacity:.7">Build 6</div>
   </div>
 </div>
 
@@ -901,6 +907,7 @@ $('bRec').onclick = function(){
 };
 $('recBack').onclick = function(){ show('home'); paintHome(); };
 
+if ('serviceWorker' in navigator && /onrender\.com$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 paintHome();
 if (!store.get('how', 0)) $('ovHow').classList.add('on');
 window.__rio = { start:start, state:function(){ return S; } };

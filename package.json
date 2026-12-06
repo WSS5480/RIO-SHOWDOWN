@@ -1,0 +1,9 @@
+{
+ "name": "rio-showdown",
+ "version": "0.6.0",
+ "private": true,
+ "scripts": {
+  "build": "node build.js",
+  "test": "node game.test.js"
+ }
+}
