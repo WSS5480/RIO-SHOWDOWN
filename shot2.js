@@ -1,6 +1,6 @@
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 (async () => {
-  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true });
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, hasTouch: true });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('file:///home/claude/warlords/dist/index.html'); await p.click('#howOk'); await p.click('.chip[data-lv=easy]'); await p.screenshot({ path: 'h1.png' }); await p.click('#bPlay'); await p.waitForTimeout(800);
   const bx = await p.locator('#cv').boundingBox();
