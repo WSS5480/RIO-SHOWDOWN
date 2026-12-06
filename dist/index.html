@@ -37,7 +37,19 @@ h2{font-family:Georgia,serif;font-size:22px;margin:0;color:var(--gold);letter-sp
 .play{appearance:none;border:0;border-radius:18px;width:100%;padding:16px 18px;background:linear-gradient(#ffe08a,#e2a22a 55%,#b9771a);color:#2a1606;font-family:Georgia,serif;font-weight:900;font-size:30px;letter-spacing:6px;box-shadow:0 5px 0 #6b3d0c,0 12px 24px #000a, inset 0 2px 0 #fff8;display:flex;flex-direction:column;align-items:center;gap:2px}
 .play small{font:600 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.5px;color:#5a3408}
 .play:active{transform:translateY(3px);box-shadow:0 2px 0 #6b3d0c}
+.trailB{appearance:none;border:2px solid #f0c35a99;border-radius:16px;width:100%;padding:12px 16px;background:linear-gradient(#3a2412e6,#1e1108e6);color:var(--ink);display:flex;justify-content:space-between;align-items:center;font:inherit;box-shadow:0 3px 0 #0a0503}
+.trailB b{font:900 19px Georgia,serif;letter-spacing:3px;color:var(--gold)}.trailB span{font-size:13px;color:#f1dfbd}
+.trailB:active{transform:translateY(2px)}
 .chips{display:flex;gap:8px;width:100%}
+#trail{overflow-y:auto;touch-action:pan-y;padding:calc(14px + env(safe-area-inset-top)) 0 24px;background:#1a0f08 center top/cover no-repeat}
+.ms{width:100%;border:2px solid #ffffff22;border-radius:16px;background:#000000a0;color:var(--ink);padding:12px 14px;font:inherit;text-align:left;display:flex;gap:12px;align-items:center;backdrop-filter:blur(3px)}
+.ms .no{flex:none;width:40px;height:40px;border-radius:50%;background:radial-gradient(#ffe28a,#d38a12);color:#2a1606;display:flex;align-items:center;justify-content:center;font:900 19px Georgia,serif}
+.ms .tx{flex:1;min-width:0}.ms .tx b{display:block;font:900 17px Georgia,serif;color:#fff}.ms .tx span{display:block;font-size:12.5px;color:#e3c9a0;margin-top:2px;line-height:1.3}
+.ms .st{flex:none;font-size:17px;color:var(--gold);letter-spacing:1px}
+.ms.lock{opacity:.45}.ms.lock .no{background:#555;color:#bbb}
+.ms.next{border-color:var(--gold);box-shadow:0 0 0 2px #f0c35a55}
+.gun{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:14px}.gun span{flex:0 0 108px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gun i{flex:1;height:10px;border-radius:5px;background:#0008;overflow:hidden}.gun i u{display:block;height:100%;background:linear-gradient(90deg,#ffe28a,#e09a1f)}.gun b{flex:0 0 54px;text-align:right;font-variant-numeric:tabular-nums}
+#stars{font-size:34px;text-align:center;color:var(--gold);letter-spacing:6px;text-shadow:0 2px 0 #000;margin:-6px 0}
 .chip{flex:1;border-radius:12px;border:2px solid #ffffff26;background:#00000059;color:var(--ink);font:700 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:9px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;backdrop-filter:blur(3px)}
 .chip i{font-style:normal;font-weight:500;font-size:11px;color:var(--mut)}
 .chip.sel{border-color:var(--gold);background:#f0c35a2e;color:#fff}
@@ -121,6 +133,7 @@ ol.how li{margin-bottom:6px}
   <canvas id="heroC"></canvas>
   <div class="col">
     <button class="play" id="bPlay"><span>PLAY</span><small id="playS">vs Gunslinger</small></button>
+    <button class="trailB" id="bTrail"><b>THE TRAIL</b><span id="trailS">6 battles</span></button>
     <div class="chips">
       <button class="chip" data-lv="easy">Greenhorn<i>Easy</i></button>
       <button class="chip" data-lv="medium">Gunslinger<i>Medium</i></button>
@@ -137,7 +150,7 @@ ol.how li{margin-bottom:6px}
       <button class="tile" id="bHow"><b>How to play</b><span>30 seconds</span></button>
     </div>
     <div class="fair"><span>Every card unlocked</span><span>No pay-to-win</span><span>No wait timers</span></div>
-    <div class="sub" style="font-size:11px;opacity:.7">Build 6</div>
+    <div class="sub" style="font-size:11px;opacity:.7">Build 7</div>
   </div>
 </div>
 
@@ -152,7 +165,7 @@ ol.how li{margin-bottom:6px}
     <div id="banner"></div>
     <div id="tip"></div>
     <button id="mute">🔊</button>
-    <button id="quit">Quit</button>
+    <button id="quit">⏸</button>
   </div>
   <div id="bar">
     <div id="en"><div id="enN">5</div><div class="pips" id="pips"></div></div>
@@ -168,6 +181,12 @@ ol.how li{margin-bottom:6px}
   <div class="col" style="margin-top:12px"><button class="btn gold" id="deckSave">Save deck <small id="deckAvg"></small></button></div>
 </div>
 
+<div id="trail" class="scr">
+  <div class="top"><button class="back" id="trailBack">‹ Back</button><h2>The Trail</h2><span id="trailT" style="font-weight:800;color:var(--gold)"></span></div>
+  <div class="sub" style="margin:0 18px 10px;color:#f1dfbd">Six battles down the river. Win to unlock the next. Three stars for losing no tower.</div>
+  <div class="col" id="trailL"></div>
+</div>
+
 <div id="rec" class="scr">
   <div class="top"><button class="back" id="recBack">‹ Back</button><h2>My record</h2><span></span></div>
   <div class="col" id="recL"></div>
@@ -176,9 +195,19 @@ ol.how li{margin-bottom:6px}
 <div id="ovEnd" class="ov"><div class="panel">
   <div class="big" id="endT">You win!</div>
   <div class="sub" id="endS" style="margin-top:-6px"></div>
+  <div id="stars"></div>
   <div id="endStats"></div>
+  <div class="lab" style="margin:0">Your top guns</div>
+  <div id="guns"></div>
+  <button class="btn gold" id="nextM" style="display:none">Next battle <small id="nextS"></small></button>
   <button class="btn gold" id="again">Rematch <small>Same bot</small></button>
   <button class="btn" id="toHome">Home <small></small></button>
+</div></div>
+
+<div id="ovPause" class="ov"><div class="panel">
+  <h2 style="text-align:center">Paused</h2>
+  <button class="btn gold" id="resume">Resume <small></small></button>
+  <button class="btn" id="giveUp">Quit match <small>Counts as a loss</small></button>
 </div></div>
 
 <div id="ovHow" class="ov"><div class="panel">
@@ -247,10 +276,11 @@ ol.how li{margin-bottom:6px}
     return true;
   }
 
-  function newMatch(deck0, deck1, seed) {
+  function newMatch(deck0, deck1, seed, opts) {
+    opts = opts || {};
     var R = rng(seed || 1);
     var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], pend: [], nid: 1, R: R,
-      hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0 }, { dmg: 0, cards: 0 }] };
+      hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0, by: {} }, { dmg: 0, cards: 0, by: {} }], erate: [1, opts.e1 || 1] };
     [deck0, deck1].forEach(function (d, side) {
       if (!validDeck(d)) d = DEFAULT_DECK;
       var q = shuffle(d, R);
@@ -258,7 +288,7 @@ ol.how li{margin-bottom:6px}
     });
     function tw(side, kind, x, y) {
       var b = kind === 'king' ? KING : TOWER;
-      s.ents.push({ id: s.nid++, side: side, kind: kind, c: kind, x: x, y: y, hp: b.hp, max: b.hp, cd: 0, r: b.r, fz: 0, dep: 0 });
+      s.ents.push({ id: s.nid++, side: side, kind: kind, c: kind, x: x, y: y, hp: Math.round(b.hp * (side === 1 ? (opts.hp1 || 1) : 1)), max: Math.round(b.hp * (side === 1 ? (opts.hp1 || 1) : 1)), cd: 0, r: b.r, fz: 0, dep: 0 });
     }
     tw(0, 'tower', BR[0], 25.5); tw(0, 'tower', BR[1], 25.5); tw(0, 'king', 9, 29.4);
     tw(1, 'tower', BR[0], 6.5); tw(1, 'tower', BR[1], 6.5); tw(1, 'king', 9, 2.6);
@@ -280,21 +310,21 @@ ol.how li{margin-bottom:6px}
     return e;
   }
 
-  function hurt(s, e, amt, side, ev) {
+  function hurt(s, e, amt, side, ev, key) {
     if (e.hp <= 0) return;
     e.hp -= amt;
-    if (side === 0 || side === 1) s.stats[side].dmg += amt;
+    if (side === 0 || side === 1) { var real = Math.min(amt, e.hp + amt); s.stats[side].dmg += real; if (key) s.stats[side].by[key] = (s.stats[side].by[key] || 0) + real; }
     if (e.hp <= 0) ev.push({ e: 'die', id: e.id, kind: e.kind, c: e.c, side: e.side, x: e.x, y: e.y });
   }
 
-  function blast(s, side, c, x, y, ev) {
+  function blast(s, side, c, x, y, ev, key) {
     for (var i = 0; i < s.ents.length; i++) {
       var e = s.ents[i];
       if (e.side === side || e.hp <= 0) continue;
       var d = Math.hypot(e.x - x, e.y - y) - e.r;
       if (d > c.radius) continue;
       if (c.freeze) e.fz = Math.max(e.fz, s.t + c.freeze);
-      if (c.dmg) hurt(s, e, c.dmg * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev);
+      if (c.dmg) hurt(s, e, c.dmg * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev, key);
     }
   }
 
@@ -327,7 +357,7 @@ ol.how li{margin-bottom:6px}
     } else if (c.run) {
       s.zones.push({ side: side, c: key, x: x, y: y, vy: side === 0 ? -7 : 7, left: c.run, hit: {} });
     } else {
-      blast(s, side, c, x, y, ev);
+      blast(s, side, c, x, y, ev, key);
     }
     return null;
   }
@@ -361,7 +391,7 @@ ol.how li{margin-bottom:6px}
     s.t = Math.round((s.t + DT) * 10) / 10;
     var rate = ERATE * ((s.ot || s.t >= s.dur - 60) ? 2 : 1);
     s.energy[0] = Math.min(EMAX, s.energy[0] + rate * DT);
-    s.energy[1] = Math.min(EMAX, s.energy[1] + rate * DT);
+    s.energy[1] = Math.min(EMAX, s.energy[1] + rate * DT * s.erate[1]);
     var E = s.ents, i, j, e, c;
     // shells and thrown things land
     for (i = s.pend.length - 1; i >= 0; i--) {
@@ -370,7 +400,7 @@ ol.how li{margin-bottom:6px}
       s.pend.splice(i, 1);
       for (j = 0; j < E.length; j++) {
         var v = E[j];
-        if (v.side !== P.side && v.hp > 0 && Math.hypot(v.x - P.x, v.y - P.y) - v.r <= P.r) hurt(s, v, P.dmg * ((v.kind === 'tower' || v.kind === 'king') ? P.tm : 1), P.side, ev);
+        if (v.side !== P.side && v.hp > 0 && Math.hypot(v.x - P.x, v.y - P.y) - v.r <= P.r) hurt(s, v, P.dmg * ((v.kind === 'tower' || v.kind === 'king') ? P.tm : 1), P.side, ev, P.c);
       }
       ev.push({ e: 'boom', x: P.x, y: P.y, r: P.r, c: P.c });
     }
@@ -413,7 +443,7 @@ ol.how li{margin-bottom:6px}
           var dmg = c.dmg * (e.ch ? 2 : 1); e.ch = 0;
           ev.push({ e: 'atk', id: e.id, c: e.c, side: e.side, x: e.x, y: e.y, tx: best.x, ty: best.y, ft: c.ft || 0 });
           if (c.ft) s.pend.push({ at: Math.round((s.t + c.ft) * 10) / 10, side: e.side, x: best.x, y: best.y, dmg: dmg, r: c.splash, tm: 1, c: e.c });
-          else hurt(s, best, dmg, e.side, ev);
+          else hurt(s, best, dmg, e.side, ev, e.c);
         }
       } else if (e.kind === 'unit') {
         e.cd = Math.max(e.cd - DT, 0.35);
@@ -448,7 +478,7 @@ ol.how li{margin-bottom:6px}
         if (Math.abs(h.x - z.x) - h.r <= zc.radius && Math.abs(h.y - z.y) - h.r <= 1) {
           z.hit[h.id] = 1;
           var tw2 = h.kind === 'tower' || h.kind === 'king';
-          hurt(s, h, zc.dmg * (tw2 ? zc.tower : 1), z.side, ev);
+          hurt(s, h, zc.dmg * (tw2 ? zc.tower : 1), z.side, ev, z.c);
           if (h.kind === 'unit' && h.hp > 0) { h.y += z.vy > 0 ? 1.2 : -1.2; h.y = Math.max(0.5, Math.min(H - 0.5, h.y)); }
         }
       }
@@ -641,7 +671,7 @@ function tone(f0, f1, dur, gain){
   o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
 }
 var sfx = {
-  shot:function(){ var n = performance.now(); if (n - lastShot < 70) return; lastShot = n; noise(0.09, 2200, 0.16, 'bandpass'); },
+  shot:function(){ var n = performance.now(); if (n - lastShot < 70) return; lastShot = n; noise(0.07, 2600, 0.2, 'bandpass'); noise(0.22, 420, 0.22); tone(240, 70, 0.08, 0.1); },
   hit:function(){ var n = performance.now(); if (n - lastShot < 50) return; lastShot = n; tone(170, 70, 0.07, 0.12); },
   boom:function(){ noise(0.55, 260, 0.75); tone(90, 35, 0.4, 0.3); },
   cannon:function(){ noise(0.8, 170, 1.0); tone(110, 28, 0.6, 0.5); },
@@ -683,7 +713,7 @@ function sprite(c, key, T, x, y, u, head, t, o){
   var h = SP[key]*u, w = h*im.width/im.height, fixed = key === 'saloon' || key === 'watch', R = Math.max(C[key].r*u*1.55, fixed ? w*0.62 : 0);
   if (!o.plain) {
     c.fillStyle = T.flag + '44'; c.strokeStyle = T.flag; c.lineWidth = Math.max(1.5, u*0.1); c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.stroke();
-    c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(x + u*0.2, y + u*0.22, Math.min(w, h)*0.42, Math.min(w, h)*0.42, 0, 0, 7); c.fill();
+    var sl = 1 + duskK*1.6; c.fillStyle = 'rgba(0,0,0,' + (0.33 - duskK*0.1) + ')'; c.beginPath(); c.ellipse(x + u*0.2*sl + Math.min(w, h)*0.2*(sl - 1), y + u*0.22, Math.min(w, h)*0.42*sl, Math.min(w, h)*0.36, 0.25, 0, 7); c.fill();
   }
   c.save(); c.translate(x, y);
   if (!fixed) c.rotate(head + Math.PI/2 + (o.walk ? Math.sin(t*10 + x*0.03)*0.07 : 0));
@@ -696,7 +726,7 @@ function sprite(c, key, T, x, y, u, head, t, o){
   if (o.flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,' + (0.45*o.flash) + ')'; c.beginPath(); c.arc(x, y, Math.min(w, h)*0.5, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; }
   return true;
 }
-var heads = {};
+var heads = {}, bodies = [];
 function heading(e, gt, rc){
   var hd = heads[e.id], tg;
   if (rc > 0 && angs[e.id] !== undefined) tg = angs[e.id];
@@ -841,7 +871,7 @@ function fit(){
 window.addEventListener('resize', fit);
 if (window.ResizeObserver) new ResizeObserver(function(){ if (running) fit(); }).observe($('wrap'));
 
-function show(id){ ['home','match','deck','rec'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); }
+function show(id){ ['home','match','deck','rec','trail'].forEach(function(s){ $(s).classList.toggle('on', s === id); }); }
 function banner(t, ms){ var b = $('banner'); b.textContent = t; b.classList.add('on'); clearTimeout(banner.t); banner.t = setTimeout(function(){ b.classList.remove('on'); }, ms || 1500); }
 function tip(t){ var b = $('tip'); b.textContent = t; b.classList.add('on'); clearTimeout(tip.t); tip.t = setTimeout(function(){ b.classList.remove('on'); }, 1400); }
 
@@ -851,18 +881,40 @@ var BOT_DECKS = [
   ['smith','sawbones','rifles','cannon','stampede','saloon','bandits','ranger'],
   ['ranger','vaqueros','bandits','doc','sharp','volley','gatling','keg']
 ];
-function start(lv){
-  level = lv; ac();
+var TRAIL = [
+  { n:'Border Crossing', d:'A greenhorn gang tests the river. Learn the ropes.', lv:'easy', deck:['ranger','rifles','bandits','vaqueros','keg','gatling','doc','volley'] },
+  { n:'Saloon Row', d:'They keep pouring out of the saloons. Burn them down.', lv:'easy', deck:['saloon','bandits','ranger','rifles','dyna','keg','watch','volley'] },
+  { n:'Night Raid', d:'They come after dark. Watch for the muzzle flashes.', lv:'medium', night:1, deck:['vaqueros','bandits','sharp','rifles','ranger','norther','keg','gatling'] },
+  { n:'Iron Thunder', d:'An artillery train. Rush their cannons before they shell you.', lv:'medium', deck:['cannon','barrage','gatling','ranger','rifles','smith','keg','watch'] },
+  { n:'Stampede Pass', d:'Riders and cattle in the narrows. Hold the bridges.', lv:'hard', deck:['stampede','vaqueros','bandits','ranger','sharp','doc','keg','volley'] },
+  { n:'The Last Fort', d:'Their stronghold: thicker walls and a faster war chest.', lv:'hard', hp1:1.3, e1:1.2, night:1, deck:['smith','cannon','sawbones','rifles','vaqueros','barrage','keg','watch'] }
+];
+var trail = store.get('trail', []), mission = -1, paused = false, camT = 0, camAt = null, duskK = 0, wind = null;
+function trailStars(){ var n = 0; for (var i = 0; i < TRAIL.length; i++) n += trail[i] || 0; return n; }
+function paintTrail(){
+  var L = $('trailL'); L.innerHTML = ''; $('trailT').textContent = '★ ' + trailStars() + '/' + TRAIL.length*3;
+  if (ART.field) $('trail').style.backgroundImage = 'linear-gradient(rgba(26,13,6,0.6), rgba(16,8,3,0.95) 60%), url(' + ART.field + ')';
+  var open = 0; while (open < TRAIL.length && trail[open]) open++;
+  TRAIL.forEach(function(m, i){ var b = document.createElement('button'), st = trail[i] || 0; b.className = 'ms' + (i > open ? ' lock' : '') + (i === open ? ' next' : '');
+    b.innerHTML = '<div class="no">' + (i > open ? '🔒' : i + 1) + '</div><div class="tx"><b>' + m.n + '</b><span>' + m.d + '</span><span>' + LVN[m.lv] + (m.night ? ' · night' : '') + (m.hp1 ? ' · tough towers' : '') + '</span></div><div class="st">' + '★'.repeat(st) + '☆'.repeat(3 - st) + '</div>';
+    b.onclick = function(){ if (i > open) { b.animate ? b.animate([{ transform:'translateX(-4px)' }, { transform:'translateX(4px)' }, { transform:'none' }], 200) : 0; return; } start(m.lv, i); }; L.appendChild(b); });
+}
+function windOn(){ if (muted || wind) return; var a = ac(); if (!a) return; try { var n = a.sampleRate*2, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0), v = 0; for (var i = 0; i < n; i++) { v = v*0.98 + (Math.random()*2 - 1)*0.02; d[i] = v*6; } var s = a.createBufferSource(); s.buffer = b; s.loop = true; var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; var g = a.createGain(); g.gain.value = 0.05; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); wind = s; } catch (e) {} }
+function windOff(){ if (wind) { try { wind.stop(); } catch (e) {} wind = null; } }
+function start(lv, mi){
+  mission = mi === undefined ? -1 : mi; paused = false; camT = 0; camAt = null; $('ovPause').classList.remove('on');
+  level = lv; ac(); windOn();
   var seed = (Date.now() % 1e9) | 0;
-  S = G.newMatch(deck, BOT_DECKS[seed % BOT_DECKS.length], seed);
+  var M = mission >= 0 ? TRAIL[mission] : null;
+  S = G.newMatch(deck, M ? M.deck : BOT_DECKS[seed % BOT_DECKS.length], seed, M ? { hp1: M.hp1, e1: M.e1 } : null); S.night = M && M.night ? 1 : 0;
   bot = G.makeBot(lv, 1, seed + 3);
-  heads = {}; fx = []; parts = []; decals = []; rubble = []; hpMap = {}; flashMap = {}; recoil = {}; flashA = 0; bgSeed = seed; angs = {}; sel = -1; ghost = null; acc = 0; shake = 0; minSaid = false; handKey = '';
+  bodies = []; heads = {}; fx = []; parts = []; decals = []; rubble = []; hpMap = {}; flashMap = {}; recoil = {}; flashA = 0; bgSeed = seed; angs = {}; sel = -1; ghost = null; acc = 0; shake = 0; minSaid = false; handKey = '';
   $('dMe').style.background = teamOf(0).body; $('dBot').style.background = teamOf(1).body;
-  $('nBot').textContent = { easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' }[lv];
+  $('nBot').textContent = M ? M.n : { easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' }[lv];
   $('ovEnd').classList.remove('on');
   show('match'); fit();
   var p = $('pips'); p.innerHTML = ''; for (var k = 0; k < 10; k++) { var d = document.createElement('div'); d.className = 'pip'; d.innerHTML = '<b></b>'; p.appendChild(d); }
-  running = true; last = performance.now(); banner('Draw!', 1200); say('start');
+  running = true; last = performance.now(); banner(M ? M.n : 'Draw!', M ? 1900 : 1200); say('start');
   requestAnimationFrame(loop);
 }
 
@@ -925,9 +977,10 @@ function onEvents(ev){
     } else if (e.e === 'die') {
       fx.push({ k:'puff', x:e.x, y:e.y, t0:gt, d:0.6, col:teamOf(e.side).hat });
       smoke(e.x, e.y - 0.3, 4, 0.3, '225,210,185');
+      if (e.kind === 'unit' && IMG[e.c]) { bodies.push({ c:e.c, x:e.x, y:e.y, rot:(heads[e.id] === undefined ? 0 : heads[e.id]) + Math.PI/2 + (Math.random() < 0.5 ? 1.3 : -1.3), side:e.side, t0:S.t }); if (bodies.length > 30) bodies.shift(); }
       if (e.kind === 'bldg') { addBoom(e.x, e.y, 1.2, false, true); debris(e.x, e.y, 8); }
     } else if (e.e === 'tower') {
-      var big = e.kind === 'king';
+      var big = e.kind === 'king'; if (big) camAt = { x:e.x, y:e.y };
       addBoom(e.x, e.y - 0.8, big ? 3.6 : 2.6, true, true); addBoom(e.x - 0.6, e.y - 1.6, 1.4, false, true);
       debris(e.x, e.y, big ? 40 : 26); smoke(e.x, e.y - 1, 14, 0.7, '60,54,50');
       rubble.push({ x:e.x, y:e.y, r: big ? 1.4 : 1.1, side:e.side });
@@ -957,6 +1010,9 @@ function track(){
 function loop(now){
   if (!running) return;
   var dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (paused) { last = now; requestAnimationFrame(loop); return; }
+  if (S.over) { acc += dt*0.35; camT = Math.min(1, camT + dt*0.7); }
+  if (Math.random() < 0.25) P('dust', -0.5, Math.random()*H, 1.6 + Math.random()*1.4, (Math.random() - 0.5)*0.3, 7, 0.05 + Math.random()*0.06, '240,215,170');
   if (!document.hidden && !S.over) {
     acc += dt;
     while (acc >= G.DT) {
@@ -1042,9 +1098,11 @@ function makeBg(){
 }
 
 function draw(){
-  var c = cx, u = U, gt = S.t + acc, al = acc / G.DT, i;
+  var c = cx, u = U, gt = S.t + acc, al = Math.min(1, acc / G.DT), i;
+  var dp = Math.min(1, S.t/180); duskK = S.night || S.ot ? 1 : dp < 0.45 ? 0 : (dp - 0.45)/0.55*0.8;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#120c09'; c.fillRect(0, 0, cv.width, cv.height);
   c.save();
+  if (camT > 0 && camAt) { var ez = 1 - Math.pow(1 - camT, 3), z = 1 + 0.32*ez, pxc = cv.width/2 + (camAt.x*u - cv.width/2)*0.8*ez, pyc = cv.height/2 + ((camAt.y + PAD)*u - cv.height/2)*0.8*ez; c.translate(cv.width/2, cv.height/2); c.scale(z, z); c.translate(-pxc, -pyc); }
   if (shake > 0) c.translate((Math.random()-0.5)*shake*u*0.6, (Math.random()-0.5)*shake*u*0.6);
   if (bg) c.drawImage(bg, 0, 0);
   c.translate(0, PAD*u);
@@ -1055,6 +1113,8 @@ function draw(){
   // craters and rubble
   decals.forEach(function(d){ var a = Math.max(0, 1 - (S.t - d.t0)/14); if (a <= 0) return; c.fillStyle = 'rgba(45,28,12,' + (0.42*a) + ')'; c.beginPath(); c.ellipse(d.x*u, d.y*u, d.r*u, d.r*u*0.6, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,235,190,' + (0.25*a) + ')'; c.lineWidth = u*0.06; c.beginPath(); c.ellipse(d.x*u, d.y*u, d.r*u*1.05, d.r*u*0.63, 0, Math.PI, 6.28); c.stroke(); });
   rubble.forEach(function(d){ var X = d.x*u, Y = d.y*u, r = d.r*u; c.fillStyle = 'rgba(30,18,8,0.45)'; c.beginPath(); c.ellipse(X, Y, r*1.5, r*0.8, 0, 0, 7); c.fill(); for (var k = 0; k < 9; k++) { var a = k*2.4, rd = r*(0.2 + (k%4)*0.25); c.fillStyle = k%2 ? '#77726a' : '#5b4026'; c.save(); c.translate(X + Math.cos(a)*rd, Y + Math.sin(a)*rd*0.5 - r*0.15); c.rotate(a); c.fillRect(-r*0.22, -r*0.14, r*0.44, r*0.28); c.restore(); } c.strokeStyle = '#3a2618'; c.lineWidth = u*0.09; c.beginPath(); c.moveTo(X, Y - r*0.1); c.lineTo(X + r*0.5, Y - r*1.1); c.stroke(); c.fillStyle = teamOf(d.side).dark; c.beginPath(); c.moveTo(X + r*0.5, Y - r*1.1); c.lineTo(X + r*1.0, Y - r*0.75); c.lineTo(X + r*0.35, Y - r*0.7); c.fill(); if (Math.random() < 0.08) smoke(d.x, d.y - 0.4, 1, 0.35, '55,50,46'); });
+  // the fallen
+  bodies.forEach(function(b){ var a = 1 - (S.t - b.t0)/12; if (a <= 0 || !IMG[b.c]) return; var im = IMG[b.c], h = SP[b.c]*u*0.95, w = h*im.width/im.height; c.save(); c.translate(b.x*u, b.y*u); c.rotate(b.rot); c.globalAlpha = Math.min(1, a*2)*0.75; c.fillStyle = 'rgba(40,20,10,0.35)'; c.beginPath(); c.ellipse(0, 0, w*0.55, h*0.45, 0, 0, 7); c.fill(); c.drawImage(im, -w/2, -h/2, w, h); c.restore(); c.fillStyle = 'rgba(30,15,8,' + (0.3*Math.min(1, a*2)) + ')'; c.beginPath(); c.arc(b.x*u, b.y*u, Math.max(w, h)*0.5, 0, 7); c.fill(); });
   // placement overlay
   if (sel >= 0) {
     var k0 = S.hand[0][sel];
@@ -1092,8 +1152,18 @@ function draw(){
     var l = p.life / p.max, X = p.x*u, Y = p.y*u;
     if (p.k === 'smoke') { c.fillStyle = 'rgba(' + p.col + ',' + (0.5*l) + ')'; c.beginPath(); c.arc(X, Y, p.sz*u*(1 + (1 - l)*1.7), 0, 7); c.fill(); }
     else if (p.k === 'deb') { c.fillStyle = p.col; c.save(); c.translate(X, Y); c.rotate(p.life*9); c.fillRect(-p.sz*u, -p.sz*u*0.6, p.sz*u*2, p.sz*u*1.2); c.restore(); }
+    else if (p.k === 'dust') { c.fillStyle = 'rgba(' + p.col + ',' + (0.35*Math.min(1, l*3, (1 - l)*6)) + ')'; c.beginPath(); c.ellipse(X, Y, p.sz*u*2.2, p.sz*u, 0, 0, 7); c.fill(); }
     else if (p.k === 'snow') { c.fillStyle = 'rgba(255,255,255,' + Math.min(1, l*2) + ')'; c.beginPath(); c.arc(X, Y, p.sz*u, 0, 7); c.fill(); }
   });
+  // evening light: the sun drops as the clock runs down, night in overtime
+  if (duskK > 0.02) {
+    var k = duskK, nightK = Math.max(0, (k - 0.8)/0.2);
+    var rC = Math.round(255 - k*70 - nightK*45), gC = Math.round(255 - k*95 - nightK*25), bC = Math.round(255 - k*105 + nightK*45);
+    c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(' + rC + ',' + gC + ',' + bC + ')'; c.fillRect(0, -PAD*u, W*u, (H + PAD)*u); c.globalCompositeOperation = 'lighter';
+    S.ents.forEach(function(e){ if (e.kind !== 'tower' && e.kind !== 'king' && e.c !== 'saloon' && e.c !== 'watch') return; var lr = (e.kind === 'king' ? 3.4 : 2.3)*u, lg = c.createRadialGradient(e.x*u, e.y*u, 0, e.x*u, e.y*u, lr), la = 0.34*k*(0.9 + 0.1*Math.sin(gt*9 + e.x)); lg.addColorStop(0, 'rgba(255,190,90,' + la + ')'); lg.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = lg; c.beginPath(); c.arc(e.x*u, e.y*u, lr, 0, 7); c.fill(); });
+    fx.forEach(function(f){ if (f.k !== 'muzzle' && f.k !== 'boom') return; var p2 = (gt - f.t0)/f.d; if (p2 < 0 || p2 > 1) return; var lr = (f.k === 'boom' ? f.r*2.6 : f.big ? 3.2 : 1.9)*u, lg = c.createRadialGradient(f.x*u, f.y*u, 0, f.x*u, f.y*u, lr); lg.addColorStop(0, 'rgba(255,200,120,' + (0.5*k*(1 - p2)) + ')'); lg.addColorStop(1, 'rgba(255,140,40,0)'); c.fillStyle = lg; c.beginPath(); c.arc(f.x*u, f.y*u, lr, 0, 7); c.fill(); });
+    c.globalCompositeOperation = 'source-over';
+  }
   // air fx
   c.lineCap = 'round';
   for (i = fx.length - 1; i >= 0; i--) {
@@ -1232,10 +1302,19 @@ function endMatch(){
   $('endS').textContent = 'vs ' + $('nBot').textContent + (S.ot ? ' · overtime' : '');
   var tm = Math.round(S.t), row = function(a, b){ return '<div class="stat"><span>' + a + '</span><b>' + b + '</b></div>'; };
   $('endStats').innerHTML = row('Towers you took', me + ' of 3') + row('Towers you lost', them + ' of 3') + row('Damage dealt', Math.round(S.stats[0].dmg).toLocaleString()) + row('Damage taken', Math.round(S.stats[1].dmg).toLocaleString()) + row('Cards played', S.stats[0].cards) + row('Match time', Math.floor(tm/60) + ':' + ('0' + tm%60).slice(-2));
-  hist.unshift({ t: Date.now(), lv: level, w: w, me: me, them: them, f: faction, len: tm }); hist = hist.slice(0, 40); store.set('hist', hist);
-  setTimeout(function(){ $('ovEnd').classList.add('on'); }, 1500);
+  var by = S.stats[0].by, keys = Object.keys(by).filter(function(k){ return C[k]; }).sort(function(a, b){ return by[b] - by[a]; }).slice(0, 4), top = keys.length ? by[keys[0]] : 1;
+  $('guns').innerHTML = keys.length ? keys.map(function(k){ return '<div class="gun"><span>' + C[k].name + '</span><i><u style="width:' + Math.max(4, Math.round(100*by[k]/top)) + '%"></u></i><b>' + Math.round(by[k]).toLocaleString() + '</b></div>'; }).join('') : '<div class="sub">No damage dealt.</div>';
+  var st = 0, nb = $('nextM'); nb.style.display = 'none'; $('stars').textContent = '';
+  if (mission >= 0) {
+    if (w === 0) { st = them === 0 ? 3 : them === 1 ? 2 : 1; if (st > (trail[mission] || 0)) { trail[mission] = st; store.set('trail', trail); } if (mission + 1 < TRAIL.length) { nb.style.display = ''; $('nextS').textContent = TRAIL[mission + 1].n; } }
+    $('stars').textContent = '★'.repeat(st) + '☆'.repeat(3 - st);
+    $('endS').textContent = TRAIL[mission].n + (S.ot ? ' · overtime' : '') + (w === 0 && mission + 1 === TRAIL.length ? ' · You rode the whole Trail!' : '');
+  }
+  $('again').firstChild.textContent = mission >= 0 ? 'Replay ' : 'Rematch ';
+  hist.unshift({ t: Date.now(), lv: level, w: w, me: me, them: them, f: faction, len: tm, m: mission >= 0 ? TRAIL[mission].n : '' }); hist = hist.slice(0, 40); store.set('hist', hist);
+  setTimeout(function(){ $('ovEnd').classList.add('on'); }, camAt ? 2600 : 1500);
 }
-function home(){ running = false; $('ovEnd').classList.remove('on'); show('home'); paintHome(); }
+function home(){ running = false; windOff(); $('ovEnd').classList.remove('on'); show('home'); paintHome(); }
 var lv = store.get('lv', 'medium'), heroOn = false, LVN = { easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' };
 function paintHome(){
   document.querySelectorAll('.pick').forEach(function(b){ b.classList.toggle('sel', +b.dataset.f === faction); });
@@ -1244,7 +1323,9 @@ function paintHome(){
   $('deckS').textContent = '8 cards · avg ' + avg.toFixed(1);
   var w = hist.filter(function(h){ return h.w === 0; }).length, l = hist.filter(function(h){ return h.w === 1; }).length;
   $('recS').textContent = hist.length ? w + ' wins · ' + l + ' losses' : 'No matches yet';
-  $('playS').textContent = 'vs ' + LVN[lv] + ' · as ' + TEAM[faction].name;
+  $('playS').textContent = 'Quick battle · ' + LVN[lv] + ' · as ' + TEAM[faction].name;
+  var open2 = 0; while (open2 < TRAIL.length && trail[open2]) open2++;
+  $('trailS').textContent = (open2 < TRAIL.length ? 'Next: ' + TRAIL[open2].n : 'All six won') + ' · ★ ' + trailStars() + '/18';
   if (ART.field) $('home').style.backgroundImage = 'linear-gradient(rgba(26,13,6,0.5), rgba(20,10,4,0.9) 46%, rgba(16,8,3,0.97)), url(' + ART.field + ')';
   [['pk0', 'ranger', 0], ['pk1', 'bandits', 1]].forEach(function(p){ var cv2 = $(p[0]), d = Math.min(2, window.devicePixelRatio || 1); cv2.width = cv2.height = 56*d; var c = cv2.getContext('2d'); c.scale(d, d); c.fillStyle = TEAM[p[2]].flag + '55'; c.strokeStyle = TEAM[p[2]].flag; c.lineWidth = 2.5; c.beginPath(); c.arc(28, 28, 24, 0, 7); c.fill(); c.stroke(); if (!sprite(c, p[1], TEAM[p[2]], 28, 28, 24, -Math.PI/2, 0, { plain:1 })) figure(c, p[1], TEAM[p[2]], 28, 46, 40, -0.5, 0, { still:1 }); });
   if (!heroOn) { heroOn = true; requestAnimationFrame(hero); }
@@ -1278,10 +1359,15 @@ function hero(now){
 document.querySelectorAll('.pick').forEach(function(b){ b.onclick = function(){ faction = +b.dataset.f; store.set('f', faction); paintHome(); }; });
 document.querySelectorAll('.chip').forEach(function(b){ b.onclick = function(){ lv = b.dataset.lv; store.set('lv', lv); paintHome(); }; });
 $('bPlay').onclick = function(){ start(lv); };
-$('again').onclick = function(){ start(level); };
+$('again').onclick = function(){ start(level, mission >= 0 ? mission : undefined); };
+$('nextM').onclick = function(){ var n = mission + 1; if (n < TRAIL.length) start(TRAIL[n].lv, n); };
+$('bTrail').onclick = function(){ paintTrail(); show('trail'); };
+$('trailBack').onclick = function(){ show('home'); paintHome(); };
+$('resume').onclick = function(){ paused = false; last = performance.now(); $('ovPause').classList.remove('on'); };
+$('giveUp').onclick = function(){ paused = false; $('ovPause').classList.remove('on'); if (S && !S.over) { S.over = true; S.winner = 1; endMatch(); } };
 $('toHome').onclick = home;
-$('quit').onclick = function(){ if (S && !S.over) { S.over = true; S.winner = 1; endMatch(); } };
-$('mute').onclick = function(){ muted = !muted; store.set('mute', muted); $('mute').textContent = muted ? '🔇' : '🔊'; };
+$('quit').onclick = function(){ if (S && !S.over) { paused = true; $('ovPause').classList.add('on'); } };
+$('mute').onclick = function(){ muted = !muted; store.set('mute', muted); if (muted) windOff(); else if (running) windOn(); $('mute').textContent = muted ? '🔇' : '🔊'; };
 $('mute').textContent = muted ? '🔇' : '🔊';
 $('bHow').onclick = function(){ $('ovHow').classList.add('on'); };
 $('howOk').onclick = function(){ $('ovHow').classList.remove('on'); store.set('how', 1); };
@@ -1307,7 +1393,7 @@ $('bRec').onclick = function(){
   if (!hist.length) L.innerHTML = '<div class="sub">No matches yet. Go win one.</div>';
   ['easy','medium','hard'].forEach(function(lv){ var hs = hist.filter(function(h){ return h.lv === lv; }); if (!hs.length) return; var w = hs.filter(function(h){ return h.w === 0; }).length; var d = document.createElement('div'); d.className = 'mrow'; d.innerHTML = '<div><b>' + ({ easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' })[lv] + '</b><small>' + hs.length + ' matches</small></div><div style="text-align:right"><b>' + w + ' – ' + hs.filter(function(h){ return h.w === 1; }).length + '</b><small>wins – losses</small></div>'; L.appendChild(d); });
   if (hist.length) { var lb = document.createElement('div'); lb.className = 'lab'; lb.textContent = 'Recent matches'; L.appendChild(lb); }
-  hist.forEach(function(h){ var d = document.createElement('div'); d.className = 'mrow'; var dt = new Date(h.t); d.innerHTML = '<div><span class="' + (h.w === 0 ? 'w' : h.w === 1 ? 'l' : 'd') + '">' + (h.w === 0 ? 'WIN' : h.w === 1 ? 'LOSS' : 'DRAW') + '</span> vs ' + ({ easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' })[h.lv] + '<small>' + dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + ' · as ' + TEAM[h.f].name + '</small></div><div style="text-align:right"><b>' + h.me + ' – ' + h.them + '</b><small>towers</small></div>'; L.appendChild(d); });
+  hist.forEach(function(h){ var d = document.createElement('div'); d.className = 'mrow'; var dt = new Date(h.t); d.innerHTML = '<div><span class="' + (h.w === 0 ? 'w' : h.w === 1 ? 'l' : 'd') + '">' + (h.w === 0 ? 'WIN' : h.w === 1 ? 'LOSS' : 'DRAW') + '</span> ' + (h.m ? h.m : 'vs ' + ({ easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' })[h.lv]) + '<small>' + dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + ' · as ' + TEAM[h.f].name + '</small></div><div style="text-align:right"><b>' + h.me + ' – ' + h.them + '</b><small>towers</small></div>'; L.appendChild(d); });
   show('rec');
 };
 $('recBack').onclick = function(){ show('home'); paintHome(); };

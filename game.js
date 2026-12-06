@@ -51,10 +51,11 @@
     return true;
   }
 
-  function newMatch(deck0, deck1, seed) {
+  function newMatch(deck0, deck1, seed, opts) {
+    opts = opts || {};
     var R = rng(seed || 1);
     var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], pend: [], nid: 1, R: R,
-      hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0 }, { dmg: 0, cards: 0 }] };
+      hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0, by: {} }, { dmg: 0, cards: 0, by: {} }], erate: [1, opts.e1 || 1] };
     [deck0, deck1].forEach(function (d, side) {
       if (!validDeck(d)) d = DEFAULT_DECK;
       var q = shuffle(d, R);
@@ -62,7 +63,7 @@
     });
     function tw(side, kind, x, y) {
       var b = kind === 'king' ? KING : TOWER;
-      s.ents.push({ id: s.nid++, side: side, kind: kind, c: kind, x: x, y: y, hp: b.hp, max: b.hp, cd: 0, r: b.r, fz: 0, dep: 0 });
+      s.ents.push({ id: s.nid++, side: side, kind: kind, c: kind, x: x, y: y, hp: Math.round(b.hp * (side === 1 ? (opts.hp1 || 1) : 1)), max: Math.round(b.hp * (side === 1 ? (opts.hp1 || 1) : 1)), cd: 0, r: b.r, fz: 0, dep: 0 });
     }
     tw(0, 'tower', BR[0], 25.5); tw(0, 'tower', BR[1], 25.5); tw(0, 'king', 9, 29.4);
     tw(1, 'tower', BR[0], 6.5); tw(1, 'tower', BR[1], 6.5); tw(1, 'king', 9, 2.6);
@@ -84,21 +85,21 @@
     return e;
   }
 
-  function hurt(s, e, amt, side, ev) {
+  function hurt(s, e, amt, side, ev, key) {
     if (e.hp <= 0) return;
     e.hp -= amt;
-    if (side === 0 || side === 1) s.stats[side].dmg += amt;
+    if (side === 0 || side === 1) { var real = Math.min(amt, e.hp + amt); s.stats[side].dmg += real; if (key) s.stats[side].by[key] = (s.stats[side].by[key] || 0) + real; }
     if (e.hp <= 0) ev.push({ e: 'die', id: e.id, kind: e.kind, c: e.c, side: e.side, x: e.x, y: e.y });
   }
 
-  function blast(s, side, c, x, y, ev) {
+  function blast(s, side, c, x, y, ev, key) {
     for (var i = 0; i < s.ents.length; i++) {
       var e = s.ents[i];
       if (e.side === side || e.hp <= 0) continue;
       var d = Math.hypot(e.x - x, e.y - y) - e.r;
       if (d > c.radius) continue;
       if (c.freeze) e.fz = Math.max(e.fz, s.t + c.freeze);
-      if (c.dmg) hurt(s, e, c.dmg * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev);
+      if (c.dmg) hurt(s, e, c.dmg * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev, key);
     }
   }
 
@@ -131,7 +132,7 @@
     } else if (c.run) {
       s.zones.push({ side: side, c: key, x: x, y: y, vy: side === 0 ? -7 : 7, left: c.run, hit: {} });
     } else {
-      blast(s, side, c, x, y, ev);
+      blast(s, side, c, x, y, ev, key);
     }
     return null;
   }
@@ -165,7 +166,7 @@
     s.t = Math.round((s.t + DT) * 10) / 10;
     var rate = ERATE * ((s.ot || s.t >= s.dur - 60) ? 2 : 1);
     s.energy[0] = Math.min(EMAX, s.energy[0] + rate * DT);
-    s.energy[1] = Math.min(EMAX, s.energy[1] + rate * DT);
+    s.energy[1] = Math.min(EMAX, s.energy[1] + rate * DT * s.erate[1]);
     var E = s.ents, i, j, e, c;
     // shells and thrown things land
     for (i = s.pend.length - 1; i >= 0; i--) {
@@ -174,7 +175,7 @@
       s.pend.splice(i, 1);
       for (j = 0; j < E.length; j++) {
         var v = E[j];
-        if (v.side !== P.side && v.hp > 0 && Math.hypot(v.x - P.x, v.y - P.y) - v.r <= P.r) hurt(s, v, P.dmg * ((v.kind === 'tower' || v.kind === 'king') ? P.tm : 1), P.side, ev);
+        if (v.side !== P.side && v.hp > 0 && Math.hypot(v.x - P.x, v.y - P.y) - v.r <= P.r) hurt(s, v, P.dmg * ((v.kind === 'tower' || v.kind === 'king') ? P.tm : 1), P.side, ev, P.c);
       }
       ev.push({ e: 'boom', x: P.x, y: P.y, r: P.r, c: P.c });
     }
@@ -217,7 +218,7 @@
           var dmg = c.dmg * (e.ch ? 2 : 1); e.ch = 0;
           ev.push({ e: 'atk', id: e.id, c: e.c, side: e.side, x: e.x, y: e.y, tx: best.x, ty: best.y, ft: c.ft || 0 });
           if (c.ft) s.pend.push({ at: Math.round((s.t + c.ft) * 10) / 10, side: e.side, x: best.x, y: best.y, dmg: dmg, r: c.splash, tm: 1, c: e.c });
-          else hurt(s, best, dmg, e.side, ev);
+          else hurt(s, best, dmg, e.side, ev, e.c);
         }
       } else if (e.kind === 'unit') {
         e.cd = Math.max(e.cd - DT, 0.35);
@@ -252,7 +253,7 @@
         if (Math.abs(h.x - z.x) - h.r <= zc.radius && Math.abs(h.y - z.y) - h.r <= 1) {
           z.hit[h.id] = 1;
           var tw2 = h.kind === 'tower' || h.kind === 'king';
-          hurt(s, h, zc.dmg * (tw2 ? zc.tower : 1), z.side, ev);
+          hurt(s, h, zc.dmg * (tw2 ? zc.tower : 1), z.side, ev, z.c);
           if (h.kind === 'unit' && h.hp > 0) { h.y += z.vy > 0 ? 1.2 : -1.2; h.y = Math.max(0.5, Math.min(H - 0.5, h.y)); }
         }
       }

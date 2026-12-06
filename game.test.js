@@ -88,6 +88,13 @@ for (let i = 0; i < 420; i++) { G.step(s); maxB = Math.max(maxB, s.ents.filter(e
 ok(maxB >= 1, 'saloon spawns bandits');
 ok(!s.ents.find(e => e.c === 'saloon'), 'saloon expires');
 
+// damage is credited to the card that dealt it; mission options scale the enemy
+s = G.newMatch(null, null, 3); s.energy[0] = 10; s.hand[0][0] = 'keg'; G.play(s, 0, 0, 4.5, 6.5);
+ok(Math.abs(s.stats[0].by.keg - 126) < 0.01 && s.stats[0].dmg === s.stats[0].by.keg, 'keg damage credited to the keg');
+s = G.newMatch(null, null, 3, { hp1: 1.3, e1: 1.2 }); s.energy = [0, 0]; for (let i = 0; i < 40; i++) G.step(s);
+ok(s.ents.find(e => e.side === 1 && e.kind === 'king').max === 3250 && s.ents.find(e => e.side === 0 && e.kind === 'king').max === 2500, 'mission toughens enemy towers only');
+ok(Math.abs(s.energy[1] - 2.4) < 0.01 && Math.abs(s.energy[0] - 2) < 0.01, 'mission speeds enemy energy only');
+
 // king down ends it
 s = G.newMatch(null, null, 3);
 s.ents.find(e => e.side === 1 && e.kind === 'king').hp = 0;

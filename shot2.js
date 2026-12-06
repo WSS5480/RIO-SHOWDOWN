@@ -11,6 +11,6 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   await p.waitForTimeout(700); await p.screenshot({ path: 'a2.png' });
   await p.evaluate(() => { const s = window.__rio.state(); s.ents.filter(e => e.side === 1 && e.kind === 'tower' && e.x < 9).forEach(e => e.hp = 150); });
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(500); const n = await p.evaluate(() => window.__rio.state().ents.filter(e => e.side === 1 && e.kind === 'tower').length); if (n < 2) { await p.waitForTimeout(180); await p.screenshot({ path: 'a3.png' }); break; } }
-  await p.click('#quit'); await p.waitForTimeout(1800); await p.click('#toHome'); await p.click('#bDeck'); await p.screenshot({ path: 'a4.png' });
+  await p.evaluate(() => { const s = window.__rio.state(); s.ents.find(e => e.side === 1 && e.kind === 'king').hp = 0; }); await p.waitForTimeout(1300); await p.screenshot({ path: 'a5-cam.png' }); await p.waitForTimeout(2600); await p.screenshot({ path: 'a6-end.png' }); await p.click('#toHome'); await p.click('#bTrail'); await p.waitForTimeout(300); await p.screenshot({ path: 'a7-trail.png' }); await p.click('.ms:nth-child(1)'); await p.waitForTimeout(600); await p.evaluate(() => { window.__rio.state().night = 1; }); for (let i = 0; i < 3; i++) { await tap(1 + i, 0.25 + i * 0.25, 0.64); } await p.waitForTimeout(5200); await p.screenshot({ path: 'a8-night.png' }); await p.click('#quit'); await p.waitForTimeout(300); await p.screenshot({ path: 'a9-pause.png' });
   console.log('errors:', errs.length ? errs : 'none'); await b.close();
 })();
