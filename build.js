@@ -9,6 +9,7 @@ h = h.replace('/*GAME*/', () => fs.readFileSync('game.js', 'utf8')).replace('/*S
   [['art/town', 't_'], ['art/units', 'u_']].forEach(([dir, pre]) => { if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (/\.(webp|jpe?g|png)$/.test(f)) art[pre + f.replace(/\.[^.]+$/, '')] = 'data:' + mime(f) + ';base64,' + fs.readFileSync(dir + '/' + f).toString('base64'); });
   return JSON.stringify(art); });
 // town.js (Layer 1 town + map) goes where app.html has /*TOWN*/; skipped with a note if the placeholder is not there yet
+h = h.replace('/*LINK*/', () => fs.readFileSync('link.js', 'utf8'));
 if (h.indexOf('/*TOWN*/') >= 0) h = h.replace('/*TOWN*/', () => fs.readFileSync('town.js', 'utf8'));
 else console.log('note: app.html has no /*TOWN*/ placeholder yet, town.js not inlined');
 fs.mkdirSync('dist', { recursive: true });
@@ -26,7 +27,7 @@ console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
   if (!fs.existsSync(ph)) { console.log('note: next/vendor/phaser.min.js missing, dist/next skipped'); return; }
   const out = 'dist/next', cp = (a, b) => { fs.mkdirSync(require('path').dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-  cp(ph, out + '/phaser.min.js'); cp('game.js', out + '/game.js');
+  cp(ph, out + '/phaser.min.js'); cp('game.js', out + '/game.js'); cp('link.js', out + '/link.js');
   for (const f of fs.readdirSync('next')) if (/\.(js|css|png|jpg|webp|json)$/.test(f)) cp('next/' + f, out + '/' + f);
   if (fs.existsSync('next/art')) for (const f of fs.readdirSync('next/art')) cp('next/art/' + f, out + '/art/' + f);
   ['field.jpg', 'tower.webp', 'fort.webp', 'saloon.webp'].forEach(f => cp('art/' + f, out + '/art/' + f));
@@ -50,6 +51,11 @@ console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
   }
   let h = fs.readFileSync('next/index.html', 'utf8').replace('/*ANIM*/{}', () => JSON.stringify(anim)).replace('/*BART*/[]', () => JSON.stringify(bart)).replace(/__V__/g, Date.now().toString(36));
   fs.writeFileSync(out + '/index.html', h);
+  // offline cache: the service worker precaches the battle too (paths relative to the site root)
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+  const list = ['next/'].concat(walk(out).map(f => f.replace(/^dist\//, '')).filter(f => !/index\.html$/.test(f)));
+  const sw = fs.readFileSync('dist/sw.js', 'utf8').replace("['./', 'manifest.webmanifest', 'icon-192.png']", () => JSON.stringify(['./', 'manifest.webmanifest', 'icon-192.png'].concat(list)));
+  fs.writeFileSync('dist/sw.js', sw);
   console.log('dist/next/index.html (+ phaser, art, snd), sheets:', Object.keys(anim).join(', ') || 'none yet');
 })();
 

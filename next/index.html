@@ -10,15 +10,23 @@
   html, body { margin: 0; padding: 0; height: 100%; background: #120a05; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   #game { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right); top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); }
   #game canvas { display: block; }
-  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #f3d9a4; font: 700 18px system-ui, sans-serif; letter-spacing: 2px; }
+  /* branded loading, both ways: the painted field blurred under "Riding out…" / "Returning to town…" */
+  #boot { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: #120a05; transition: opacity 0.35s; }
+  #boot.off { opacity: 0; pointer-events: none; }
+  #boot .bg { position: absolute; inset: -30px; background: url(art/field.jpg) center/cover; filter: blur(8px) brightness(0.62) saturate(0.9); }
+  #boot .t { position: relative; text-align: center; color: #f3d9a4; font: 900 22px Georgia, serif; letter-spacing: 3px; text-shadow: 0 2px 0 #000; }
+  #boot .t i { display: block; margin: 16px auto 0; width: 160px; height: 6px; border-radius: 3px; background: rgba(0,0,0,0.5); overflow: hidden; position: relative; }
+  #boot .t i:after { content: ''; position: absolute; left: -40%; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, #f0a32a, #ffe08a); animation: bar 0.9s linear infinite; }
+  @keyframes bar { to { left: 100%; } }
 </style>
 </head>
 <body>
-<div id="boot">LOADING…</div>
+<div id="boot"><div class="bg"></div><div class="t"><b>RIDING OUT…</b><i></i></div></div>
 <div id="game"></div>
 <script>window.ANIM = /*ANIM*/{}; window.BART = /*BART*/[];</script>
 <script src="phaser.min.js"></script>
 <script src="game.js?v=__V__"></script>
+<script src="link.js?v=__V__"></script>
 <script src="sfx.js?v=__V__"></script>
 <script src="tex.js?v=__V__"></script>
 <script src="anim.js?v=__V__"></script>

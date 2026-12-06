@@ -13,6 +13,14 @@
 <style>
 :root{--bg:#1d1410;--wood:#3a2618;--wood2:#553822;--gold:#f0c35a;--ink:#f6ead2;--mut:#bfa98a;--blue:#3b6fb5;--red:#b5413b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#ride{position:fixed;inset:0;z-index:99;display:none;background:#120a05;align-items:center;justify-content:center}
+#ride.on{display:flex}
+#ride .rbg{position:absolute;inset:-30px;background:#120a05 center/cover;filter:blur(8px) brightness(0.62) saturate(0.9)}
+#ride .rt{position:relative;text-align:center;color:#f3d9a4;font:900 22px Georgia,serif;letter-spacing:3px;text-shadow:0 2px 0 #000}
+#ride .rt i{display:block;margin:16px auto 0;width:160px;height:6px;border-radius:3px;background:rgba(0,0,0,0.5);overflow:hidden;position:relative}
+#ride .rt i:after{content:'';position:absolute;left:-40%;top:0;bottom:0;width:40%;background:linear-gradient(90deg,#f0a32a,#ffe08a);animation:rideBar 0.9s linear infinite}
+#ride.back .rt b:after{content:''}
+@keyframes rideBar{to{left:100%}}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none}
 .scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center}
 .scr.on{display:flex}
@@ -232,6 +240,9 @@ ol.how li{margin-bottom:6px}
 </style>
 </head>
 <body>
+<!-- Riding out / Returning to town: shown while the Phaser battle (/next) loads or hands back. Visible from first paint when a result waits. -->
+<div id="ride"><div class="rbg"></div><div class="rt"><b>RIDING OUT…</b><i></i></div></div>
+<script>try { if (localStorage.getItem('rio-result') && localStorage.getItem('rio-result') !== localStorage.getItem('rio-paid-last')) { var r = document.getElementById('ride'); r.className = 'on back'; r.querySelector('b').textContent = 'RETURNING TO TOWN…'; } } catch (e) {}</script>
 
 <div id="home" class="scr on">
   <div class="logo">
@@ -373,6 +384,7 @@ ol.how li{margin-bottom:6px}
 /*GAME*/
 </script>
 <script>/*TOWN*/</script>
+<script>/*LINK*/</script>
 <script>
 (function(){
 'use strict';
@@ -642,7 +654,36 @@ var BOT_DECKS = [
 var mission = -1, paused = false, camT = 0, camAt = null, duskK = 0, wind = null;
 function windOn(){ if (muted || wind) return; var a = ac(); if (!a) return; try { var n = a.sampleRate*2, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0), v = 0; for (var i = 0; i < n; i++) { v = v*0.98 + (Math.random()*2 - 1)*0.02; d[i] = v*6; } var s = a.createBufferSource(); s.buffer = b; s.loop = true; var f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500; var g = a.createGain(); g.gain.value = 0.05; s.connect(f); f.connect(g); g.connect(a.destination); s.start(); wind = s; } catch (e) {} }
 function windOff(){ if (wind) { try { wind.stop(); } catch (e) {} wind = null; } }
+// Every battle now plays in the Phaser battle at next/: write the match request and ride out.
 function start(lv, mi){
+  mi = mi === undefined ? -1 : mi;
+  var seed = ((Date.now() % 1e9) | 0) || 1, M = mi >= 0 ? TW.TERR[mi] : null, mo = M ? (M.opts || {}) : {}, myLv = TW.levels(town);
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  var req = RioLink.makeRequest({ terr: M ? mi : 'quick', deck: deck, edeck: M ? M.deck : BOT_DECKS[seed % BOT_DECKS.length], lv: M ? [myLv, allAt(M.elv)] : [myLv, myLv], bot: lv,
+    hp1: mo.hp1 || 1, e1: mo.e1 || 1, night: mo.night ? 1 : 0, seed: seed, hero: ['rally', M && M.boss ? 'wagon' : null],
+    title: M ? M.n : 'Quick battle', sub: M ? M.place : ({ easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' }[lv] || ''), boss: M ? M.boss : null }, id);
+  if (!req) return;
+  try { localStorage.setItem(RioLink.REQ, JSON.stringify(req)); localStorage.removeItem(RioLink.RES); } catch (e) { return; }
+  store.set('lv', lv); level = lv; mission = mi;
+  rideOut('RIDING OUT…', function(){ location.href = 'next/'; });
+}
+function rideOut(txt, then){ var r = $('ride'); r.className = 'on'; r.querySelector('b').textContent = txt; if (ART.field) r.querySelector('.rbg').style.backgroundImage = 'url(' + ART.field + ')'; setTimeout(then, 60); }
+// a result back from next/: pay it once (request id guard), then show the loot screen over the map or home
+function takeResult(){
+  var raw = null, rq = null, dn = null; try { raw = localStorage.getItem(RioLink.RES); rq = localStorage.getItem(RioLink.REQ); dn = localStorage.getItem(RioLink.DONE); } catch (e) {}
+  var c = RioLink.consume(rq, raw, dn), ride = $('ride');
+  if (!c.res) { ride.className = ''; return false; }
+  try { localStorage.setItem(RioLink.DONE, RioLink.markDone(dn, c.res.id)); localStorage.setItem('rio-paid-last', raw); } catch (e) {}
+  var R = c.res, Q = c.req; mission = R.terr === 'quick' ? -1 : R.terr; level = Q.bot;
+  if (mission >= 0) openMap(); else { show('home'); paintHome(); }
+  endFromResult(R, Q);
+  if (ART.field) ride.querySelector('.rbg').style.backgroundImage = 'url(' + ART.field + ')';
+  ride.querySelector('b').textContent = 'RETURNING TO TOWN…'; setTimeout(function(){ ride.className = ''; }, 350);
+  return true;
+}
+// DEAD CODE below until endMatch(): the old canvas battle. No user path reaches it since the Phaser hook-up (Dec 6 2026);
+// kept because its drawing helpers (sprite, figure, star...) are shared with the home screen, town and map.
+function startOld(lv, mi){
   mission = mi === undefined ? -1 : mi; paused = false; camT = 0; camAt = null; $('ovPause').classList.remove('on');
   level = lv; ac(); windOn();
   var seed = (Date.now() % 1e9) | 0;
@@ -1068,6 +1109,25 @@ function endMatch(){
   hist.unshift({ t: Date.now(), lv: level, w: w, me: me, them: them, f: faction, len: tm, m: mission >= 0 ? TT[mission].n + ' · ' + TT[mission].place : '' }); hist = hist.slice(0, 40); store.set('hist', hist);
   setTimeout(function(){ $('ovEnd').classList.add('on'); }, camAt ? 2600 : 1500);
 }
+function endFromResult(R, Q){
+  var w = R.won ? 0 : R.draw ? -1 : 1, me = R.took, them = R.lost, TT = TW.TERR, M = mission >= 0 ? TT[mission] : null;
+  setTimeout(function(){ say(w === 0 ? 'win' : w === 1 ? 'lose' : 'tie'); }, 500);
+  $('endT').textContent = R.quit ? 'You rode off' : w === 0 ? 'You win!' : w === 1 ? 'You lose' : 'Draw';
+  $('endS').textContent = M ? M.n + ' · ' + M.place + (R.ot ? ' · overtime' : '') + (w === 0 && mission + 1 === TT.length ? ' · The whole Valley is yours!' : '') : 'vs ' + (Q.sub || LVN[Q.bot]) + (R.ot ? ' · overtime' : '');
+  var tm = Math.round(R.t), row = function(a, b){ return '<div class="stat"><span>' + a + '</span><b>' + b + '</b></div>'; };
+  $('endStats').innerHTML = row('Towers you took', me + ' of 3') + row('Towers you lost', them + ' of 3') + row('Damage dealt', R.dmg.toLocaleString()) + row('Damage taken', R.taken.toLocaleString()) + row('Cards played', R.cards) + row('Match time', Math.floor(tm/60) + ':' + ('0' + tm%60).slice(-2));
+  var top = R.top.filter(function(p){ return C[p[0]]; }), mx = top.length ? Math.max(1, top[0][1]) : 1;
+  $('guns').innerHTML = top.length ? top.map(function(p){ return '<div class="gun"><span>' + C[p[0]].name + '</span><i><u style="width:' + Math.max(4, Math.round(100*p[1]/mx)) + '%"></u></i><b>' + p[1].toLocaleString() + '</b></div>'; }).join('') : '<div class="sub">No damage dealt.</div>';
+  var nb = $('nextM'); nb.style.display = 'none'; $('stars').textContent = M ? '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars) : '';
+  endLoot(w, R.stars, R.t);
+  if (M && w === 0 && mission + 1 < TT.length && TW.tOpen(town, mission + 1)) { nb.style.display = ''; nb.firstChild.textContent = 'Next territory '; $('nextS').textContent = TT[mission + 1].place; }
+  $('again').classList.toggle('gold', nb.style.display === 'none');
+  $('again').firstChild.textContent = M ? (w === 0 ? 'Replay ' : 'Try again ') : 'Rematch ';
+  $('again').querySelector('small').textContent = M ? (w === 0 ? 'Replay loot' : M.place) : 'Same bot';
+  $('toHome').firstChild.textContent = M ? 'Back to map ' : 'Home ';
+  hist.unshift({ t: Date.now(), lv: level, w: w, me: me, them: them, f: faction, len: tm, m: M ? M.n + ' · ' + M.place : '' }); hist = hist.slice(0, 40); store.set('hist', hist);
+  $('ovEnd').classList.add('on');
+}
 function home(){ running = false; windOff(); $('ovEnd').classList.remove('on'); if (mission >= 0) { openMap(); return; } show('home'); paintHome(); }
 var lv = store.get('lv', 'medium'), heroOn = false, LVN = { easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' };
 function paintHome(){
@@ -1342,12 +1402,13 @@ function tSheet(i){ return function(){
 function lvBadge(el, l, enemy){ var b = document.createElement('div'); b.className = 'lvb' + (enemy ? ' e' : ''); b.textContent = 'Lv ' + l; el.appendChild(b); }
 
 // ---------- end-of-battle loot ----------
-function endLoot(w, st){
+function endLoot(w, st, secs){
+  if (secs === undefined) secs = S ? S.t : 0;
   var L = $('lootB'), t = now(), got = null, lost = null, un = null, h = '', landGot = null;
   try {
     if (mission >= 0) { if (w === 0) { var r0 = { gold:have('gold'), timber:have('timber'), cattle:have('cattle') }, r = TW.winT(town, mission, st, t) || {}; got = r.got || r.loot; lost = r.lost; un = r.unlocked;
       if (r.first) { landGot = { gold: have('gold') - r0.gold - ((got || {}).gold || 0), cattle: have('cattle') - r0.cattle - ((got || {}).cattle || 0) }; } } }
-    else if (w === 0 || (S && S.t >= 60)) { var ql = TW.quickLoot(w === 0, t) || {}, ar = TW.addLoot(town, ql) || {}; got = ar.got || ql; lost = ar.lost; } // no loot for quitting in the first minute (start-quit farming)
+    else if (w === 0 || secs >= 60) { var ql = TW.quickLoot(w === 0, t) || {}, ar = TW.addLoot(town, ql) || {}; got = ar.got || ql; lost = ar.lost; } // no loot for quitting in the first minute (start-quit farming)
   } catch (e) {}
   saveTown(); fixDeck();
   if (sumL(got) > 0) h += '<div class="lab" style="margin:2px 0 8px;text-align:center">Loot</div><div class="loot">' + TW.RES.filter(function(r){ return got[r] > 0; }).map(function(r){ return '<div>' + ico(r, 26) + '+' + fmt(got[r]) + '</div>'; }).join('') + '</div>';
@@ -1940,8 +2001,11 @@ function artLoaded(){ tBg = null; tSize = ''; mSize = ''; mBg = null; }
 
 if ('serviceWorker' in navigator && /onrender\.com$|^localhost$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
 paintHome();
-if (!store.get('how', 0)) $('ovHow').classList.add('on');
-window.__rio = { start:start, state:function(){ return S; }, town:function(){ return town; }, save:saveTown, openTown:function(){ openTown(); }, openMap:function(){ openMap(); }, lots:function(){ return { lots:tLots, k:tk }; }, pins:function(){ return mPins; } };
+if (!takeResult() && !store.get('how', 0)) $('ovHow').classList.add('on');
+// warm the battle while the player looks at the town: the Phaser files are cached before FIGHT is tapped
+setTimeout(function(){ ['next/phaser.min.js', 'next/battle.js', 'next/anim.js', 'next/tex.js', 'next/sfx.js', 'next/game.js', 'next/link.js', 'next/art/field.jpg'].forEach(function(u){ var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }); }, 1200);
+window.addEventListener('pageshow', function(e){ if (e.persisted) { $('ride').className = ''; takeResult(); } });
+window.__rio = { start:start, takeResult:takeResult, state:function(){ return S; }, town:function(){ return town; }, save:saveTown, openTown:function(){ openTown(); }, openMap:function(){ openMap(); }, lots:function(){ return { lots:tLots, k:tk }; }, pins:function(){ return mPins; } };
 })();
 </script>
 </body>

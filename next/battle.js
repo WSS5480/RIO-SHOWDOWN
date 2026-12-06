@@ -12,6 +12,16 @@
   var PLAYER_DECK = G.DEFAULT_DECK.slice();
   var BOT_DECK = ['ranger', 'bandits', 'doc', 'dyna', 'gatling', 'sharp', 'volley', 'vaqueros'];
   var BLUE = 0x3fa2ff, RED = 0xff3d33, GOLD = 0xffc53a;
+  // A match request from the town (app.html at /): run exactly that match and hand the result back. Without one, /next is
+  // the standalone slice with its own FIGHT screen. A request whose result is already written is not replayed (back button).
+  var LINK = window.RioLink, REQ = null, BACK = '../';
+  try {
+    REQ = LINK.validateRequest(LINK.parse(localStorage.getItem(LINK.REQ)));
+    var oldRes = LINK.parse(localStorage.getItem(LINK.RES));
+    if (REQ && oldRes && oldRes.id === REQ.id) { REQ = null; location.replace(BACK); }
+  } catch (e) { REQ = null; }
+  if (QS.has('standalone')) REQ = null;
+  if (REQ) { PLAYER_DECK = REQ.deck.slice(); BOT_DECK = REQ.edeck.slice(); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function hexLerp(c1, c2, t) { var r = lerp(c1 >> 16 & 255, c2 >> 16 & 255, t), g = lerp(c1 >> 8 & 255, c2 >> 8 & 255, t), b = lerp(c1 & 255, c2 & 255, t); return (r << 16) | (g << 8) | (b | 0); }
@@ -65,7 +75,7 @@
 
     create: function () {
       var sc = this;
-      document.getElementById('boot').style.display = 'none';
+      document.getElementById('boot').className = 'off';
       this.VW = this.scale.width / Q; this.VH = this.scale.height / Q;
       TEX.make(this); this.swapProps(); this.cleanFort(); A.setup(this);
       this.makeFieldTex();
@@ -83,9 +93,9 @@
       this.setupInput();
       this.pool = {}; this.txtPool = []; this.fxk = 1; this.qLevel = 0; this.qT = { n: 0, sum: 0, bad: 0, t0: 0, last: 0, cool: 0 };
       this.phase = 'title'; this.speed = 1; this.freeze = 0; this.simAcc = 0; this.gt = 0; this.diff = QS.get('bot') || 'medium';
-      this.attract = !QS.has('noattract'); // a bot-vs-bot battle plays behind the title
-      this.newMatch();
-      this.showTitle();
+      this.attract = !QS.has('noattract') && !REQ; // a bot-vs-bot battle plays behind the title
+      if (REQ) { this.diff = REQ.bot; SFX.unlock(); this.newMatch(); this.startMatch(); }
+      else { this.newMatch(); this.showTitle(); }
       this.fpsT = txt(this, 4, this.VH - 4, '', 10, { ox: 0, oy: 1, st: 2 }).setVisible(QS.has('fps')); this.L.ui.add(this.fpsT);
       window.__rs = this.debugApi();
       // FIT letterboxes small size changes (phone address bar); only a real rotation outside a match relays out the page
@@ -248,13 +258,14 @@
       else if (p < 0.45) { col = hexLerp(0xffffff, 0xfff0dc, p / 0.45); sun = 0.04 * p / 0.45; }
       else if (p < 0.82) { col = hexLerp(0xfff0dc, 0xffc894, (p - 0.45) / 0.37); sun = 0.04 + 0.12 * (p - 0.45) / 0.37; }
       else { col = hexLerp(0xffc894, 0xb894a4, (p - 0.82) / 0.18); sun = 0.16 - 0.1 * (p - 0.82) / 0.18; }
+      if (this.nightMode) { col = hexLerp(0x6470b0, 0x58629e, p); sun = 0; } // night territory: moonlight all match, lamps lit
       this.shade.setTint(col); this.sun.setAlpha(sun);
-      this.night = s && s.ot ? clamp((s.t - 180) / 30, 0, 1) : clamp((p - 0.85) / 0.15, 0, 1) * 0.5;
+      this.night = this.nightMode ? 1 : s && s.ot ? clamp((s.t - 180) / 30, 0, 1) : clamp((p - 0.85) / 0.15, 0, 1) * 0.5;
     },
 
     // ------------------------------------------------------------------ match
     newMatch: function () {
-      var sc = this, seed = (Date.now() & 0xffff) + 1;
+      var sc = this, seed = REQ ? REQ.seed : (Date.now() & 0xffff) + 1;
       if (QS.get('seed')) seed = +QS.get('seed');
       // clear old
       (this.vis ? Array.from(this.vis.values()) : []).forEach(function (v) { v.fig && v.fig.destroy(); });
@@ -265,7 +276,9 @@
       this.fires.forEach(function (f) { f.fire.destroy(); f.smoke.destroy(); }); this.fires = [];
       this.decals.forEach(function (d) { d.destroy(); }); this.decals = [];
       Object.keys(this.P).forEach(function (k) { if (k !== 'glint') sc.P[k].killAll(); });
-      this.s = G.newMatch(PLAYER_DECK, BOT_DECK, seed, { hero: ['rally', 'wagon'] });
+      this.s = G.newMatch(PLAYER_DECK, BOT_DECK, seed, REQ ? LINK.matchOpts(REQ) : { hero: ['rally', 'wagon'] });
+      this.nightMode = !!(REQ && REQ.night); this.resultSent = false;
+      if (this.ehero) this.ehero.setVisible(!!this.s.hero[1]);
       this.bot = G.makeBot(this.diff, 1, seed * 7 + 3);
       this.bot0 = this.attract ? G.makeBot('hard', 0, seed * 5 + 1) : null;
       (this.corpses || []).forEach(function (f) { f.destroy(); }); this.corpses = [];
@@ -276,7 +289,8 @@
       this.refreshHand(true);
     },
     startMatch: function () {
-      var sc = this; this.phase = 'count'; this.hideTitle();
+      var sc = this; this.phase = 'count'; if (this.titleO) this.hideTitle();
+      if (REQ) this.intro();
       var n = 3, big = txt(this, this.VW / 2, this.VH * 0.42, '', 96, { font: WEST, color: '#ffe9b0', st: 10 }); this.L.ui.add(big);
       function beat() {
         if (n > 0) { big.setText(String(n)); SFX.play('countdown', false); } else { big.setText('DRAW!').setColor('#ffcf4a'); SFX.play('countdown', true); SFX.say('start'); }
@@ -286,6 +300,36 @@
         n--; sc.time.delayedCall(800, beat);
       }
       beat();
+    },
+
+    // territory name, and the boss by name with his portrait, as the match opens
+    intro: function () {
+      var sc = this, VW = this.VW, o = this.add.container(0, 0); this.L.ui.add(o);
+      var y = this.Y(8.5), boss = REQ.boss;
+      var plate = this.add.graphics(); plate.fillStyle(0x140a04, 0.78); plate.fillRoundedRect(VW / 2 - 160, y - 46, 320, boss ? 128 : 84, 14); plate.lineStyle(2, boss ? 0xff5a3a : 0xc89a50, 1); plate.strokeRoundedRect(VW / 2 - 160, y - 46, 320, boss ? 128 : 84, 14);
+      o.add(plate);
+      o.add(txt(this, VW / 2, y - 18, REQ.title.toUpperCase(), 26, { font: WEST, color: '#ffe0a0', st: 5 }));
+      o.add(txt(this, VW / 2, y + 12, (REQ.sub || '') + (REQ.night ? '  ·  NIGHT' : '') + (REQ.hp1 > 1 ? '  ·  THICK WALLS' : ''), 13, { color: '#e8cf9a', st: 3 }));
+      if (boss) {
+        var pr = this.add.image(VW / 2 - 110, y + 54, 'bossPortrait').setDisplaySize(52, 52); o.add(pr);
+        o.add(txt(this, VW / 2 + 22, y + 46, 'BOSS: ' + boss, 17, { color: '#ff8a6a', st: 4 }));
+        o.add(txt(this, VW / 2 + 22, y + 68, 'calls the Dynamite Wagon', 11, { color: '#e8cf9a', st: 2 }));
+        this.time.delayedCall(300, function () { SFX.play('alarm'); });
+      }
+      o.setAlpha(0); o.y = -20;
+      this.tweens.add({ targets: o, alpha: 1, y: 0, duration: 350, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: o, alpha: 0, delay: 2700, duration: 400, onComplete: function () { o.destroy(); } });
+    },
+    // write the result for the town (once) and, when asked, ride back
+    sendResult: function (quit) {
+      if (!REQ || this.resultSent) return; this.resultSent = true;
+      var r = LINK.makeResult(REQ, this.s, G, quit);
+      try { localStorage.setItem(LINK.RES, JSON.stringify(r)); } catch (e) {}
+      return r;
+    },
+    goBack: function () {
+      var b = document.getElementById('boot'); b.querySelector('b').textContent = 'RETURNING TO TOWN…'; b.className = '';
+      setTimeout(function () { location.replace(BACK); }, 120);
     },
 
     tick: function () {
@@ -602,7 +646,7 @@
       this.banner(e.side === 1 ? 'TOWER DOWN!' : 'TOWER LOST!', e.side === 1 ? '#ffd24a' : '#ff6a5a', true);
     },
     onOver: function (e) {
-      var sc = this; this.over = e;
+      var sc = this; this.over = e; this.sendResult(false);
       if (this.phase === 'title') { this.time.delayedCall(2500, function () { if (sc.phase === 'title') sc.newMatch(); }); return; }
       this.time.delayedCall(this.slowT > 0 ? 2300 : 1200, function () { sc.showResult(); });
     },
@@ -791,6 +835,8 @@
         var c = sc.add.image(p.x, p.y, '__DEFAULT').setDisplaySize(cw, ch); L.add(c); return c;
       });
       TEX.mk(this, 'selframe', Math.round((cw + 8) * Q), Math.round((ch + 8) * Q), function (c, w, h) { c.strokeStyle = '#ffe08a'; c.lineWidth = 3 * Q; TEX.rr(c, 2 * Q, 2 * Q, w - 4 * Q, h - 4 * Q, 9 * Q); c.stroke(); });
+      // card level badge (from the town's Army), shown when the match came from the town
+      this.cardLv = this.slots.map(function (p) { var t = txt(sc, p.x, p.y, '', 10, { st: 3, color: '#fff3c0' }).setOrigin(1, 1).setVisible(!!REQ); L.add(t); return t; });
       this.cardDim = this.slots.map(function (p) { var o = sc.add.image(p.x, p.y, 'px').setOrigin(0.5, 0).setTint(0x000000).setAlpha(0.45).setVisible(false); L.add(o); return o; });
       this.selF = this.add.image(0, 0, 'selframe').setDisplaySize(cw + 8, ch + 8).setVisible(false); L.add(this.selF);
       this.nextLbl = txt(this, pad + nextW / 2, cy + 6, 'NEXT', 9, { color: '#e8cf9a', st: 2 }); L.add(this.nextLbl);
@@ -846,7 +892,8 @@
     refreshHand: function (instant) {
       var sc = this, s = this.s; if (!this.cards) return;
       this.cards.forEach(function (c, i) {
-        var k = s.hand[0][i]; if (c.ck !== k || instant) { c.ck = k; sc.tweens.killTweensOf(c); c.shaking = false; c.setTexture('card_' + k).setDisplaySize(sc.cw, sc.ch); c.bsx = c.scaleX; c.bsy = c.scaleY; }
+        var k = s.hand[0][i]; if (REQ && sc.cardLv) sc.cardLv[i].setText('Lv ' + ((REQ.lv[0] || {})[k] || 1));
+        if (c.ck !== k || instant) { c.ck = k; sc.tweens.killTweensOf(c); c.shaking = false; c.setTexture('card_' + k).setDisplaySize(sc.cw, sc.ch); c.bsx = c.scaleX; c.bsy = c.scaleY; }
       });
       this.nextCard.setTexture('card_' + s.queue[0][0]).setDisplaySize(this.nextW, this.nextW * 1.26);
     },
@@ -886,6 +933,7 @@
         else { c.setTint(0xffffff); if (c.wasOff) { c.wasOff = false; sc.tweens.killTweensOf(c); c.shaking = false; c.setScale(c.bsx * 1.14, c.bsy * 1.14); sc.tweens.add({ targets: c, scaleX: c.bsx, scaleY: c.bsy, duration: 200, ease: 'Back.easeOut' }); } }
         if (!ok) c.wasOff = true;
         if (sc.sel === i) sc.selF.setVisible(true).setPosition(c.x, c.y);
+        if (sc.cardLv) sc.cardLv[i].setPosition(c.x + sc.cw / 2 - 4, c.y + sc.ch / 2 - 15).setAlpha(c.alpha);
       });
       // hero button
       var h = s.hero[0], cd = HEROCD(h, s.t, G.HEROES.rally.cd), ready = cd <= 0 && this.phase === 'play';
@@ -1084,13 +1132,13 @@
       var o = this.pauseO = this.add.container(0, 0); this.L.ui.add(o);
       o.add(this.add.image(0, 0, 'px').setOrigin(0).setDisplaySize(VW, VH).setTint(0x000000).setAlpha(0.6));
       o.add(txt(this, VW / 2, VH * 0.3, 'PAUSED', 44, { font: WEST, color: '#ffe0a0', st: 7 }));
-      this.pRes = this.btn(VW / 2, VH * 0.45, 220, 60, 'RESUME', 0xd9861a, 24); this.pRe = this.btn(VW / 2, VH * 0.45 + 74, 220, 54, 'RESTART', 0x3a2414, 20);
+      this.pRes = this.btn(VW / 2, VH * 0.45, 220, 60, 'RESUME', 0xd9861a, 24); this.pRe = this.btn(VW / 2, VH * 0.45 + 74, 220, 54, REQ ? 'QUIT (LOSS)' : 'RESTART', 0x3a2414, 20);
       this.pSnd = this.btn(VW / 2, VH * 0.45 + 140, 220, 50, SFX.muted ? 'SOUND: OFF' : 'SOUND: ON', 0x3a2414, 17);
       o.add([this.pRes, this.pRe, this.pSnd]);
     },
     pauseTap: function (x, y) {
       if (this.hitBtn(this.pRes, x, y)) { this.pauseO.destroy(); this.phase = 'play'; }
-      else if (this.hitBtn(this.pRe, x, y)) { this.pauseO.destroy(); this.newMatch(); this.startMatch(); }
+      else if (this.hitBtn(this.pRe, x, y)) { this.pauseO.destroy(); if (REQ) { this.phase = 'result'; this.sendResult(true); this.goBack(); return; } this.newMatch(); this.startMatch(); }
       else if (this.hitBtn(this.pSnd, x, y)) { SFX.mute(!SFX.muted); this.pauseO.destroy(); this.pause(); }
     },
     showResult: function () {
@@ -1104,8 +1152,8 @@
       var title = txt(this, VW / 2, VH * 0.2, draw ? 'DRAW' : win ? 'VICTORY!' : 'DEFEAT', 54, { font: WEST, color: win ? '#ffd24a' : draw ? '#e0e0e0' : '#c8b8b0', st: 9 }); o.add(title);
       title.setScale(3).setAlpha(0); this.tweens.add({ targets: title, scale: 1, alpha: 1, duration: 450, ease: 'Bounce.easeOut' });
       SFX.play('fanfare', win); this.time.delayedCall(300, function () { SFX.say(draw ? 'tie' : win ? 'win' : 'lose'); });
-      // stars = enemy towers taken (king = all three)
-      var stars = this.crowns[0]; if (s.ents.every(function (e) { return !(e.side === 1 && e.kind === 'king'); })) stars = 3;
+      // stars as the town counts them: a win is 3 stars losing no tower, 2 losing one, 1 otherwise
+      var R = LINK.makeResult(REQ || { id: 'local' }, s, G, false), stars = R.stars;
       for (var i = 0; i < 3; i++) (function (i) {
         var x = VW / 2 + (i - 1) * 78, y = VH * 0.34 - (i === 1 ? 12 : 0), sz = i === 1 ? 74 : 60;
         var slot = sc.add.image(x, y, 'badge').setDisplaySize(sz, sz).setTint(0x3a3028).setAlpha(0.9); o.add(slot);
@@ -1119,6 +1167,7 @@
       var py = VH * 0.46; o.add(txt(this, VW / 2, py, 'TOP GUNS', 18, { color: '#ffe0a0', st: 4 }));
       top.forEach(function (k, i) {
         var y = py + 34 + i * 52, cx = VW / 2 - 120;
+        if (!sc.textures.exists('card_' + k)) TEX.card(sc, k, G.CARDS[k], sc.cardArt(k), sc.cw, sc.ch, Q * 1.25);
         var cd = sc.add.image(cx, y, 'card_' + k).setDisplaySize(38, 48); o.add(cd);
         var bg = sc.add.graphics(); o.add(bg);
         var nm = txt(sc, cx + 28, y - 10, G.CARDS[k].name, 14, { ox: 0, st: 3 }); o.add(nm);
@@ -1127,7 +1176,7 @@
         sc.tweens.add({ targets: cnt, v: 1, duration: 800, delay: 1500 + i * 200, ease: 'Cubic.easeOut', onUpdate: function () { bg.clear(); bg.fillStyle(0x000000, 0.5); bg.fillRoundedRect(cx + 28, y + 4, 240, 9, 4); bg.fillStyle(0xffb030, 1); bg.fillRoundedRect(cx + 28, y + 4, Math.max(4, w * cnt.v), 9, 4); val.setText(Math.round(by[k] * cnt.v) + ' dmg'); } });
         [cd, nm, val].forEach(function (q) { q.setAlpha(0); sc.tweens.add({ targets: q, alpha: 1, duration: 300, delay: 1400 + i * 200 }); });
       });
-      this.reB = this.btn(VW / 2, VH * 0.84, Math.min(250, VW * 0.64), 66, 'REMATCH', 0xd9861a, 28); o.add(this.reB);
+      this.reB = this.btn(VW / 2, VH * 0.84, Math.min(270, VW * 0.7), 66, REQ ? 'COLLECT LOOT' : 'REMATCH', 0xd9861a, REQ ? 24 : 28); o.add(this.reB);
       this.reB.setScale(0); this.tweens.add({ targets: this.reB, scale: 1, duration: 400, delay: 2100, ease: 'Back.easeOut' });
       if (win) this.time.addEvent({ delay: 260, repeat: 10, callback: function () { sc.uiBurst(Math.random() * VW, VH * (0.1 + Math.random() * 0.4)); } });
       window.__rs.done = true;
@@ -1137,6 +1186,7 @@
       this.L.ui.bringToTop(this.uiP); this.uiP.explode(24, x, y);
     },
     resultTap: function (x, y) {
+      if (REQ && this.resO && this.hitBtn(this.reB, x, y) && this.reB.scale > 0.5) { this.sendResult(false); this.goBack(); return; }
       if (this.resO && this.hitBtn(this.reB, x, y) && this.reB.scale > 0.5) { this.resO.destroy(); this.resO = null; this.newMatch(); this.startMatch(); }
     },
 
