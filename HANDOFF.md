@@ -40,7 +40,7 @@ Keep this file in the repo root and update it in the same commit as every change
 **Sides**
 - Outlaws and Rangers are looks only (art, colors, voice lines). Stats are identical. A player picks a side as a cosmetic.
 
-**16 launch cards (pick 8)** — every card unlocked and equal strength for everyone
+**18 launch cards (pick 8; Field Cannon and Artillery Barrage added in Build 2)** — every card unlocked and equal strength for everyone
 
 Fighters:
 1. Ranger (cost 3) — solid melee single unit
@@ -123,6 +123,9 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 - Published for Steve to play as a Claude artifact titled "Rio Showdown" (working title, his pick still open).
 - Changed from the spec: energy fills 1 point every 2 seconds (1 per second was too frantic on a phone); tower health 1,400 and king 2,500 after simulation; all units are ground units.
 - Balance from the last run: sides 146–154, no draws, card win rates 40%–61% (Blacksmith highest, Sawbones lowest). About half of hard-v-hard matches reach overtime: consider more offense.
+- Build 2 (Dec 5 2026, Steve: "add artillery, much better visual"): 18 cards now. Added Field Cannon (artillery unit, range 9.5, outranges towers, shell takes 0.7s to land) and Artillery Barrage (spell, six shells over two seconds). Thrown and fired shells are now real delayed hits in the engine (`s.pend`), so units can walk out from under them. Bots answer a cannon with fast units or a Powder Keg.
+- Build 2 graphics: pre-rendered desert (textured sand, wagon-rut roads, river banks, plank bridges, cactus, rocks, barrels, fences, sunset light, vignette), stone-and-timber towers with roofs, lit windows, cracks, smoke and fire when hurt, and rubble left behind; outlined, shaded characters with walking legs, galloping horses and weapon recoil; glow explosions, sparks, smoke, flying debris, craters, shell trails, muzzle flashes, hit flashes, damage numbers, screen flash when a tower falls.
+- Balance after Build 2: sides 147–153, card win rates 40%–57%, hard beats easy 76%.
 - Not built yet: server, accounts, live 1v1, friend challenge, ladder, seasons, Turf map, payments.
 
 ## 8. Open items
@@ -136,4 +139,5 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 ## 9. Change log
 
 - Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Build 2: artillery (Field Cannon, Artillery Barrage) and the graphics overhaul. 32 checks pass.
 - Dec 5 2026 — Build 1: engine, bots, tests, phone screens, Bella lines. Bot play only, runs fully on the phone.

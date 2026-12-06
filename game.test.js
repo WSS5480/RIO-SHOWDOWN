@@ -63,6 +63,23 @@ ok(r.y === y0, 'frozen unit does not move');
 for (let i = 0; i < 20; i++) G.step(s);
 ok(r.y !== y0, 'unit thaws');
 
+// field cannon outranges a tower and its shell lands later
+s = G.newMatch(null, null, 3); s.energy[0] = 10; s.hand[0][0] = 'cannon';
+G.play(s, 0, 0, 4.5, 17.7);
+const tw2 = s.ents.find(e => e.side === 1 && e.kind === 'tower' && e.x === 4.5);
+let fired = 0, landed = 0;
+for (let i = 0; i < 200 && tw2.hp === G.TOWER.hp; i++) G.step(s).forEach(e => { if (e.e === 'atk' && e.c === 'cannon') fired = s.t; if (e.e === 'boom') landed = s.t; });
+const cn = s.ents.find(e => e.c === 'cannon');
+ok(cn && cn.hp === cn.max && tw2.hp < G.TOWER.hp, 'cannon hits tower from out of its range');
+ok(landed - fired > 0.5, 'shell takes time to land');
+
+// barrage: six shells, spread over time
+s = G.newMatch(null, null, 3); s.energy[0] = 10; s.hand[0][0] = 'barrage';
+let bev = []; G.play(s, 0, 0, 4.5, 6.5, bev);
+ok(bev.filter(e => e.e === 'shell').length === 6 && s.pend.length === 6, 'barrage queues six shells');
+let booms = 0; for (let i = 0; i < 40; i++) G.step(s).forEach(e => { if (e.e === 'boom') booms++; });
+ok(booms === 6 && s.pend.length === 0, 'all shells land');
+
 // buildings expire, saloon spawns
 s = G.newMatch(null, null, 3); s.energy[0] = 10; s.hand[0][0] = 'saloon';
 G.play(s, 0, 0, 9, 22);

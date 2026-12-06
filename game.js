@@ -15,14 +15,16 @@
     smith:    { name: 'Blacksmith',    cost: 5, type: 'troop', n: 1, hp: 2100, dmg: 140, hs: 1.5, range: 0.9, speed: 0.85, r: 0.75, bonly: 1, desc: 'Slow giant. Only attacks towers and buildings.' },
     bandits:  { name: 'Bandits',       cost: 2, type: 'troop', n: 3, hp: 95,   dmg: 42,  hs: 1.0, range: 0.8, speed: 2.0,  r: 0.38, desc: 'Three fast, cheap fighters.' },
     vaqueros: { name: 'Vaqueros',      cost: 4, type: 'troop', n: 1, hp: 640,  dmg: 115, hs: 1.3, range: 1.0, speed: 2.2,  r: 0.62, charge: 1, desc: 'Fast rider. First hit does double.' },
-    doc:      { name: 'Snake-Oil Doc', cost: 5, type: 'troop', n: 1, hp: 330,  dmg: 115, hs: 1.6, range: 5.0, speed: 1.2,  r: 0.45, splash: 1.5, desc: 'Throws bottles that splash a crowd.' },
-    dyna:     { name: 'Dynamiter',     cost: 4, type: 'troop', n: 1, hp: 260,  dmg: 135, hs: 1.9, range: 4.5, speed: 1.2,  r: 0.45, splash: 1.5, desc: 'Lobs dynamite. Slow, big splash.' },
+    doc:      { name: 'Snake-Oil Doc', cost: 5, type: 'troop', n: 1, hp: 330,  dmg: 115, hs: 1.6, range: 5.0, speed: 1.2,  r: 0.45, splash: 1.5, ft: 0.3, desc: 'Throws bottles that splash a crowd.' },
+    dyna:     { name: 'Dynamiter',     cost: 4, type: 'troop', n: 1, hp: 260,  dmg: 135, hs: 1.9, range: 4.5, speed: 1.2,  r: 0.45, splash: 1.5, ft: 0.35, desc: 'Lobs dynamite. Slow, big splash.' },
     sawbones: { name: 'Sawbones',      cost: 4, type: 'troop', n: 1, hp: 420,  dmg: 32,  hs: 1.2, range: 3.0, speed: 1.3,  r: 0.45, heal: 45, desc: 'Heals friends around him.' },
     sharp:    { name: 'Sharpshooter',  cost: 5, type: 'troop', n: 1, hp: 230,  dmg: 210, hs: 2.6, range: 7.5, speed: 1.1,  r: 0.42, desc: 'Very long range. Slow, heavy shots.' },
+    cannon:   { name: 'Field Cannon',  cost: 5, type: 'troop', n: 1, hp: 380,  dmg: 185, hs: 3.4, range: 9.5, speed: 0.75, r: 0.7,  splash: 1.6, ft: 0.7, desc: 'Artillery. Outranges towers. Slow and fragile.' },
     keg:      { name: 'Powder Keg',    cost: 4, type: 'spell', radius: 2.5, dmg: 360, tower: 0.35, desc: 'Big blast. Less damage to towers.' },
     volley:   { name: 'Volley',        cost: 3, type: 'spell', radius: 4.0, dmg: 115, tower: 0.35, desc: 'Wide, light damage. Clears swarms.' },
     norther:  { name: 'Blue Norther',  cost: 4, type: 'spell', radius: 3.0, freeze: 4, desc: 'Freezes everything in the area 4 seconds.' },
     stampede: { name: 'Stampede',      cost: 6, type: 'spell', radius: 1.6, dmg: 230, tower: 0.35, run: 13, desc: 'A herd runs up the lane and tramples.' },
+    barrage:  { name: 'Artillery Barrage', cost: 5, type: 'spell', radius: 3.2, dmg: 120, tower: 0.35, shells: 6, splash: 1.5, desc: 'Six shells rain down over two seconds.' },
     gatling:  { name: 'Gatling Gun',   cost: 4, type: 'bldg', hp: 520, dmg: 30,  hs: 0.25, range: 5.5, r: 0.8, life: 30, desc: 'Fast-firing gun. Lasts 30 seconds.' },
     watch:    { name: 'Watchtower',    cost: 5, type: 'bldg', hp: 680, dmg: 115, hs: 1.2,  range: 7.5, r: 0.8, life: 35, desc: 'Long-range tower. Lasts 35 seconds.' },
     saloon:   { name: 'Saloon',        cost: 6, type: 'bldg', hp: 620, r: 0.9, life: 40, spawn: 4.5, desc: 'Sends out a Bandit every few seconds.' }
@@ -51,7 +53,7 @@
 
   function newMatch(deck0, deck1, seed) {
     var R = rng(seed || 1);
-    var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], nid: 1, R: R,
+    var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], pend: [], nid: 1, R: R,
       hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0 }, { dmg: 0, cards: 0 }] };
     [deck0, deck1].forEach(function (d, side) {
       if (!validDeck(d)) d = DEFAULT_DECK;
@@ -120,6 +122,12 @@
       }
     } else if (c.type === 'bldg') {
       spawn(s, side, key, x, y);
+    } else if (c.shells) {
+      for (var n = 0; n < c.shells; n++) {
+        var sa = s.R() * Math.PI * 2, sd = Math.sqrt(s.R()) * c.radius * 0.75;
+        var sh = { at: Math.round((s.t + 0.7 + n * 0.28) * 10) / 10, side: side, x: x + Math.cos(sa) * sd, y: y + Math.sin(sa) * sd, dmg: c.dmg, r: c.splash, tm: c.tower, c: key };
+        s.pend.push(sh); ev.push({ e: 'shell', x: sh.x, y: sh.y, at: sh.at });
+      }
     } else if (c.run) {
       s.zones.push({ side: side, c: key, x: x, y: y, vy: side === 0 ? -7 : 7, left: c.run, hit: {} });
     } else {
@@ -159,6 +167,17 @@
     s.energy[0] = Math.min(EMAX, s.energy[0] + rate * DT);
     s.energy[1] = Math.min(EMAX, s.energy[1] + rate * DT);
     var E = s.ents, i, j, e, c;
+    // shells and thrown things land
+    for (i = s.pend.length - 1; i >= 0; i--) {
+      var P = s.pend[i];
+      if (P.at > s.t) continue;
+      s.pend.splice(i, 1);
+      for (j = 0; j < E.length; j++) {
+        var v = E[j];
+        if (v.side !== P.side && v.hp > 0 && Math.hypot(v.x - P.x, v.y - P.y) - v.r <= P.r) hurt(s, v, P.dmg * ((v.kind === 'tower' || v.kind === 'king') ? P.tm : 1), P.side, ev);
+      }
+      ev.push({ e: 'boom', x: P.x, y: P.y, r: P.r, c: P.c });
+    }
 
     for (i = 0; i < E.length; i++) {
       e = E[i];
@@ -196,13 +215,9 @@
         if (e.cd <= 0) {
           e.cd = c.hs;
           var dmg = c.dmg * (e.ch ? 2 : 1); e.ch = 0;
-          ev.push({ e: 'atk', id: e.id, c: e.c, side: e.side, x: e.x, y: e.y, tx: best.x, ty: best.y, splash: c.splash || 0 });
-          if (c.splash) {
-            for (j = 0; j < E.length; j++) {
-              var q = E[j];
-              if (q.side !== e.side && q.hp > 0 && Math.hypot(q.x - best.x, q.y - best.y) - q.r <= c.splash) hurt(s, q, dmg, e.side, ev);
-            }
-          } else hurt(s, best, dmg, e.side, ev);
+          ev.push({ e: 'atk', id: e.id, c: e.c, side: e.side, x: e.x, y: e.y, tx: best.x, ty: best.y, ft: c.ft || 0 });
+          if (c.ft) s.pend.push({ at: Math.round((s.t + c.ft) * 10) / 10, side: e.side, x: best.x, y: best.y, dmg: dmg, r: c.splash, tm: 1, c: e.c });
+          else hurt(s, best, dmg, e.side, ev);
         }
       } else if (e.kind === 'unit') {
         e.cd = Math.max(e.cd - DT, 0.35);
@@ -302,7 +317,7 @@
     }
     var foes = [], friends = [], i, e;
     for (i = 0; i < s.ents.length; i++) { e = s.ents[i]; if (e.kind === 'tower' || e.kind === 'king') continue; (e.side === side ? friends : foes).push(e); }
-    var threats = foes.filter(function (f) { return mine(f.y); });
+    var threats = foes.filter(function (f) { return mine(f.y) || (f.c === 'cannon' && L.smart > 0); });
 
     // spells on clusters
     if (R() < L.spell) {
@@ -316,9 +331,13 @@
         var k;
         if (bestC.n >= 3 && (k = has('volley')) >= 0 && bestC.hp / bestC.n < 200) { if (go(k, bestC.x, bestC.y)) return; }
         if (bestC.hp >= 500 && bestC.n >= 2 && (k = has('keg')) >= 0) { if (go(k, bestC.x, bestC.y)) return; }
+        if (bestC.hp >= 600 && bestC.n >= 2 && (k = has('barrage')) >= 0) { if (go(k, bestC.x, bestC.y)) return; }
         if (bestC.hp >= 900 && mine(bestC.y) && (k = has('norther')) >= 0) { if (go(k, bestC.x, bestC.y)) return; }
         if (bestC.hp >= 700 && (k = has('stampede')) >= 0) { if (go(k, bestC.x, bestC.y - fwd * 3)) return; }
       }
+      var gun = null;
+      foes.forEach(function (f) { if (f.c === 'cannon') gun = f; });
+      if (gun && L.smart) { var gk = has('keg'); if (gk < 0) gk = has('barrage'); if (gk >= 0 && go(gk, gun.x, gun.y)) return; }
       // finish a weak tower
       var kk = has('keg');
       if (kk >= 0 && L.smart) {
@@ -345,6 +364,7 @@
       threats.forEach(function (f) { hp += f.hp; cx += f.x; cy += f.y; if (f.max < 200) small++; if (f.max > 1000) tank++; });
       cx /= threats.length; cy /= threats.length;
       var pref = small >= 2 ? { doc: 4, dyna: 4, gatling: 3, ranger: 2, vaqueros: 2 } :
+        threats.some(function (f) { return f.c === 'cannon'; }) ? { vaqueros: 5, bandits: 5, ranger: 3, sharp: 4, cannon: 3 } :
         tank ? { bandits: 4, gatling: 4, ranger: 3, vaqueros: 3, sharp: 3, watch: 3, rifles: 2 } :
         { ranger: 3, vaqueros: 3, rifles: 3, gatling: 2, bandits: 2, doc: 2 };
       var di = pick(pref, hp > 600 ? 99 : 4);
@@ -364,7 +384,7 @@
       if (R() < L.smart) lane = th[0] === th[1] ? lane : (th[0] === 0 ? 1 : th[1] === 0 ? 0 : (th[0] < th[1] ? 0 : 1));
       var lead = friends.filter(function (f) { return f.kind === 'unit' && (f.x < 9 ? 0 : 1) === lane; });
       var lx = BR[lane];
-      var pref2 = lead.length ? { rifles: 4, doc: 4, sharp: 4, sawbones: 4, dyna: 3, bandits: 3, vaqueros: 2, ranger: 2 } :
+      var pref2 = lead.length ? { cannon: 4, rifles: 4, doc: 4, sharp: 4, sawbones: 4, dyna: 3, bandits: 3, vaqueros: 2, ranger: 2 } :
         { smith: 5, ranger: 4, vaqueros: 3, saloon: 3, watch: 2, gatling: 1, bandits: 2 };
       var pi = pick(pref2);
       if (pi >= 0) {
