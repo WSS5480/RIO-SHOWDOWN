@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f07">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Rio Showdown — Battle</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #120a05; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #game { position: fixed; left: env(safe-area-inset-left); right: env(safe-area-inset-right); top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); }
+  #game canvas { display: block; }
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #f3d9a4; font: 700 18px system-ui, sans-serif; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="boot">LOADING…</div>
+<div id="game"></div>
+<script>window.ANIM = /*ANIM*/{};</script>
+<script src="phaser.min.js"></script>
+<script src="game.js?v=__V__"></script>
+<script src="sfx.js?v=__V__"></script>
+<script src="tex.js?v=__V__"></script>
+<script src="anim.js?v=__V__"></script>
+<script src="battle.js?v=__V__"></script>
+</body>
+</html>

@@ -31,6 +31,13 @@
   };
   var KEYS = Object.keys(CARDS);
   var DEFAULT_DECK = ['ranger', 'rifles', 'smith', 'bandits', 'vaqueros', 'cannon', 'barrage', 'keg'];
+  // heroes: a power on a cooldown, not a unit. opts.hero = [key|null, key|null]; no hero -> the match runs exactly as before.
+  var HEROES = {
+    rally: { name: 'Captain McNelly', power: 'Rally', side: 'Rangers', cd: 25, first: 8, radius: 3.5, dur: 6, as: 1.4, ms: 1.25,
+      desc: 'Tap a spot: friendly soldiers there fight 40% faster and march 25% faster for 6 seconds.' },
+    wagon: { name: 'El Coyote', power: 'Dynamite Wagon', side: 'Outlaws', cd: 30, first: 30, warn: 1.5, speed: 4.5, radius: 2.4, dmg: 420, tower: 0.4,
+      desc: 'A burning wagon rolls down a lane and blows up on the first enemy it touches.' }
+  };
   var TOWER = { hp: 1400, dmg: 60, hs: 0.8, range: 7.0, r: 1.1 };
   var KING = { hp: 2500, dmg: 65, hs: 1.0, range: 7.0, r: 1.4 };
 
@@ -61,6 +68,10 @@
     var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], pend: [], nid: 1, R: R,
       hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0, by: {} }, { dmg: 0, cards: 0, by: {} }], erate: [1, opts.e1 || 1] };
     if (Array.isArray(opts.lv)) s.lv = [opts.lv[0] || null, opts.lv[1] || null];
+    if (Array.isArray(opts.hero) && (HEROES[opts.hero[0]] || HEROES[opts.hero[1]])) {
+      s.hero = [0, 1].map(function (sd) { var k = opts.hero[sd]; return HEROES[k] ? { k: k, ready: HEROES[k].first, uses: 0 } : null; });
+      s.wag = [];
+    }
     [deck0, deck1].forEach(function (d, side) {
       if (!validDeck(d)) d = DEFAULT_DECK;
       var q = shuffle(d, R);
@@ -145,6 +156,50 @@
     return null;
   }
 
+  // hero power. Returns null on success or a reason string (none | over | cooldown | place).
+  function heroReady(s, side) { var h = s.hero && s.hero[side]; return !!h && !s.over && h.ready <= s.t + 1e-9; }
+  function heroUse(s, side, x, y, ev) {
+    var h = s.hero && s.hero[side];
+    if (!h) return 'none';
+    if (s.over) return 'over';
+    if (h.ready > s.t + 1e-9) return 'cooldown';
+    if (!(x >= 0 && x <= W && y >= 0 && y <= H)) return 'place';
+    var H0 = HEROES[h.k], i, e;
+    ev = ev || [];
+    h.ready = Math.round((s.t + H0.cd) * 10) / 10; h.uses++;
+    if (h.k === 'rally') {
+      var ids = [];
+      for (i = 0; i < s.ents.length; i++) {
+        e = s.ents[i];
+        if (e.side === side && e.kind === 'unit' && e.hp > 0 && Math.hypot(e.x - x, e.y - y) <= H0.radius + e.r) { e.rl = s.t + H0.dur; ids.push(e.id); }
+      }
+      ev.push({ e: 'hero', k: 'rally', side: side, x: x, y: y, r: H0.radius, ids: ids, until: s.t + H0.dur });
+    } else if (h.k === 'wagon') {
+      var lane = x < W / 2 ? 0 : 1, wy = side === 1 ? 8.6 : H - 8.6;
+      var w = { id: s.nid++, side: side, lane: lane, x: BR[lane], y: wy, vy: side === 1 ? H0.speed : -H0.speed, go: Math.round((s.t + H0.warn) * 10) / 10 };
+      s.wag.push(w);
+      ev.push({ e: 'hero', k: 'wagon', side: side, id: w.id, lane: lane, x: w.x, y: w.y, vy: w.vy, go: w.go });
+    }
+    return null;
+  }
+  function wagons(s, ev) {
+    var H0 = HEROES.wagon, E = s.ents;
+    for (var i = s.wag.length - 1; i >= 0; i--) {
+      var w = s.wag[i];
+      if (w.go > s.t) continue;
+      w.y += w.vy * DT;
+      var hit = w.y < 1 || w.y > H - 1;
+      for (var j = 0; j < E.length && !hit; j++) { var o = E[j]; if (o.side !== w.side && o.hp > 0 && Math.hypot(o.x - w.x, o.y - w.y) - o.r <= 0.7) hit = true; }
+      if (!hit) continue;
+      s.wag.splice(i, 1);
+      for (j = 0; j < E.length; j++) {
+        var v = E[j];
+        if (v.side !== w.side && v.hp > 0 && Math.hypot(v.x - w.x, v.y - w.y) - v.r <= H0.radius) hurt(s, v, H0.dmg * ((v.kind === 'tower' || v.kind === 'king') ? H0.tower : 1), w.side, ev, 'wagon');
+      }
+      ev.push({ e: 'boom', x: w.x, y: w.y, r: H0.radius, c: 'wagon', id: w.id });
+    }
+  }
+
   function steer(u, tx, ty) {
     var uTop = u.y < RIVER, tTop = ty < RIVER;
     if (uTop === tTop && Math.abs(u.y - RIVER) >= BANK) return [tx, ty];
@@ -187,6 +242,7 @@
       }
       ev.push({ e: 'boom', x: P.x, y: P.y, r: P.r, c: P.c });
     }
+    if (s.wag) wagons(s, ev);
 
     for (i = 0; i < E.length; i++) {
       e = E[i];
@@ -219,8 +275,9 @@
         if (d < bd) { bd = d; best = o; }
       }
       var inSight = best && bd <= sight;
+      var rl = e.rl && e.rl > s.t ? HEROES.rally : null;
       if (inSight && bd <= c.range) {
-        e.cd -= DT;
+        e.cd -= rl ? DT * rl.as : DT;
         if (e.cd <= 0) {
           e.cd = c.hs;
           var dmg = c.dmg * (e.m === undefined ? 1 : e.m) * (e.ch ? 2 : 1); e.ch = 0;
@@ -245,7 +302,7 @@
           if (!goal) continue;
           tx = goal.x; ty = goal.y;
         }
-        var p = steer(e, tx, ty), dx = p[0] - e.x, dy = p[1] - e.y, L = Math.hypot(dx, dy) || 1, mv = c.speed * DT;
+        var p = steer(e, tx, ty), dx = p[0] - e.x, dy = p[1] - e.y, L = Math.hypot(dx, dy) || 1, mv = c.speed * DT * (rl ? rl.ms : 1);
         e.x += dx / L * Math.min(mv, L); e.y += dy / L * Math.min(mv, L);
         e.dir = dx / L;
       }
@@ -312,7 +369,36 @@
   };
   function makeBot(level, side, seed) { return { L: LEVEL[level] || LEVEL.medium, side: side, next: 3, R: rng(seed || 7) }; }
 
+  // bot hero: Dynamite Wagon down the lane with the most enemy soldiers (or the weaker tower); Rally on its biggest fight
+  function botHero(b, s, ev) {
+    var side = b.side, h = s.hero[side], i, e, fwd = side === 0 ? -1 : 1;
+    if (h.k === 'wagon') {
+      var cnt = [0, 0], th = [0, 0];
+      for (i = 0; i < s.ents.length; i++) {
+        e = s.ents[i];
+        if (e.side === side) continue;
+        if (e.kind === 'unit') cnt[e.x < W / 2 ? 0 : 1] += e.max >= 500 ? 2 : 1;
+        if (e.kind === 'tower') th[e.x < W / 2 ? 0 : 1] = e.hp;
+      }
+      var late = s.t - h.ready > 4, lane = -1;
+      if (cnt[0] + cnt[1] >= 2) lane = cnt[0] >= cnt[1] ? 0 : 1;
+      else if (late) lane = th[0] === 0 ? 0 : th[1] === 0 ? 1 : th[0] <= th[1] ? 0 : 1;
+      if (lane >= 0) heroUse(s, side, BR[lane], 8, ev);
+    } else if (h.k === 'rally') {
+      var best = null, bn = 0;
+      for (i = 0; i < s.ents.length; i++) {
+        e = s.ents[i];
+        if (e.side !== side || e.kind !== 'unit') continue;
+        var n = 0;
+        for (var j = 0; j < s.ents.length; j++) { var f = s.ents[j]; if (f.side === side && f.kind === 'unit' && Math.hypot(f.x - e.x, f.y - e.y) < 3) n++; }
+        if (n > bn) { bn = n; best = e; }
+      }
+      if (best && (bn >= 3 || (bn >= 2 && (best.y - RIVER) * fwd > 0))) heroUse(s, side, best.x, best.y, ev);
+    }
+  }
+
   function botStep(b, s, ev) {
+    if (s.hero && heroReady(s, b.side)) botHero(b, s, ev);
     if (s.over || s.t < b.next) return;
     var L = b.L, R = b.R, side = b.side, en = s.energy[side], hand = s.hand[side];
     b.next = s.t + L.wait[0] + R() * (L.wait[1] - L.wait[0]);
@@ -409,6 +495,6 @@
     }
   }
 
-  return { W: W, H: H, RIVER: RIVER, BR: BR, DT: DT, BANK: BANK, EDGE: EDGE, CARDS: CARDS, KEYS: KEYS, DEFAULT_DECK: DEFAULT_DECK, TOWER: TOWER, KING: KING,
+  return { W: W, H: H, RIVER: RIVER, BR: BR, DT: DT, BANK: BANK, EDGE: EDGE, CARDS: CARDS, KEYS: KEYS, DEFAULT_DECK: DEFAULT_DECK, TOWER: TOWER, KING: KING, HEROES: HEROES, heroUse: heroUse, heroReady: heroReady,
     rng: rng, lvMul: lvMul, validDeck: validDeck, newMatch: newMatch, canPlace: canPlace, play: play, step: step, towers: towers, makeBot: makeBot, botStep: botStep };
 });

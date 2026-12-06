@@ -17,3 +17,34 @@ for (const f of fs.readdirSync('pwa')) fs.copyFileSync('pwa/' + f, 'dist/' + f);
 // Hold the Fort (its own repo, WSS5480/HOLD-THE-FORT) is served from /fort until Render has a free slot for it
 fs.mkdirSync('dist/fort', { recursive: true }); for (const f of fs.readdirSync('fort_site')) fs.copyFileSync('fort_site/' + f, 'dist/fort/' + f);
 console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
+
+// ---- /next: Phaser battle vertical slice (next/ -> dist/next/). Phaser ships as a local file, no CDN. ----
+(function buildNext() {
+  const ph = 'node_modules/phaser/dist/phaser.min.js';
+  if (!fs.existsSync('next/index.html')) return;
+  if (!fs.existsSync(ph)) { console.log('note: phaser not installed (run npm install), dist/next skipped'); return; }
+  const out = 'dist/next', cp = (a, b) => { fs.mkdirSync(require('path').dirname(b), { recursive: true }); fs.copyFileSync(a, b); };
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  cp(ph, out + '/phaser.min.js'); cp('game.js', out + '/game.js');
+  for (const f of fs.readdirSync('next')) if (/\.(js|css|png|jpg|webp|json)$/.test(f)) cp('next/' + f, out + '/' + f);
+  if (fs.existsSync('next/art')) for (const f of fs.readdirSync('next/art')) cp('next/art/' + f, out + '/art/' + f);
+  ['field.jpg', 'tower.webp', 'fort.webp', 'saloon.webp'].forEach(f => cp('art/' + f, out + '/art/' + f));
+  for (const f of fs.readdirSync('art/units')) cp('art/units/' + f, out + '/art/units/' + f);
+  for (const f of fs.readdirSync('snd')) if (f.endsWith('.mp3')) cp('snd/' + f, out + '/snd/' + f);
+  // sprite sheets: art/anim/<unit>.png + <unit>.json. Present sheets are listed in the page; a unit without one gets procedural life.
+  const anim = {};
+  if (fs.existsSync('art/anim')) for (const f of fs.readdirSync('art/anim')) {
+    const m = f.match(/^(.+)\.json$/); if (!m) continue;
+    try {
+      const j = JSON.parse(fs.readFileSync('art/anim/' + f, 'utf8'));
+      // three-quarter sheets name their front/back images; older single sheets are <unit>.png
+      const imgs = j.view === '3q' ? Object.values(j.sheets || {}) : [m[1] + '.png'];
+      if (!imgs.every(i => fs.existsSync('art/anim/' + i))) { console.log('note: sheet image missing for', m[1]); continue; }
+      imgs.forEach(i => cp('art/anim/' + i, out + '/art/anim/' + i)); anim[m[1]] = j;
+    } catch (e) { console.log('note: bad sheet json for', m[1], e.message); }
+  }
+  let h = fs.readFileSync('next/index.html', 'utf8').replace('/*ANIM*/{}', () => JSON.stringify(anim)).replace(/__V__/g, Date.now().toString(36));
+  fs.writeFileSync(out + '/index.html', h);
+  console.log('dist/next/index.html (+ phaser, art, snd), sheets:', Object.keys(anim).join(', ') || 'none yet');
+})();
+
