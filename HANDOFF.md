@@ -129,6 +129,8 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 - Build 3 (Dec 5 2026, Steve: "graphics need to be a lot more realistic", chose Canva art): painted realistic field, corner tower and fort, generated in Steve's Canva and built in from `art/` (inlined by `build.js`; the old drawn field and towers remain as the fallback when `ART` is empty). The river in the painting is wider, so the engine's `BANK` is now 2.2 and troops deploy from `RIVER ± EDGE` (2.6). Fighters are still the Build 2 drawn figures.
 - How the art got here (the cloud workspace cannot download from Canva): generate with the Canva connector, open the media link in Steve's signed-in Chrome, have the page download the image, move it from Downloads to `Documents\Rio Showdown Art` on his PC (steveworkdt), stage that folder into the workspace. Canva only serves an 800 px copy this way.
 - Canva limits hit Dec 5 2026: Steve's Canva image credits ran out after 7 images, and Canva's safety filter rejected both prompts for people holding guns (lawman with revolver, rifleman). Ask for unarmed figures and draw the weapons in code, or use another generator.
+- Build 4 (Dec 5 2026, Steve: "soldiers need to be more realistic", "how do I deploy artillery"): painted top-down sprites from Canva for all 9 fighters, the cannon, the Gatling gun and the saloon (`art/*.webp`; the Watchtower reuses the tower art). `sprite()` in `app.html` draws them rotated to the unit's heading over a team-colored ring, with guns drawn on in code; the drawn `figure()` stays as the fallback. Units on the river are now held to the bridge width. The starting deck now includes Field Cannon and Artillery Barrage, and a saved Build 1–3 default deck is swapped for it once.
+- Canva notes: only about 4 image jobs run at once (the fifth returns "exceeded your credit quota"; wait and retry). Unarmed figures pass the safety filter. Chrome blocks repeated automatic downloads from one site, so store each image in the page's IndexedDB and save them as one pack from a clicked button.
 - Not built yet: server, accounts, live 1v1, friend challenge, ladder, seasons, Turf map, payments.
 
 ## 8. Open items
@@ -142,6 +144,7 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 ## 9. Change log
 
 - Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Build 4: painted fighters, cannon in the starting deck, units kept on the bridges.
 - Dec 5 2026 — Build 3: realistic painted field, tower and fort from Canva; river widened in the engine to match.
 - Dec 5 2026 — Build 2: artillery (Field Cannon, Artillery Barrage) and the graphics overhaul. 32 checks pass.
 - Dec 5 2026 — Build 1: engine, bots, tests, phone screens, Bella lines. Bot play only, runs fully on the phone.

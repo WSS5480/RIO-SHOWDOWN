@@ -104,7 +104,7 @@ ol.how li{margin-bottom:6px}
     <button class="btn" id="bDeck">My deck <small id="deckS"></small></button>
     <button class="btn" id="bRec">My record <small id="recS"></small></button>
     <button class="btn ghost" id="bHow">How to play <small>30 seconds</small></button>
-    <div class="sub" style="font-size:12px">Every card is unlocked and equal. Skill wins. · Build 3</div>
+    <div class="sub" style="font-size:12px">Every card is unlocked and equal. Skill wins. · Build 4</div>
   </div>
 </div>
 
@@ -169,7 +169,7 @@ ol.how li{margin-bottom:6px}
 var G = Game, C = G.CARDS, W = G.W, H = G.H, PAD = 2.1;
 var SND = /*SND*/{};
 var ART = /*ART*/{}, IMG = {};
-Object.keys(ART).forEach(function(k){ var i = new Image(); i.onload = function(){ IMG[k] = i; if (typeof S !== 'undefined' && S) makeBg(); }; i.src = ART[k]; });
+Object.keys(ART).forEach(function(k){ var i = new Image(); i.onload = function(){ IMG[k] = i; if (typeof S !== 'undefined' && S) makeBg(); if (typeof handKey !== 'undefined') handKey = ''; if (typeof running !== 'undefined' && !running && typeof paintHome === 'function') paintHome(); }; i.src = ART[k]; });
 var $ = function(id){ return document.getElementById(id); };
 var TEAM = [
   { name:'Rangers', light:'#7fb2f2', body:'#3f78c4', dark:'#22477d', hat:'#ecdcb2', hatD:'#b89f68', flag:'#4d8fe6' },
@@ -178,7 +178,8 @@ var TEAM = [
 var store = { get:function(k,d){ try{ var v = localStorage.getItem('rio-'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
               set:function(k,v){ try{ localStorage.setItem('rio-'+k, JSON.stringify(v)); }catch(e){} } };
 var faction = store.get('f', 0), deck = store.get('deck', null), muted = store.get('mute', false);
-if (!G.validDeck(deck)) deck = G.DEFAULT_DECK.slice();
+if (!G.validDeck(deck) || (!store.get('art', 0) && deck.indexOf('cannon') < 0 && deck.indexOf('barrage') < 0)) deck = G.DEFAULT_DECK.slice();
+store.set('art', 1);
 var hist = store.get('hist', []);
 function teamOf(side){ return TEAM[side === 0 ? faction : 1 - faction]; }
 
@@ -236,6 +237,35 @@ function wheel(c, x, y, r, rot, u){
   c.strokeStyle = '#2a1c12'; c.lineWidth = Math.max(1, r*0.12);
   for (var i = 0; i < 4; i++){ var a = rot + i*Math.PI/4; c.beginPath(); c.moveTo(x + Math.cos(a)*r*0.85, y + Math.sin(a)*r*0.85); c.lineTo(x - Math.cos(a)*r*0.85, y - Math.sin(a)*r*0.85); c.stroke(); }
   c.fillStyle = '#c9a15d'; c.beginPath(); c.arc(x, y, r*0.22, 0, 7); c.fill();
+}
+var SP = { ranger:1.9, rifles:1.8, bandits:1.6, smith:2.6, vaqueros:3.1, doc:1.9, dyna:1.9, sawbones:1.9, sharp:1.9, cannon:3.0, gatling:2.6, saloon:3.6, watch:2.7 };
+// painted top-down sprite; returns false when the art is not loaded (falls back to the drawn figure)
+function sprite(c, key, T, x, y, u, head, t, o){
+  var im = IMG[key === 'watch' ? 'tower' : key]; if (!im) return false; o = o || {};
+  var h = SP[key]*u, w = h*im.width/im.height, fixed = key === 'saloon' || key === 'watch', R = Math.max(C[key].r*u*1.55, fixed ? w*0.62 : 0);
+  if (!o.plain) {
+    c.fillStyle = T.flag + '44'; c.strokeStyle = T.flag; c.lineWidth = Math.max(1.5, u*0.1); c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(0,0,0,0.33)'; c.beginPath(); c.ellipse(x + u*0.2, y + u*0.22, Math.min(w, h)*0.42, Math.min(w, h)*0.42, 0, 0, 7); c.fill();
+  }
+  c.save(); c.translate(x, y);
+  if (!fixed) c.rotate(head + Math.PI/2 + (o.walk ? Math.sin(t*10 + x*0.03)*0.07 : 0));
+  if (o.recoil) c.translate(0, o.recoil*h*0.07);
+  if (o.walk) c.scale(1 + Math.sin(t*20 + x*0.03)*0.02, 1 - Math.sin(t*20 + x*0.03)*0.03);
+  c.drawImage(im, -w/2, -h/2, w, h);
+  var gl = key === 'rifles' ? 0.62 : key === 'sharp' ? 0.85 : key === 'ranger' ? 0.3 : key === 'bandits' ? 0.24 : 0;
+  if (gl) { var gx = w*0.2, gy = -h*0.12; c.fillStyle = '#4a2f18'; c.fillRect(gx - h*0.02, gy - h*0.1, h*0.045, h*0.16); c.fillStyle = '#1d1b1a'; c.fillRect(gx - h*0.014, gy - h*gl, h*0.03, h*gl - h*0.08); c.strokeStyle = 'rgba(255,255,255,0.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(gx - h*0.014, gy - h*gl); c.lineTo(gx - h*0.014, gy - h*0.1); c.stroke(); }
+  c.restore();
+  if (o.flash > 0) { c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,255,255,' + (0.45*o.flash) + ')'; c.beginPath(); c.arc(x, y, Math.min(w, h)*0.5, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; }
+  return true;
+}
+var heads = {};
+function heading(e, gt, rc){
+  var hd = heads[e.id], tg;
+  if (rc > 0 && angs[e.id] !== undefined) tg = angs[e.id];
+  else if (e.px !== undefined && (e.px !== e.x || e.py !== e.y)) tg = Math.atan2(e.y - e.py, e.x - e.px);
+  else tg = hd !== undefined ? hd : (angs[e.id] !== undefined ? angs[e.id] : (e.side === 0 ? -Math.PI/2 : Math.PI/2));
+  if (hd === undefined) hd = tg; else { var df = Math.atan2(Math.sin(tg - hd), Math.cos(tg - hd)); hd += df*0.3; }
+  heads[e.id] = hd; return hd;
 }
 // one figure, origin at feet centre. u = pixels per field unit.
 function figure(c, key, T, x, y, u, ang, t, o){
@@ -347,6 +377,8 @@ function cardIcon(cv, key, T){
   var dpr = Math.min(2, window.devicePixelRatio || 1), w = 96, h = 78; cv.width = w*dpr; cv.height = h*dpr;
   var c = cv.getContext('2d'); c.scale(dpr, dpr); var d = C[key];
   if (d.type === 'spell') { spellIcon(c, key, w/2, h/2, 24); return; }
+  var pim = IMG[key === 'watch' ? 'tower' : key];
+  if (pim) { var n = d.n || 1, ph = n > 1 ? 54 : 70, pw = ph*pim.width/pim.height; if (pw > 84/n) { pw = 84/n; ph = pw*pim.height/pim.width; } for (var q = 0; q < n; q++) c.drawImage(pim, w/2 + (q - (n - 1)/2)*(pw + 2) - pw/2, h/2 - ph/2 + (q%2)*4, pw, ph); return; }
   var u = d.type === 'bldg' ? 24 : key === 'smith' ? 30 : key === 'vaqueros' ? 32 : key === 'cannon' ? 30 : 44;
   if (d.n > 1) { for (var i = 0; i < d.n; i++) figure(c, key, T, w/2 + (i - (d.n-1)/2)*26, h - 12 - (i%2)*6, 36, -0.5, 0, { still:1 }); }
   else figure(c, key, T, w/2, h - 9, u, -0.5, 0, { still:1 });
@@ -386,7 +418,7 @@ function start(lv){
   var seed = (Date.now() % 1e9) | 0;
   S = G.newMatch(deck, BOT_DECKS[seed % BOT_DECKS.length], seed);
   bot = G.makeBot(lv, 1, seed + 3);
-  fx = []; parts = []; decals = []; rubble = []; hpMap = {}; flashMap = {}; recoil = {}; flashA = 0; bgSeed = seed; angs = {}; sel = -1; ghost = null; acc = 0; shake = 0; minSaid = false; handKey = '';
+  heads = {}; fx = []; parts = []; decals = []; rubble = []; hpMap = {}; flashMap = {}; recoil = {}; flashA = 0; bgSeed = seed; angs = {}; sel = -1; ghost = null; acc = 0; shake = 0; minSaid = false; handKey = '';
   $('dMe').style.background = teamOf(0).body; $('dBot').style.background = teamOf(1).body;
   $('nBot').textContent = { easy:'Greenhorn', medium:'Gunslinger', hard:'Legend' }[lv];
   $('ovEnd').classList.remove('on');
@@ -606,12 +638,14 @@ function draw(){
     var dep = e.dep > gt ? Math.max(0, 1 - (e.dep - gt)/0.8) : 1, rc = Math.max(0, 1 - (gt - (recoil[e.id] || -9))/0.22);
     c.save(); c.globalAlpha = 0.3 + 0.7*dep; c.translate(0, -(1 - dep)*(1 - dep)*u*3);
     var a = angs[e.id]; if (a === undefined) a = e.side === 0 ? -Math.PI/2 : Math.PI/2;
-    figure(c, e.c, T, x, y, u*1.22, a, gt, { walk: e.px !== undefined && (e.px !== e.x || e.py !== e.y) && !(e.fz > gt), flash: fl, recoil: rc, fire: rc > 0 });
+    var opts = { walk: e.px !== undefined && (e.px !== e.x || e.py !== e.y) && !(e.fz > gt), flash: fl, recoil: rc, fire: rc > 0 };
+    var painted = sprite(c, e.c, T, x, y, u, heading(e, gt, rc), gt, opts);
+    if (!painted) figure(c, e.c, T, x, y, u*1.22, a, gt, opts);
     c.restore();
-    var top = e.r*u*(e.kind === 'bldg' ? 3.5 : e.c === 'vaqueros' ? 3.6 : 3.1);
-    if (e.fz > gt) { c.fillStyle = 'rgba(160,225,255,0.5)'; c.strokeStyle = '#fff'; c.lineWidth = u*0.05; rr(c, x - e.r*u*1.3, y - top*0.85, e.r*u*2.6, top*0.95, e.r*u*0.5); c.fill(); c.stroke(); }
+    var top = painted ? SP[e.c]*u*0.5 + u*0.45 : e.r*u*(e.kind === 'bldg' ? 3.5 : e.c === 'vaqueros' ? 3.6 : 3.1);
+    if (e.fz > gt) { c.fillStyle = 'rgba(160,225,255,0.5)'; c.strokeStyle = '#fff'; c.lineWidth = u*0.05; if (painted) { c.beginPath(); c.arc(x, y, SP[e.c]*u*0.5, 0, 7); } else rr(c, x - e.r*u*1.3, y - top*0.85, e.r*u*2.6, top*0.95, e.r*u*0.5); c.fill(); c.stroke(); }
     if (e.hp < e.max) bar(c, x, y - top, Math.max(u*0.9, e.r*u*2.0), e.hp/e.max, T);
-    if (e.kind === 'bldg') { var lw = e.r*u*2.0; c.fillStyle = '#0008'; rr(c, x - lw/2, y + u*0.35, lw, u*0.14, u*0.05); c.fill(); c.fillStyle = '#ffe28a'; rr(c, x - lw/2, y + u*0.35, Math.max(u*0.1, lw*Math.max(0, e.life/C[e.c].life)), u*0.14, u*0.05); c.fill(); }
+    if (e.kind === 'bldg') { var lw = e.r*u*2.0, ly0 = painted ? SP[e.c]*u*0.5 - u*0.2 : 0; y += ly0; c.fillStyle = '#0008'; rr(c, x - lw/2, y + u*0.35, lw, u*0.14, u*0.05); c.fill(); c.fillStyle = '#ffe28a'; rr(c, x - lw/2, y + u*0.35, Math.max(u*0.1, lw*Math.max(0, e.life/C[e.c].life)), u*0.14, u*0.05); c.fill(); }
   });
   // stampede
   S.zones.forEach(function(z){ for (var i = 0; i < 6; i++) { var ox = (i%3 - 1)*0.95, oy = Math.floor(i/3)*1.1 - (z.vy > 0 ? 1.1 : 0); cow(c, (z.x + ox)*u, (z.y + oy + Math.abs(Math.sin(gt*18 + i))*-0.15)*u, u*1.5, z.vy > 0 ? 1 : -1, gt); } });
@@ -654,7 +688,7 @@ function draw(){
     var gk = S.hand[0][sel], gc = C[gk], okp = G.canPlace(S, 0, gk, ghost.x, ghost.y) && S.energy[0] >= gc.cost;
     c.globalAlpha = 0.65;
     if (gc.type === 'spell') { c.fillStyle = okp ? 'rgba(255,255,255,0.3)' : 'rgba(255,0,0,0.35)'; c.strokeStyle = '#fff'; c.lineWidth = u*0.08; if (gc.run) { c.fillRect((ghost.x - gc.radius)*u, (ghost.y - gc.run)*u, gc.radius*2*u, gc.run*u); c.strokeRect((ghost.x - gc.radius)*u, (ghost.y - gc.run)*u, gc.radius*2*u, gc.run*u); } else { c.beginPath(); c.arc(ghost.x*u, ghost.y*u, gc.radius*u, 0, 7); c.fill(); c.stroke(); } }
-    else { figure(c, gk, teamOf(0), ghost.x*u, ghost.y*u, u*1.22, -Math.PI/2, 0, {}); if (gc.range > 2) { c.strokeStyle = okp ? '#fff' : '#f33'; c.lineWidth = u*0.06; c.setLineDash([u*0.3, u*0.25]); c.beginPath(); c.arc(ghost.x*u, ghost.y*u, gc.range*u, 0, 7); c.stroke(); c.setLineDash([]); } if (!okp) { c.strokeStyle = '#f33'; c.lineWidth = u*0.18; c.beginPath(); c.moveTo((ghost.x - 0.5)*u, (ghost.y - 0.5)*u); c.lineTo((ghost.x + 0.5)*u, (ghost.y + 0.5)*u); c.moveTo((ghost.x + 0.5)*u, (ghost.y - 0.5)*u); c.lineTo((ghost.x - 0.5)*u, (ghost.y + 0.5)*u); c.stroke(); } }
+    else { if (!sprite(c, gk, teamOf(0), ghost.x*u, ghost.y*u, u, -Math.PI/2, 0, {})) figure(c, gk, teamOf(0), ghost.x*u, ghost.y*u, u*1.22, -Math.PI/2, 0, {}); if (gc.range > 2) { c.strokeStyle = okp ? '#fff' : '#f33'; c.lineWidth = u*0.06; c.setLineDash([u*0.3, u*0.25]); c.beginPath(); c.arc(ghost.x*u, ghost.y*u, gc.range*u, 0, 7); c.stroke(); c.setLineDash([]); } if (!okp) { c.strokeStyle = '#f33'; c.lineWidth = u*0.18; c.beginPath(); c.moveTo((ghost.x - 0.5)*u, (ghost.y - 0.5)*u); c.lineTo((ghost.x + 0.5)*u, (ghost.y + 0.5)*u); c.moveTo((ghost.x + 0.5)*u, (ghost.y - 0.5)*u); c.lineTo((ghost.x - 0.5)*u, (ghost.y + 0.5)*u); c.stroke(); } }
     c.globalAlpha = 1;
   }
   c.restore();
@@ -772,6 +806,7 @@ function paintHome(){
   $('recS').textContent = hist.length ? w + ' wins · ' + l + ' losses' : 'No matches yet';
   var hc = $('heroC'), d = Math.min(2, window.devicePixelRatio || 1), r = hc.getBoundingClientRect(); hc.width = r.width*d; hc.height = r.height*d;
   var c = hc.getContext('2d'); c.scale(d, d); var wd = r.width, ht = r.height;
+  if (IMG.ranger && IMG.rifles && IMG.bandits && IMG.smith && IMG.cannon && IMG.vaqueros) { var dr = function(k, px, py, hh, rot){ var im = IMG[k], ww = hh*im.width/im.height; c.save(); c.translate(px, py); c.rotate(rot); c.drawImage(im, -ww/2, -hh/2, ww, hh); c.restore(); }; dr('cannon', wd*0.1, ht*0.5, 110, Math.PI/2); dr('ranger', wd*0.3, ht*0.32, 84, Math.PI/2); dr('rifles', wd*0.3, ht*0.72, 80, Math.PI/2); dr('smith', wd*0.74, ht*0.34, 104, -Math.PI/2); dr('bandits', wd*0.72, ht*0.74, 72, -Math.PI/2); dr('vaqueros', wd*0.9, ht*0.55, 110, -Math.PI/2); c.fillStyle = '#f0c35a'; c.font = '700 26px Georgia'; c.textAlign = 'center'; c.fillText('VS', wd/2, ht*0.55); return; }
   figure(c, 'ranger', TEAM[0], wd*0.2, ht - 14, 62, 0, 0, { still:1 }); figure(c, 'rifles', TEAM[0], wd*0.36, ht - 8, 50, 0, 0, { still:1 });
   figure(c, 'smith', TEAM[1], wd*0.8, ht - 14, 52, Math.PI, 0, { still:1 }); figure(c, 'bandits', TEAM[1], wd*0.63, ht - 8, 56, Math.PI, 0, { still:1 });
   c.fillStyle = '#f0c35a'; c.font = '700 26px Georgia'; c.textAlign = 'center'; c.fillText('VS', wd/2, ht*0.55);

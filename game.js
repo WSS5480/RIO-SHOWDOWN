@@ -30,7 +30,7 @@
     saloon:   { name: 'Saloon',        cost: 6, type: 'bldg', hp: 620, r: 0.9, life: 40, spawn: 4.5, desc: 'Sends out a Bandit every few seconds.' }
   };
   var KEYS = Object.keys(CARDS);
-  var DEFAULT_DECK = ['ranger', 'rifles', 'smith', 'bandits', 'vaqueros', 'doc', 'keg', 'gatling'];
+  var DEFAULT_DECK = ['ranger', 'rifles', 'smith', 'bandits', 'vaqueros', 'cannon', 'barrage', 'keg'];
   var TOWER = { hp: 1400, dmg: 60, hs: 0.8, range: 7.0, r: 1.1 };
   var KING = { hp: 2500, dmg: 65, hs: 1.0, range: 7.0, r: 1.4 };
 
@@ -273,6 +273,7 @@
         } else if (dd <= 0.001) { a.x += (s.R() - 0.5) * 0.2; }
       }
       a.x = Math.max(0.4, Math.min(W - 0.4, a.x)); a.y = Math.max(0.4, Math.min(H - 0.4, a.y));
+      if (Math.abs(a.y - RIVER) < BANK) { var nb = Math.abs(a.x - BR[0]) <= Math.abs(a.x - BR[1]) ? BR[0] : BR[1]; a.x = Math.max(nb - 0.45, Math.min(nb + 0.45, a.x)); }
     }
 
     // deaths

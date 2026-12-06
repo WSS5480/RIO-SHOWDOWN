@@ -3,3 +3,4 @@ node_modules
 snd/*.wav
 art/*_src.png
 art/field.png
+art/*.png
