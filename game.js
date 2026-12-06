@@ -51,11 +51,16 @@
     return true;
   }
 
+  // card levels: opts.lv = [ {key: lvl}, {key: lvl} ] (either side may be missing). +6% a level over level 1.
+  function lvMul(l) { l = Math.round(+l); if (!isFinite(l)) return 1; l = Math.max(1, Math.min(10, l)); return 1 + 0.06 * (l - 1); }
+  function sideMul(s, side, key) { var o = s.lv && s.lv[side]; return o && typeof o === 'object' && o[key] != null ? lvMul(o[key]) : 1; }
+
   function newMatch(deck0, deck1, seed, opts) {
     opts = opts || {};
     var R = rng(seed || 1);
     var s = { t: 0, dur: MATCH, ot: false, over: false, winner: null, energy: [5, 5], ents: [], zones: [], pend: [], nid: 1, R: R,
       hand: [[], []], queue: [[], []], stats: [{ dmg: 0, cards: 0, by: {} }, { dmg: 0, cards: 0, by: {} }], erate: [1, opts.e1 || 1] };
+    if (Array.isArray(opts.lv)) s.lv = [opts.lv[0] || null, opts.lv[1] || null];
     [deck0, deck1].forEach(function (d, side) {
       if (!validDeck(d)) d = DEFAULT_DECK;
       var q = shuffle(d, R);
@@ -77,9 +82,11 @@
     return side === 0 ? y >= RIVER + EDGE : y <= RIVER - EDGE;
   }
 
-  function spawn(s, side, key, x, y) {
+  function spawn(s, side, key, x, y, m) {
     var c = CARDS[key];
-    var e = { id: s.nid++, side: side, kind: c.type === 'bldg' ? 'bldg' : 'unit', c: key, x: x, y: y, hp: c.hp, max: c.hp,
+    if (m === undefined) m = sideMul(s, side, key);
+    var hp = m === 1 ? c.hp : Math.round(c.hp * m);
+    var e = { id: s.nid++, side: side, kind: c.type === 'bldg' ? 'bldg' : 'unit', c: key, x: x, y: y, hp: hp, max: hp, m: m,
       cd: 0.4, r: c.r, fz: 0, dep: s.t + 0.8, life: c.life || 0, sp: c.spawn ? c.spawn * 0.6 : 0, ch: c.charge ? 1 : 0 };
     s.ents.push(e);
     return e;
@@ -92,14 +99,14 @@
     if (e.hp <= 0) ev.push({ e: 'die', id: e.id, kind: e.kind, c: e.c, side: e.side, x: e.x, y: e.y });
   }
 
-  function blast(s, side, c, x, y, ev, key) {
+  function blast(s, side, c, x, y, ev, key, m) {
     for (var i = 0; i < s.ents.length; i++) {
       var e = s.ents[i];
       if (e.side === side || e.hp <= 0) continue;
       var d = Math.hypot(e.x - x, e.y - y) - e.r;
       if (d > c.radius) continue;
       if (c.freeze) e.fz = Math.max(e.fz, s.t + c.freeze);
-      if (c.dmg) hurt(s, e, c.dmg * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev, key);
+      if (c.dmg) hurt(s, e, c.dmg * (m || 1) * ((e.kind === 'tower' || e.kind === 'king') ? c.tower : 1), side, ev, key);
     }
   }
 
@@ -116,6 +123,7 @@
     s.hand[side][i] = s.queue[side].shift();
     ev = ev || [];
     ev.push({ e: 'play', side: side, c: key, x: x, y: y });
+    var m = sideMul(s, side, key);
     if (c.type === 'troop') {
       for (var k = 0; k < c.n; k++) {
         var a = (k / c.n) * Math.PI * 2, o = c.n > 1 ? 0.6 : 0;
@@ -126,13 +134,13 @@
     } else if (c.shells) {
       for (var n = 0; n < c.shells; n++) {
         var sa = s.R() * Math.PI * 2, sd = Math.sqrt(s.R()) * c.radius * 0.75;
-        var sh = { at: Math.round((s.t + 0.7 + n * 0.28) * 10) / 10, side: side, x: x + Math.cos(sa) * sd, y: y + Math.sin(sa) * sd, dmg: c.dmg, r: c.splash, tm: c.tower, c: key };
+        var sh = { at: Math.round((s.t + 0.7 + n * 0.28) * 10) / 10, side: side, x: x + Math.cos(sa) * sd, y: y + Math.sin(sa) * sd, dmg: c.dmg * m, r: c.splash, tm: c.tower, c: key };
         s.pend.push(sh); ev.push({ e: 'shell', x: sh.x, y: sh.y, at: sh.at });
       }
     } else if (c.run) {
-      s.zones.push({ side: side, c: key, x: x, y: y, vy: side === 0 ? -7 : 7, left: c.run, hit: {} });
+      s.zones.push({ side: side, c: key, x: x, y: y, vy: side === 0 ? -7 : 7, left: c.run, hit: {}, m: m });
     } else {
-      blast(s, side, c, x, y, ev, key);
+      blast(s, side, c, x, y, ev, key, m);
     }
     return null;
   }
@@ -192,13 +200,13 @@
       if (e.dep > s.t || e.fz > s.t) continue;
       if (c.spawn) {
         e.sp -= DT;
-        if (e.sp <= 0) { e.sp = c.spawn; spawn(s, e.side, 'bandits', e.x, e.y + (e.side === 0 ? -1.1 : 1.1)).dep = s.t + 0.3; }
+        if (e.sp <= 0) { e.sp = c.spawn; spawn(s, e.side, 'bandits', e.x, e.y + (e.side === 0 ? -1.1 : 1.1), e.m === undefined ? 1 : e.m).dep = s.t + 0.3; }
         continue;
       }
       if (c.heal) {
         for (j = 0; j < E.length; j++) {
           var f = E[j];
-          if (f !== e && f.side === e.side && f.kind === 'unit' && f.hp > 0 && f.hp < f.max && Math.hypot(f.x - e.x, f.y - e.y) < 3) f.hp = Math.min(f.max, f.hp + c.heal * DT);
+          if (f !== e && f.side === e.side && f.kind === 'unit' && f.hp > 0 && f.hp < f.max && Math.hypot(f.x - e.x, f.y - e.y) < 3) f.hp = Math.min(f.max, f.hp + c.heal * (e.m === undefined ? 1 : e.m) * DT);
         }
       }
       // target: nearest enemy in sight
@@ -215,7 +223,7 @@
         e.cd -= DT;
         if (e.cd <= 0) {
           e.cd = c.hs;
-          var dmg = c.dmg * (e.ch ? 2 : 1); e.ch = 0;
+          var dmg = c.dmg * (e.m === undefined ? 1 : e.m) * (e.ch ? 2 : 1); e.ch = 0;
           ev.push({ e: 'atk', id: e.id, c: e.c, side: e.side, x: e.x, y: e.y, tx: best.x, ty: best.y, ft: c.ft || 0 });
           if (c.ft) s.pend.push({ at: Math.round((s.t + c.ft) * 10) / 10, side: e.side, x: best.x, y: best.y, dmg: dmg, r: c.splash, tm: 1, c: e.c });
           else hurt(s, best, dmg, e.side, ev, e.c);
@@ -253,7 +261,7 @@
         if (Math.abs(h.x - z.x) - h.r <= zc.radius && Math.abs(h.y - z.y) - h.r <= 1) {
           z.hit[h.id] = 1;
           var tw2 = h.kind === 'tower' || h.kind === 'king';
-          hurt(s, h, zc.dmg * (tw2 ? zc.tower : 1), z.side, ev, z.c);
+          hurt(s, h, zc.dmg * (z.m === undefined ? 1 : z.m) * (tw2 ? zc.tower : 1), z.side, ev, z.c);
           if (h.kind === 'unit' && h.hp > 0) { h.y += z.vy > 0 ? 1.2 : -1.2; h.y = Math.max(0.5, Math.min(H - 0.5, h.y)); }
         }
       }
@@ -402,5 +410,5 @@
   }
 
   return { W: W, H: H, RIVER: RIVER, BR: BR, DT: DT, BANK: BANK, EDGE: EDGE, CARDS: CARDS, KEYS: KEYS, DEFAULT_DECK: DEFAULT_DECK, TOWER: TOWER, KING: KING,
-    rng: rng, validDeck: validDeck, newMatch: newMatch, canPlace: canPlace, play: play, step: step, towers: towers, makeBot: makeBot, botStep: botStep };
+    rng: rng, lvMul: lvMul, validDeck: validDeck, newMatch: newMatch, canPlace: canPlace, play: play, step: step, towers: towers, makeBot: makeBot, botStep: botStep };
 });
