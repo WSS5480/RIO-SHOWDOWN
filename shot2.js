@@ -2,7 +2,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file:///home/claude/warlords/dist/index.html'); await p.click('#howOk'); await p.click('[data-lv=easy]'); await p.waitForTimeout(800);
+  await p.goto('file:///home/claude/warlords/dist/index.html'); await p.click('#howOk'); await p.click('.chip[data-lv=easy]'); await p.screenshot({ path: 'h1.png' }); await p.click('#bPlay'); await p.waitForTimeout(800);
   const bx = await p.locator('#cv').boundingBox();
   const tap = async (i, fx, fy) => { await p.evaluate(() => { const s = window.__rio.state(); s.hand[0] = ['cannon', 'barrage', 'vaqueros', 'rifles']; s.energy[0] = 10; }); await p.waitForTimeout(150); await p.click('#hand .card:nth-child(' + i + ')'); await p.mouse.click(bx.x + bx.width * fx, bx.y + bx.height * fy); };
   await tap(1, 0.25, 0.60); await tap(3, 0.3, 0.62); await tap(4, 0.2, 0.66);

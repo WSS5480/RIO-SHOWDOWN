@@ -144,6 +144,7 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 ## 9. Change log
 
 - Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Build 5 (Steve: "better landing page"): new home screen — gold title, animated battle scene over the painted river, one big PLAY button with difficulty chips, side picker with sprites, tiles for deck, record and how-to. Difficulty choice is remembered.
 - Dec 5 2026 — Build 4: painted fighters, cannon in the starting deck, units kept on the bridges.
 - Dec 5 2026 — Build 3: realistic painted field, tower and fort from Canva; river widened in the engine to match.
 - Dec 5 2026 — Build 2: artillery (Field Cannon, Artillery Barrage) and the graphics overhaul. 32 checks pass.

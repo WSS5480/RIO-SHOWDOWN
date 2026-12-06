@@ -6,7 +6,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
   await p.screenshot({ path: 'o1-how.png' });
   await p.click('#howOk'); await p.screenshot({ path: 'o2-home.png' });
   await p.click('#bDeck'); await p.screenshot({ path: 'o3-deck.png' }); await p.click('#deckBack');
-  await p.click('[data-lv=hard]'); await p.waitForTimeout(1500);
+  await p.click('.chip[data-lv=hard]'); await p.click('#bPlay'); await p.waitForTimeout(1500);
   // play cards by tap-select then tap field
   await p.evaluate(() => { const s = window.__rio.state(); s.hand[0] = ['cannon','barrage','vaqueros','gatling']; });
   for (let i = 0; i < 14; i++) {
