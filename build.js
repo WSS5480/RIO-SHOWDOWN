@@ -7,4 +7,6 @@ h = h.replace('/*GAME*/', () => fs.readFileSync('game.js', 'utf8')).replace('/*S
 fs.mkdirSync('dist', { recursive: true });
 fs.writeFileSync('dist/index.html', h);
 for (const f of fs.readdirSync('pwa')) fs.copyFileSync('pwa/' + f, 'dist/' + f);
+// Hold the Fort (its own repo, WSS5480/HOLD-THE-FORT) is served from /fort until Render has a free slot for it
+fs.mkdirSync('dist/fort', { recursive: true }); for (const f of fs.readdirSync('fort_site')) fs.copyFileSync('fort_site/' + f, 'dist/fort/' + f);
 console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');

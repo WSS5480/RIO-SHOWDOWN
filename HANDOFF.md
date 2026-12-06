@@ -144,6 +144,7 @@ Balance numbers are not set. Tune them by simulation (bot vs bot, thousands of m
 ## 9. Change log
 
 - Dec 5 2026 — Spec approved by Steve ("3", then theme b, "build").
+- Dec 5 2026 — Live at https://rio-showdown.onrender.com (Render static site `rio-showdown` in MY APPS, auto-deploys from `main`). Hold the Fort is served from `/fort`: `fort_site/` is a copy of that game's built `dist/` (source in WSS5480/HOLD-THE-FORT); rebuild there and copy again to update. Render is at its 25-service limit, which is why it shares this site.
 - Dec 5 2026 — Build 6 (Steve: "App"): install-to-home-screen pieces in `pwa/` (manifest, icons, `sw.js` offline cache; bump `V` in `sw.js` every build). `node build.js` copies them into `dist/`, which is what Render should publish (build command `node build.js`, publish directory `dist`). Waiting on Steve to create the empty GitHub repo WSS5480/RIO-SHOWDOWN; this session's GitHub token cannot create repos.
 - Dec 5 2026 — Build 5 (Steve: "better landing page"): new home screen — gold title, animated battle scene over the painted river, one big PLAY button with difficulty chips, side picker with sprites, tiles for deck, record and how-to. Difficulty choice is remembered.
 - Dec 5 2026 — Build 4: painted fighters, cannon in the starting deck, units kept on the bridges.
