@@ -210,3 +210,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Open: golfer round 4 (face, hips, short-sleeve polo) in progress; online multiplayer waits on Steve's "Supabase" OK.
 
 - Dec 6 2026: golf round 4 (def7111, golfer rebuild) shipped to /golf/ (Steve: "Ship it").
+
+- Dec 6 2026: golf round 6 (LONE-STAR-LINKS 339cb27: trackball swing, aim buttons, spin, putting fix, clean landscape, ONLINE on via games-server, update check) shipped to /golf/ on Steve's standing "Ship it once done".
