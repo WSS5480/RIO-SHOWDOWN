@@ -238,3 +238,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026: golf round 11c (FLY-BY, follow camera, exit game) shipped to /golf/ (always-ship rule).
 
 - Dec 7 2026: golf rounds 12-13 (bunkers, 18 main holes, 4 putting nines) shipped to /golf/ (always-ship rule).
+
+- Dec 7 2026: golf round 12b (trackball sensitivity, bunkers, ball at address) and Hold the Fort Build 2.4 (board expands on wide screens) shipped (always-ship rule).
