@@ -222,3 +222,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 6 2026: golf round 8 + online round 2 shipped to /golf/ (always-ship rule).
 
 - Dec 6 2026: golf round 9A (forgiving putting, tap-ins) shipped to /golf/ (always-ship rule).
+
+- Dec 7 2026: golf round 9B (putting course, build label) shipped to /golf/ (always-ship rule).
