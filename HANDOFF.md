@@ -202,3 +202,9 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 5 2026 — Build 3: realistic painted field, tower and fort from Canva; river widened in the engine to match.
 - Dec 5 2026 — Build 2: artillery (Field Cannon, Artillery Barrage) and the graphics overhaul. 32 checks pass.
 - Dec 5 2026 — Build 1: engine, bots, tests, phone screens, Bella lines. Bot play only, runs fully on the phone.
+
+## 2026-12-06 — Golf live at /golf/ (Steve said "Ship it")
+- Lone Star Links (repo WSS5480/LONE-STAR-LINKS, commit 84a03b1, round 3) is copied into `golf_site/` and served at `/golf/` by `build.js`, same pattern as `fort_site/` → `/fort/`. Files in `golf_site` and `fort_site` need `git add -f` (`.gitignore` has `*.png`).
+- Always give links WITH the trailing slash: `/fort/`, `/golf/`.
+- `main` is ahead of branch `phaser-battle` for `fort_site`, `golf_site` and `build.js`. Ship from `main` (worktree branch `ship-fort-2-3`), or merge `main` into `phaser-battle` first, so a ship never reverts /fort or /golf.
+- Open: golfer round 4 (face, hips, short-sleeve polo) in progress; online multiplayer waits on Steve's "Supabase" OK.
