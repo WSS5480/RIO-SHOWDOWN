@@ -218,3 +218,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 6 2026: golf round 7 (two-step trackball, RESET, nine shapes) shipped to /golf/ under the standing "always ship updates" rule.
 
 - Dec 6 2026: new golf icon (option C) shipped to /golf/.
+
+- Dec 6 2026: golf round 8 + online round 2 shipped to /golf/ (always-ship rule).
