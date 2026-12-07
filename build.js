@@ -17,6 +17,7 @@ fs.writeFileSync('dist/index.html', h);
 for (const f of fs.readdirSync('pwa')) fs.copyFileSync('pwa/' + f, 'dist/' + f);
 // Hold the Fort (its own repo, WSS5480/HOLD-THE-FORT) is served from /fort until Render has a free slot for it
 fs.cpSync('fort_site', 'dist/fort', { recursive: true });
+if (fs.existsSync('golf_site')) fs.cpSync('golf_site', 'dist/golf', { recursive: true });
 console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
 
 // ---- /next: Phaser battle vertical slice (next/ -> dist/next/). Phaser ships as a local file, no CDN. ----
