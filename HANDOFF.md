@@ -234,3 +234,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026: golf round 11 (two putting courses) shipped to /golf/ (always-ship rule).
 
 - Dec 7 2026: golf round 11b (smooth edges) shipped to /golf/ (always-ship rule).
+
+- Dec 7 2026: golf round 11c (FLY-BY, follow camera, exit game) shipped to /golf/ (always-ship rule).
