@@ -1,5 +1,5 @@
 // Hold the Fort offline cache. Bump V with every build. build.js fills the precache list with every file in dist/.
-const V = 'fort-b6';
+const V = 'fort-b7';
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(["./","art/anim/bandits.json","art/anim/bandits_f.webp","art/anim/cannon.json","art/anim/cannon_b.webp","art/new/crater.webp","art/new/fort1.webp","art/new/fort2.webp","art/new/fort3.webp","art/new/fort_ruin.webp","art/new/ground.jpg","art/new/rubble.webp","art/new/wall.webp","art/side/boat1.webp","art/side/boat2.webp","art/side/raft.webp","auto.js","fort.js","icon-192.png","icon-512.png","main.js","manifest.webmanifest","phaser.min.js","sfx.js","snd/battle.mp3","snd/cannons.mp3","snd/hurry.mp3","snd/over.mp3","snd/pick.mp3","snd/repair.mp3","snd/safe.mp3","snd/sunk.mp3","tex.js","ui.js","world.js"])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./')))); });
