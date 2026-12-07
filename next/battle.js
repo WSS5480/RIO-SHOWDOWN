@@ -5,6 +5,8 @@
   var G = window.Game, A = window.ANIMLAYER, SFX = window.SFX, TEX = window.TEX;
   var PI = Math.PI, TAU = PI * 2, DT = G.DT;
   var Q = Math.min(window.devicePixelRatio || 1, 2);
+  // big screens: cap the drawn pixels (~2.3 MP) so a computer's GPU keeps a steady 60 fps instead of stuttering
+  (function () { var w = window.innerWidth || 800, h = window.innerHeight || 800, cap = Math.sqrt(2.3e6 / Math.max(1, w * h)); if (w * h * Q * Q > 2.3e6) Q = Math.max(1, Math.min(Q, cap)); })();
   if (/[?&]q=([\d.]+)/.test(location.search)) Q = +RegExp.$1;
   var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
   var WEST = '"Rockwell Extra Bold", Rockwell, "Bookman Old Style", Georgia, "Times New Roman", serif';
@@ -806,13 +808,13 @@
       this.vigImg = this.add.image(0, 0, 'vigRed').setOrigin(0).setAlpha(0); L.add(this.vigImg);
       // top bar
       var top = this.add.graphics(); top.fillGradientStyle(0x1a0d05, 0x1a0d05, 0x1a0d05, 0x1a0d05, 0.96, 0.96, 0.0, 0.0); top.fillRect(0, 0, VW, T + 16); L.add(top);
-      this.pauseBtn = this.btn(28, T / 2 + 1, 44, 44, 'II', 0x3a2414, 18); L.add(this.pauseBtn);
+      this.pauseBtn = this.btn(Math.max(28, this.fx0 - 40), T / 2 + 1, 44, 44, 'II', 0x3a2414, 18); L.add(this.pauseBtn);
       this.timerBg = this.add.graphics(); L.add(this.timerBg);
       this.timerT = txt(this, VW / 2, T / 2 - 4, '3:00', 26, { st: 5 }); L.add(this.timerT);
       this.timerS = txt(this, VW / 2, T / 2 + 15, 'TIME LEFT', 9, { color: '#e8cf9a', st: 2 }); L.add(this.timerS);
       // crowns: you (blue) vs them (red)
       this.crownT = []; [0, 1].forEach(function (i) {
-        var x = VW - 92 + i * 50, c = sc.add.image(x, T / 2, 'badge').setDisplaySize(26, 26).setTint(i === 0 ? 0x9fd2ff : 0xffa090); L.add(c);
+        var x = Math.min(VW - 92, sc.fx0 + sc.fw + 6) + i * 50, c = sc.add.image(x, T / 2, 'badge').setDisplaySize(26, 26).setTint(i === 0 ? 0x9fd2ff : 0xffa090); L.add(c);
         var t = txt(sc, x + 19, T / 2, '0', 20, { st: 4, color: i === 0 ? '#bfe2ff' : '#ffb8a8' }); L.add(t); sc.crownT.push(t);
       });
       // enemy hero: wagon timer
@@ -824,11 +826,14 @@
       var hy = VH - this.BOT; this.handY = hy;
       var hb = this.add.graphics(); hb.fillGradientStyle(0x2a170a, 0x2a170a, 0x140a04, 0x140a04, 1); hb.fillRect(0, hy, VW, this.BOT);
       hb.fillStyle(0x6a4524, 1); hb.fillRect(0, hy, VW, 3); hb.fillStyle(0x000000, 0.35); hb.fillRect(0, hy + 3, VW, 2); L.add(hb);
-      var pad = 8, nextW = Math.round(VW * 0.12), gap = 6, cw = Math.floor((VW - pad * 2 - nextW - gap * 4) / 4), ch = Math.round(cw * 1.26);
+      // on a computer the hand would stretch across the whole window (and the NEXT card ran off the bottom): keep it
+      // phone-proportioned and centred under the arena
+      var HW = Math.min(VW, Math.max(this.fw * 1.35, 460)), HX = (VW - HW) / 2;
+      var pad = 8, nextW = Math.min(Math.round(HW * 0.12), Math.round((this.BOT - 34) / 1.26)), gap = 6, cw = Math.floor((HW - pad * 2 - nextW - gap * 4) / 4), ch = Math.round(cw * 1.26);
       var ebH = 20, cy = hy + 10;
       ch = Math.min(ch, this.BOT - ebH - 30); cw = Math.min(cw, Math.round(ch / 1.2));
       this.cw = cw; this.ch = ch;
-      var x0 = pad + nextW + gap + (VW - pad * 2 - nextW - gap * 4 - cw * 4) / 2;
+      var x0 = HX + pad + nextW + gap + (HW - pad * 2 - nextW - gap * 4 - cw * 4) / 2;
       this.slots = [0, 1, 2, 3].map(function (i) { return { x: x0 + i * (cw + gap) + cw / 2, y: cy + ch / 2 }; });
       PLAYER_DECK.concat(BOT_DECK).forEach(function (k) { if (!sc.textures.exists('card_' + k)) TEX.card(sc, k, G.CARDS[k], sc.cardArt(k), cw, ch, Q * 1.25); });
       this.cards = this.slots.map(function (p, i) {
@@ -839,10 +844,10 @@
       this.cardLv = this.slots.map(function (p) { var t = txt(sc, p.x, p.y, '', 10, { st: 3, color: '#fff3c0' }).setOrigin(1, 1).setVisible(!!REQ); L.add(t); return t; });
       this.cardDim = this.slots.map(function (p) { var o = sc.add.image(p.x, p.y, 'px').setOrigin(0.5, 0).setTint(0x000000).setAlpha(0.45).setVisible(false); L.add(o); return o; });
       this.selF = this.add.image(0, 0, 'selframe').setDisplaySize(cw + 8, ch + 8).setVisible(false); L.add(this.selF);
-      this.nextLbl = txt(this, pad + nextW / 2, cy + 6, 'NEXT', 9, { color: '#e8cf9a', st: 2 }); L.add(this.nextLbl);
-      this.nextCard = this.add.image(pad + nextW / 2, cy + 14 + nextW * 0.63, '__DEFAULT').setDisplaySize(nextW, nextW * 1.26); L.add(this.nextCard); this.nextW = nextW;
+      this.nextLbl = txt(this, HX + pad + nextW / 2, cy + 6, 'NEXT', 9, { color: '#e8cf9a', st: 2 }); L.add(this.nextLbl);
+      this.nextCard = this.add.image(HX + pad + nextW / 2, cy + 14 + nextW * 0.63, '__DEFAULT').setDisplaySize(nextW, nextW * 1.26); L.add(this.nextCard); this.nextW = nextW;
       // energy bar
-      this.eb = { x: pad + nextW + gap + 24, y: cy + ch + 9, w: VW - pad * 2 - nextW - gap - 30, h: ebH - 4 };
+      this.eb = { x: HX + pad + nextW + gap + 24, y: cy + ch + 9, w: HW - pad * 2 - nextW - gap - 30, h: ebH - 4 };
       var eb0 = this.eb, ebg = this.add.graphics(); L.add(ebg);
       ebg.fillStyle(0x000000, 0.6); ebg.fillRoundedRect(eb0.x - 2, eb0.y - 2, eb0.w + 4, eb0.h + 4, 7); ebg.fillStyle(0x2a1608, 1); ebg.fillRoundedRect(eb0.x, eb0.y, eb0.w, eb0.h, 6);
       TEX.mk(this, 'ebfill', 8, 32, function (c) { var g = c.createLinearGradient(0, 0, 0, 32); g.addColorStop(0, '#ffe07a'); g.addColorStop(0.5, '#ffb030'); g.addColorStop(1, '#c8660a'); c.fillStyle = g; c.fillRect(0, 0, 8, 32); });
@@ -852,7 +857,7 @@
       this.ebDrop = this.add.image(this.eb.x - 4, this.eb.y + this.eb.h / 2, 'glow').setDisplaySize(40, 40).setTint(0xffa020).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.5); L.add(this.ebDrop);
       this.ebT = txt(this, this.eb.x - 4, this.eb.y + this.eb.h / 2, '5', 20, { st: 4, color: '#fff3c0' }); L.add(this.ebT);
       // hero button (Rally)
-      var hx = VW - 38, hyy = hy - 40;
+      var hx = Math.min(VW - 38, this.fx0 + this.fw + 52), hyy = hy - 40; // beside the arena on a wide screen, not at the far edge
       this.heroB = this.add.container(hx, hyy); L.add(this.heroB);
       this.heroPulse = this.add.image(0, 0, 'glow').setDisplaySize(96, 96).setTint(GOLD).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
       var hg = this.add.graphics(); hg.fillStyle(0x1a0d05, 0.95); hg.fillCircle(0, 0, 31); hg.lineStyle(3, GOLD, 1); hg.strokeCircle(0, 0, 31);
