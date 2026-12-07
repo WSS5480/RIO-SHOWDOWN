@@ -1,5 +1,5 @@
 // Lone Star Links offline cache. build.js fills the precache list with every file in dist/ and stamps the version.
-const V = 'lsl-mxd1b4ax';
+const V = 'lsl-mxd5dhkz';
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(["./","art/tex/cart_path.jpg","art/tex/grass_deep.jpg","art/tex/grass_fairway.jpg","art/tex/grass_rough.jpg","art/tex/green.jpg","art/tex/sand.jpg","art/tex/sky.jpg","art/trees/bush.webp","art/trees/mesq_tidy.webp","art/trees/mesquite.webp","art/trees/oak.webp","art/trees/palm.webp","auto.js","golf.js","golfer.js","howto.js","icon-192.png","icon-512.png","lobby.js","main.js","manifest.webmanifest","net.js","sfx.js","tex.js","three.module.min.js","ui.js","world.js"])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(V).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./')))); });

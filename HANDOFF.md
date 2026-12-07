@@ -226,3 +226,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026: golf round 9B (putting course, build label) shipped to /golf/ (always-ship rule).
 
 - Dec 7 2026: golf round 9C (putting ball fix) shipped to /golf/ (always-ship rule).
+
+- Dec 7 2026: golf round 10 (banked venue-style putting course) shipped to /golf/ (always-ship rule).
