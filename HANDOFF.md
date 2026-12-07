@@ -216,3 +216,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 6 2026: golf lobby fix (3a229c8: same room code after Back/reopen, LEAVE ROOM) shipped to /golf/. Steve: "Ship it. And always ship updates." Standing rule from now: ship game updates as soon as they pass the manager's checks, then tell him; no separate ask.
 
 - Dec 6 2026: golf round 7 (two-step trackball, RESET, nine shapes) shipped to /golf/ under the standing "always ship updates" rule.
+
+- Dec 6 2026: new golf icon (option C) shipped to /golf/.
