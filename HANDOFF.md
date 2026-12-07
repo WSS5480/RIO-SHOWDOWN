@@ -214,3 +214,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 6 2026: golf round 6 (LONE-STAR-LINKS 339cb27: trackball swing, aim buttons, spin, putting fix, clean landscape, ONLINE on via games-server, update check) shipped to /golf/ on Steve's standing "Ship it once done".
 
 - Dec 6 2026: golf lobby fix (3a229c8: same room code after Back/reopen, LEAVE ROOM) shipped to /golf/. Steve: "Ship it. And always ship updates." Standing rule from now: ship game updates as soon as they pass the manager's checks, then tell him; no separate ask.
+
+- Dec 6 2026: golf round 7 (two-step trackball, RESET, nine shapes) shipped to /golf/ under the standing "always ship updates" rule.
