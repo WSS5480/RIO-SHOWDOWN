@@ -242,3 +242,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026: golf round 12b (trackball sensitivity, bunkers, ball at address) and Hold the Fort Build 2.4 (board expands on wide screens) shipped (always-ship rule).
 
 - Dec 7 2026 (manager): Rio battle on computers: render resolution capped at ~2.3 MP (Q) so desktop GPUs stop stuttering; hand bar kept phone-proportioned and centred under the arena (NEXT card no longer runs off the bottom); Rally, pause and crown counters sit beside the arena instead of the far window edges. The arena itself is still the portrait 18x32 lane field; a sideways (landscape) arena for computers is a bigger rebuild, offered to Steve. sw bumped.
+- Dec 7 2026: golf_site updated to golf "Build Dec 7 · 5:42 PM" (LONE-STAR-LINKS 9bde214): realistic crowd and strike sounds rendered in a worker.
