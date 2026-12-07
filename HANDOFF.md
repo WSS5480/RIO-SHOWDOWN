@@ -208,3 +208,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Always give links WITH the trailing slash: `/fort/`, `/golf/`.
 - `main` is ahead of branch `phaser-battle` for `fort_site`, `golf_site` and `build.js`. Ship from `main` (worktree branch `ship-fort-2-3`), or merge `main` into `phaser-battle` first, so a ship never reverts /fort or /golf.
 - Open: golfer round 4 (face, hips, short-sleeve polo) in progress; online multiplayer waits on Steve's "Supabase" OK.
+
+- Dec 6 2026: golf round 4 (def7111, golfer rebuild) shipped to /golf/ (Steve: "Ship it").
