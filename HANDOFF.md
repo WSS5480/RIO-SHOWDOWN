@@ -257,3 +257,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 8 2026 1:35 PM: golf_site -> "Build Dec 8 · 1:28 PM": realism stage 1 (natural grass colours, tree walls beyond out of bounds, dark green pond water). Client only. Source: LONE-STAR-LINKS 17b6134.
 - Dec 8 2026 1:40 PM: golf_site -> "Build Dec 8 · 1:40 PM": realism stage 2 (houses in the woods, rock edging on water and bunkers, reeds, better cliff rock). Client only. Source: LONE-STAR-LINKS 0614f8b.
 - Dec 8 2026 2:00 PM: golf_site -> "Build Dec 8 · 1:56 PM": realism stage 3 (AI-made hardwoods, forest edge, photo houses and reeds from Steve's Scenario account). Client only. Source: LONE-STAR-LINKS 7f96b4f.
+- Dec 8 2026 2:30 PM: golf_site -> "Build Dec 8 · 2:10 PM": tree crowns when seen from above (high aiming view), mottled rough. Client only. Source: LONE-STAR-LINKS 0d4d598.

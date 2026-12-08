@@ -148,11 +148,11 @@
 <canvas id="gl"></canvas>
 <div id="ui"></div>
 <div id="boot"><div class="t">LONE STAR LINKS<i></i></div></div>
-<script>window.ART = {"tex":{"cart_path":"art/tex/cart_path.jpg","grass_deep":"art/tex/grass_deep.jpg","grass_fairway":"art/tex/grass_fairway.jpg","grass_rough":"art/tex/grass_rough.jpg","green":"art/tex/green.jpg","sand":"art/tex/sand.jpg","sky":"art/tex/sky.jpg"},"trees":{"bush":"art/trees/bush.webp","forest":"art/trees/forest.webp","housea":"art/trees/housea.webp","houseb":"art/trees/houseb.webp","maple":"art/trees/maple.webp","mesq_tidy":"art/trees/mesq_tidy.webp","mesquite":"art/trees/mesquite.webp","oak":"art/trees/oak.webp","oakb":"art/trees/oakb.webp","palm":"art/trees/palm.webp","poplar":"art/trees/poplar.webp","reedsp":"art/trees/reedsp.webp","young":"art/trees/young.webp"},"golfer":null};
+<script>window.ART = {"tex":{"cart_path":"art/tex/cart_path.jpg","grass_deep":"art/tex/grass_deep.jpg","grass_fairway":"art/tex/grass_fairway.jpg","grass_rough":"art/tex/grass_rough.jpg","green":"art/tex/green.jpg","sand":"art/tex/sand.jpg","sky":"art/tex/sky.jpg"},"trees":{"bush":"art/trees/bush.webp","forest":"art/trees/forest.webp","housea":"art/trees/housea.webp","houseb":"art/trees/houseb.webp","maple":"art/trees/maple.webp","mesq_tidy":"art/trees/mesq_tidy.webp","mesquite":"art/trees/mesquite.webp","oak":"art/trees/oak.webp","oakb":"art/trees/oakb.webp","palm":"art/trees/palm.webp","poplar":"art/trees/poplar.webp","reedsp":"art/trees/reedsp.webp","topa":"art/trees/topa.webp","topb":"art/trees/topb.webp","topmesq":"art/trees/topmesq.webp","toppalm":"art/trees/toppalm.webp","young":"art/trees/young.webp"},"golfer":null};
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 // installed apps: when the app is opened or brought back, look for a newer build and offer a one-tap update
 (function () {
-  var mine = 'lsl-mxf4dyi0', asked = false;
+  var mine = 'lsl-mxf4wj28', asked = false;
   function check(cb) {
     if (asked || location.protocol !== 'https:') { if (cb) cb(asked); return; }
     fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -166,13 +166,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
       document.body.appendChild(b);
     }).catch(function () { if (cb) cb(false); });
   }
-  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 1:56 PM';
+  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 2:10 PM';
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setInterval(check, 5 * 60 * 1000); setTimeout(check, 8000);
 })();</script>
-<script src="golf.js?v=mxf4dyi0"></script>
-<script src="net.js?v=mxf4dyi0"></script>
-<script src="sfx.js?v=mxf4dyi0"></script>
-<script type="module" src="main.js?v=mxf4dyi0"></script>
+<script src="golf.js?v=mxf4wj28"></script>
+<script src="net.js?v=mxf4wj28"></script>
+<script src="sfx.js?v=mxf4wj28"></script>
+<script type="module" src="main.js?v=mxf4wj28"></script>
 </body>
 </html>

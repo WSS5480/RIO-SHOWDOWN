@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxf4dyi0';
-import { createWorld, V3 } from './world.js?v=mxf4dyi0';
-import { Golfer } from './golfer.js?v=mxf4dyi0';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxf4dyi0';
-import { createAuto } from './auto.js?v=mxf4dyi0';
-import { showHowTo } from './howto.js?v=mxf4dyi0';
-import { createLobby } from './lobby.js?v=mxf4dyi0';
+import { makeTextures, loadArt } from './tex.js?v=mxf4wj28';
+import { createWorld, V3 } from './world.js?v=mxf4wj28';
+import { Golfer } from './golfer.js?v=mxf4wj28';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxf4wj28';
+import { createAuto } from './auto.js?v=mxf4wj28';
+import { showHowTo } from './howto.js?v=mxf4wj28';
+import { createLobby } from './lobby.js?v=mxf4wj28';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
