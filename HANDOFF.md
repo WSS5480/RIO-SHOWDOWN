@@ -260,3 +260,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 8 2026 2:30 PM: golf_site -> "Build Dec 8 · 2:10 PM": tree crowns when seen from above (high aiming view), mottled rough. Client only. Source: LONE-STAR-LINKS 0d4d598.
 - Dec 8 2026 2:35 PM: golf_site -> "Build Dec 8 · 2:18 PM": putting courses upgraded (photo shrubs and flower beds, natural lawn colours). Client only. Source: LONE-STAR-LINKS 5d61f46.
 - Dec 8 2026 2:40 PM: golf_site -> "Build Dec 8 · 2:38 PM": new course Piedra Alta (original Hill Country quarry nine inspired by San Antonio quarry resort golf; generic roller coaster on the Midway skyline). Needs games-server at LONE-STAR-LINKS 7cb4d22 or later (course key piedra); it was pushed first and was live before this shipped.
+- Dec 8 2026 3:00 PM: golf_site -> "Build Dec 8 · 2:50 PM": San Antonio skyline in the background of Piedra Alta. Client only. Source: LONE-STAR-LINKS 099d19a.
