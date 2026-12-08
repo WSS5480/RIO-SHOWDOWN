@@ -263,3 +263,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 8 2026 3:00 PM: golf_site -> "Build Dec 8 · 2:50 PM": San Antonio skyline in the background of Piedra Alta. Client only. Source: LONE-STAR-LINKS 099d19a.
 - Dec 8 2026 3:25 PM: golf_site -> "Build Dec 8 · 3:18 PM": pixel budget so the game is not choppy on big computer screens. Client only. Source: LONE-STAR-LINKS af07acc.
 - Dec 8 2026 3:55 PM: golf_site -> "Build Dec 8 · 3:36 PM": golfer right hand stays on the grip (trail shoulder reaches). Client only. Source: LONE-STAR-LINKS e9ada66.
+- Dec 8 2026 5:00 PM: golf_site -> "Build Dec 8 · 4:52 PM": new course Arroyo Seco (holes 45-53, key arroyo), a desert target nine where buttes force hooks and slices. Server deployed first (dep-dcc8j29srm7s73dfladg live). Source: LONE-STAR-LINKS 8b3be71.
