@@ -113,6 +113,8 @@
   .ccard.mini b { font-size: 17px; margin-top: 4px; } .ccard.mini .cl { float: none; display: inline-block; margin: 0; font-size: 10px; padding: 2px 6px; } .ccard.mini small { font-size: 11.5px; margin-top: 2px; } .ccard.mini .cp { font-size: 11px; margin-top: 4px; }
   .ccard.wide { padding: 8px 12px 9px; margin: 0 0 8px; } .ccard.wide b { font-size: 18px; } .ccard.wide small { margin-top: 2px; }
   .ccard.texas { background: linear-gradient(170deg, #ffd9b8, #f0a46a 55%, #d0743a); box-shadow: 0 4px 0 #7a3d14, 0 8px 16px rgba(0,0,0,0.35); }
+  .ccard.mesa, .ccard.west18 { background: linear-gradient(170deg, #ffe0c4, #eea772 55%, #cf6f3c); box-shadow: 0 4px 0 #7a3414, 0 8px 16px rgba(0,0,0,0.35); }
+  .ccard.bluffs { background: linear-gradient(170deg, #dcebff, #9dbcf2 55%, #6f8fdc); box-shadow: 0 4px 0 #2b3f86, 0 8px 16px rgba(0,0,0,0.35); }
   .ccard.park { background: linear-gradient(170deg, #f9d3f2, #e59ad8 55%, #c66ab8); box-shadow: 0 4px 0 #6d2a63, 0 8px 16px rgba(0,0,0,0.35); }
   .ccard.back18 { background: linear-gradient(170deg, #d8e3ff, #a6b9f0 55%, #7a8fd6); box-shadow: 0 4px 0 #2e3f7d, 0 8px 16px rgba(0,0,0,0.35); }
   .hrow { padding: 11px 12px; margin: 7px 0; border-radius: 10px; background: rgba(255,255,255,0.06); }
@@ -150,7 +152,7 @@
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 // installed apps: when the app is opened or brought back, look for a newer build and offer a one-tap update
 (function () {
-  var mine = 'lsl-mxegl7ya', asked = false;
+  var mine = 'lsl-mxejtqgk', asked = false;
   function check(cb) {
     if (asked || location.protocol !== 'https:') { if (cb) cb(asked); return; }
     fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -164,13 +166,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
       document.body.appendChild(b);
     }).catch(function () { if (cb) cb(false); });
   }
-  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 2:50 AM';
+  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 4:20 AM';
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setInterval(check, 5 * 60 * 1000); setTimeout(check, 8000);
 })();</script>
-<script src="golf.js?v=mxegl7ya"></script>
-<script src="net.js?v=mxegl7ya"></script>
-<script src="sfx.js?v=mxegl7ya"></script>
-<script type="module" src="main.js?v=mxegl7ya"></script>
+<script src="golf.js?v=mxejtqgk"></script>
+<script src="net.js?v=mxejtqgk"></script>
+<script src="sfx.js?v=mxejtqgk"></script>
+<script type="module" src="main.js?v=mxejtqgk"></script>
 </body>
 </html>
