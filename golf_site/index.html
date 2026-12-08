@@ -150,7 +150,7 @@
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 // installed apps: when the app is opened or brought back, look for a newer build and offer a one-tap update
 (function () {
-  var mine = 'lsl-mxe6gdae', asked = false;
+  var mine = 'lsl-mxeb3apl', asked = false;
   function check(cb) {
     if (asked || location.protocol !== 'https:') { if (cb) cb(asked); return; }
     fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -164,13 +164,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
       document.body.appendChild(b);
     }).catch(function () { if (cb) cb(false); });
   }
-  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 7 · 10:06 PM';
+  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 12:16 AM';
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setInterval(check, 5 * 60 * 1000); setTimeout(check, 8000);
 })();</script>
-<script src="golf.js?v=mxe6gdae"></script>
-<script src="net.js?v=mxe6gdae"></script>
-<script src="sfx.js?v=mxe6gdae"></script>
-<script type="module" src="main.js?v=mxe6gdae"></script>
+<script src="golf.js?v=mxeb3apl"></script>
+<script src="net.js?v=mxeb3apl"></script>
+<script src="sfx.js?v=mxeb3apl"></script>
+<script type="module" src="main.js?v=mxeb3apl"></script>
 </body>
 </html>
