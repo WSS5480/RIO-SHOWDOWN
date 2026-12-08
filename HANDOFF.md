@@ -248,3 +248,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026 8:45 PM: golf_site ROLLED BACK to "Build Dec 7 · 6:04 PM" (the realistic golfer had open/twisted hands on the putter); re-ship only after a hands close-up review.
 - Dec 7 2026 9:00 PM: golf_site -> "Build Dec 7 · 9:00 PM": realistic golfer with the hands fixed (reviewed close-ups), online rejoin + dead-socket recovery.
 - Dec 7 2026 9:10 PM: golf_site -> "Build Dec 7 · 9:10 PM": grip palms fixed (Steve: hands and club backwards).
+- Dec 7 2026 9:35 PM: golf_site rebuilt with the golfer hands + club back to the 9:00 PM version (Steve: "Hands and club were right after the first time you fixed them"); the 9:10 palm flip is undone. Source: LONE-STAR-LINKS 692efba.
