@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxf6ax7n';
-import { createWorld, V3 } from './world.js?v=mxf6ax7n';
-import { Golfer } from './golfer.js?v=mxf6ax7n';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxf6ax7n';
-import { createAuto } from './auto.js?v=mxf6ax7n';
-import { showHowTo } from './howto.js?v=mxf6ax7n';
-import { createLobby } from './lobby.js?v=mxf6ax7n';
+import { makeTextures, loadArt } from './tex.js?v=mxf7b2ci';
+import { createWorld, V3 } from './world.js?v=mxf7b2ci';
+import { Golfer } from './golfer.js?v=mxf7b2ci';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxf7b2ci';
+import { createAuto } from './auto.js?v=mxf7b2ci';
+import { showHowTo } from './howto.js?v=mxf7b2ci';
+import { createLobby } from './lobby.js?v=mxf7b2ci';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -20,7 +20,10 @@ let DPR = Math.min(window.devicePixelRatio || 1, 2); renderer.setPixelRatio(DPR)
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 9000);
-function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); if (typeof post !== 'undefined' && post) { post.rt.dispose(); post = null; } camera.aspect = w / h; camera.fov = w / h < 0.7 ? 60 : 48; camera.updateProjectionMatrix(); }
+// Dec 8 2026: a pixel budget. A computer window drew 2-6x the pixels of a phone and ran choppy (Steve: 'on the computer ... the mouse drags'),
+// so the drawing resolution is capped at about a phone's pixel count; the browser scales it up to the window.
+const PIX_BUDGET = 2.0e6;
+function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.max(0.5, Math.min(DPR, Math.sqrt(PIX_BUDGET / Math.max(1, w * h))))); renderer.setSize(w, h, false); if (typeof post !== 'undefined' && post) { post.rt.dispose(); post = null; } camera.aspect = w / h; camera.fov = w / h < 0.7 ? 60 : 48; camera.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize();
 // post: scene -> HDR target (MSAA) -> bloom from its mips + vignette + ACES on the way to the screen
 
