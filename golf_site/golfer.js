@@ -9,7 +9,7 @@
 //  - both hands are placed on the grip by two-bone arm IK with the fists wrapped round the shaft; feet stay planted on slopes / in sand by leg IK.
 // Until art/golfer.bin arrives (or if it can't) the simple golfer in oldgolfer.js stands in, with the same API.
 import * as THREE from './three.module.min.js';
-import { Golfer as SimpleGolfer, clothNormal } from './oldgolfer.js?v=mxeb3apl';
+import { Golfer as SimpleGolfer, clothNormal } from './oldgolfer.js?v=mxegl7ya';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TY = { float32: Float32Array, uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array, int16: Int16Array, int8: Int8Array };
