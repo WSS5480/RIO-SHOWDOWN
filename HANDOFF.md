@@ -249,3 +249,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026 9:00 PM: golf_site -> "Build Dec 7 · 9:00 PM": realistic golfer with the hands fixed (reviewed close-ups), online rejoin + dead-socket recovery.
 - Dec 7 2026 9:10 PM: golf_site -> "Build Dec 7 · 9:10 PM": grip palms fixed (Steve: hands and club backwards).
 - Dec 7 2026 9:35 PM: golf_site rebuilt with the golfer hands + club back to the 9:00 PM version (Steve: "Hands and club were right after the first time you fixed them"); the 9:10 palm flip is undone. Source: LONE-STAR-LINKS 692efba.
+- Dec 7 2026 10:06 PM: golf_site -> "Build Dec 7 · 10:06 PM": rejoin without the code (saved games kept on hiccups, slept phone's seat can be taken back, turn alerts open rejoin), cancel game, game log, wagers, groups of 8. Needs games-server at LONE-STAR-LINKS c353455 or later.
