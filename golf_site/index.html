@@ -45,6 +45,7 @@
   #lieTag b { color: var(--gold); font-style: italic; }
   #scoreBtn, #readBtn, #muteBtn { position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); width: 64px; height: 50px; border-radius: 12px; font-size: 11px; font-weight: 900; font-style: italic; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
   #scoreBtn { left: 12px; } #readBtn { right: 12px; } #muteBtn { left: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); height: 34px; width: 44px; }
+  #infoBtn { position: absolute; left: 62px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 34px; height: 34px; border-radius: 17px; padding: 0; color: #ffcf3f; font: italic 900 19px Georgia, serif; display: flex; align-items: center; justify-content: center; }
   #scoreBtn big, #readBtn big { font-size: 18px; font-style: normal; }
   /* ---------- the trackball */
   #pad { position: absolute; left: 50%; bottom: calc(var(--padB, 96px) + env(safe-area-inset-bottom)); width: 168px; height: 168px; margin-left: -84px; border-radius: 50%; touch-action: none; }
@@ -154,7 +155,7 @@
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
 // installed apps: when the app is opened or brought back, look for a newer build and offer a one-tap update
 (function () {
-  var mine = 'lsl-mxfao6sp', asked = false;
+  var mine = 'lsl-mxfc8f2x', asked = false;
   function check(cb) {
     if (asked || location.protocol !== 'https:') { if (cb) cb(asked); return; }
     fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -168,13 +169,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
       document.body.appendChild(b);
     }).catch(function () { if (cb) cb(false); });
   }
-  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 4:52 PM';
+  window.__checkUpdate = check; window.LSL_BUILD = 'Build Dec 8 · 5:36 PM';
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   setInterval(check, 5 * 60 * 1000); setTimeout(check, 8000);
 })();</script>
-<script src="golf.js?v=mxfao6sp"></script>
-<script src="net.js?v=mxfao6sp"></script>
-<script src="sfx.js?v=mxfao6sp"></script>
-<script type="module" src="main.js?v=mxfao6sp"></script>
+<script src="golf.js?v=mxfc8f2x"></script>
+<script src="net.js?v=mxfc8f2x"></script>
+<script src="sfx.js?v=mxfc8f2x"></script>
+<script type="module" src="main.js?v=mxfc8f2x"></script>
 </body>
 </html>
