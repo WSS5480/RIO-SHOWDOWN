@@ -245,3 +245,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 7 2026: golf_site updated to golf "Build Dec 7 · 5:42 PM" (LONE-STAR-LINKS 9bde214): realistic crowd and strike sounds rendered in a worker.
 - Dec 7 2026: golf_site updated to golf "Build Dec 7 · 6:04 PM" (LONE-STAR-LINKS 8954681): flag pulled automatically before the ball reaches the hole.
 - Dec 7 2026: golf_site updated to golf "Build Dec 7 · 8:19 PM": realistic golfer (body + mocap swing + clothes).
+- Dec 7 2026 8:45 PM: golf_site ROLLED BACK to "Build Dec 7 · 6:04 PM" (the realistic golfer had open/twisted hands on the putter); re-ship only after a hands close-up review.
