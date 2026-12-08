@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxejtqgk';
-import { createWorld, V3 } from './world.js?v=mxejtqgk';
-import { Golfer } from './golfer.js?v=mxejtqgk';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxejtqgk';
-import { createAuto } from './auto.js?v=mxejtqgk';
-import { showHowTo } from './howto.js?v=mxejtqgk';
-import { createLobby } from './lobby.js?v=mxejtqgk';
+import { makeTextures, loadArt } from './tex.js?v=mxeyx969';
+import { createWorld, V3 } from './world.js?v=mxeyx969';
+import { Golfer } from './golfer.js?v=mxeyx969';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxeyx969';
+import { createAuto } from './auto.js?v=mxeyx969';
+import { showHowTo } from './howto.js?v=mxeyx969';
+import { createLobby } from './lobby.js?v=mxeyx969';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -364,7 +364,7 @@ function padDown(e) {
   const t = evTime(e), P0 = { x: e.clientX, y: e.clientY, t };
   if (locked) { const L = A.lockBS; sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pts: [P0], phase: 'fwd', locked: true, maxBack: L.maxBack, back: L.maxBack, bz: L.bz, fz: null, low: P0, fwd: P0, peak: 0, moved: 0 }; U.tip(null); return; }
   sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, pts: [P0], bpts: [P0], phase: 'back', maxBack: 0, back: 0, bz: 0, fz: null, low: P0, fwd: null, peak: 0, moved: 0 };
-  A.mode = 'swing'; U.tip(null); U.shotInfo(null); SFX.swingBack();
+  A.mode = 'swing'; A.gU = golfer.u || 0; U.tip(null); U.shotInfo(null); SFX.swingBack(); // (Dec 8 2026: start from where he stands; the last swing's value made him jump toward his previous backswing)
 }
 function winVel(t) { // px/ms over the last ~50 ms of samples (not just the last two)
   const P = sw.pts, cur = P[P.length - 1]; let j = P.length - 2; while (j > 0 && cur.t - P[j - 1].t <= 50) j--;
@@ -469,7 +469,7 @@ function trackballFrame(dt) {
   TB.ux = TB.uy = 0;
   const st = U.el.ballTop.style; st.setProperty('--bx', TB.bx.toFixed(1) + 'px'); st.setProperty('--by', TB.by.toFixed(1) + 'px');
   if (A.mode !== 'swing') { if (A.lockBS) { A.lockBS = null; showLock(false); } return; }
-  if (!sw) return; // locked: the golfer holds at the top
+  if (!sw) { if (A.lockBS) { const tg = 0.5 * Math.pow(A.lockBS.maxBack, 0.85); A.gU = (A.gU || 0) + (tg - (A.gU || 0)) * (1 - Math.exp(-28 * dt)); golfer.set(A.gU); } return; } // locked: the golfer finishes his backswing and holds at the top (Dec 8 2026: he used to freeze part way up, then jump on the next touch)
   const target = sw.phase === 'back' ? 0.5 * Math.pow(sw.back, 0.85) : 0.5 * Math.pow(sw.maxBack, 0.85);
   A.gU = (A.gU || 0) + (target - (A.gU || 0)) * (1 - Math.exp(-28 * dt)); golfer.set(A.gU);
   U.power(sw.maxBack);
