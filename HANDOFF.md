@@ -265,3 +265,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Dec 8 2026 3:55 PM: golf_site -> "Build Dec 8 · 3:36 PM": golfer right hand stays on the grip (trail shoulder reaches). Client only. Source: LONE-STAR-LINKS e9ada66.
 - Dec 8 2026 5:00 PM: golf_site -> "Build Dec 8 · 4:52 PM": new course Arroyo Seco (holes 45-53, key arroyo), a desert target nine where buttes force hooks and slices. Server deployed first (dep-dcc8j29srm7s73dfladg live). Source: LONE-STAR-LINKS 8b3be71.
 - Dec 8 2026 5:40 PM: golf_site -> "Build Dec 8 · 5:36 PM": in-game i button with the control instructions. Client only. Source: LONE-STAR-LINKS 11e9751.
+- Dec 8 2026 8:15 PM: golf_site -> "Build Dec 8 · 8:07 PM": i button opens one simple controls card. Client only. Source: LONE-STAR-LINKS fef0a3d.
