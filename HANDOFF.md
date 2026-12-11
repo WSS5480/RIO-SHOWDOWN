@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 10 2026 8:05 PM — Slots skill round names the reel to move (lit reel, "MOVE REEL N!"); others dimmed. Server side in LONE-STAR-LINKS. Free games rework waiting on Steve's video.
 - Dec 5 2026 — A new game, NOT part of Oddable. Reason: he wants a second product to sell.
 - Dec 5 2026 — A live strategy game that beats the top Apple strategy games by being fair. Reason: players hate pay-to-win, wait timers, fake ads, endless grind and playing with strangers.
 - Dec 5 2026 — Option 3 "Warlords": build Siege Duel (real-time 1v1) first, then add the Turf map. Reason: playable fast, long-term hook later.
