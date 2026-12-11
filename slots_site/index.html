@@ -37,6 +37,14 @@
   .cell.dim { opacity: .35; }
   .cell.pick { cursor: pointer; } .cell.pick .sym { box-shadow: 0 0 0 2px #7fe0ff, 0 0 12px #40b0ff; animation: hit .5s infinite alternate; }
   .cell.answer .sym { box-shadow: 0 0 0 3px #fff, 0 0 22px #ffcf00; animation: hit .4s infinite alternate; }
+  .peek { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 4px; height: 22px; overflow: hidden; }
+  #peekTop { align-items: end; margin-bottom: 3px; } #peekBot { align-items: start; margin-top: 3px; }
+  .pk { height: 22px; overflow: hidden; opacity: .55; border-radius: 6px; } .pk .sym { height: calc((min(64vw, 46vh, 330px) - 8px) / 4); }
+  #peekTop .pk .sym { transform: translateY(calc(22px - 100%)); }
+  #cab.nudge .peek .pk { opacity: 1; box-shadow: 0 0 0 2px #7fe0ff; }
+  .nud { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; width: 38px; height: 30px; border-radius: 10px; border: 2px solid #7fe0ff; background: rgba(6,24,42,.85); color: #bff0ff; font: 900 16px system-ui; box-shadow: 0 0 10px #40b0ff; animation: hit .5s infinite alternate; }
+  .nud.up { top: 3px; } .nud.down { bottom: 3px; }
+  #cd.no { animation: no .4s; } @keyframes no { 30% { background: #c0392b; } }
   #fgc { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font: 900 13px system-ui; color: #fff; background: #b3260e; border: 2px solid #ffd24a; border-radius: 10px; padding: 2px 10px; white-space: nowrap; } #fgc:empty { display: none; }
   /* meters + controls */
   #meters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -76,17 +84,18 @@
   .gbtn:disabled { opacity: .45; } .xbtn { border: 0; background: none; color: #f6d27a; font: 700 15px system-ui; padding: 8px; margin-top: 2px; text-decoration: underline; }
   .buys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .buys .gbtn:last-child { grid-column: 1 / -1; }
   #modal table { width: 100%; font-size: 16px; color: #f3e2c0; margin: 6px 0 10px; border-collapse: collapse; } #modal td { padding: 5px 4px; border-bottom: 1px solid rgba(217,164,65,.25); } #modal td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .own { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .own span { font: 900 22px system-ui; color: #ffd24a; } .own input { margin: 0 !important; flex: 1; } .own .gbtn { width: auto; margin: 0; padding: 12px 14px; }
   .up { color: #6fe36f; } .dn { color: #ff7a6a; } .small { font-size: 12px !important; opacity: .8; text-align: center !important; }
 </style></head>
 <body>
 <div id="app">
-  <div id="top"><div class="chip">CREDITS<b id="bal">0</b></div><button id="buyBtn">BUY IN</button><button id="acct">&#9776; <span id="who">PLAYER</span></button></div>
-  <div id="logo"><h1>STAMPEDE GOLD</h1><small>1,024 WAYS · FIND THE WILD</small></div>
-  <div id="cab"><div id="fgc"></div><div id="reels"></div></div>
-  <div id="meters"><div class="chip">BET<b id="bet">200</b></div><div class="chip">WIN<b id="win">0</b></div></div>
+  <div id="top"><div class="chip">BALANCE<b id="bal">$0.00</b></div><button id="buyBtn">BUY IN</button><button id="acct">&#9776; <span id="who">PLAYER</span></button></div>
+  <div id="logo"><h1>STAMPEDE GOLD</h1><small>1,024 WAYS · MOVE THE WHEEL</small></div>
+  <div id="cab"><div id="fgc"></div><div class="peek" id="peekTop"></div><div id="reels"></div><div class="peek" id="peekBot"></div></div>
+  <div id="meters"><div class="chip">BET<b id="bet">$1.00</b></div><div class="chip">WIN<b id="win">$0.00</b></div></div>
   <div id="msg">&nbsp;</div>
   <div id="ctrl"><div class="betbox"><button class="rb" id="minus">&minus;</button><button class="rb" id="plus">+</button></div><button id="spin">SPIN</button><button id="auto">AUTO</button></div>
-  <div id="legal">Play credits only · no purchase · no cash value · skill round: find the wild</div>
+  <div id="legal">Play money only · no purchase · no cash value · bets $0.25–$5 · skill round: move the wheel</div>
 </div>
 <div id="skill"></div><div id="banner"></div><div id="stampede"></div><div id="modal"></div>
 <script src="slots.js"></script>
