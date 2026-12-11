@@ -81,7 +81,9 @@ function spinTo(grid, mult, fast) { // returns a promise when every reel has sto
         if (++stopped === NC) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
 const cellEl = (c, r) => reels[c].children[r];
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
-let JP = null; function drawJP(p) { if (p) JP = p; if (!CFG.jackpots || !JP) return; const bet = st.bets[st.bi];
+let JP = null; function drawJP(p) { if (p) JP = p; if (!CFG.jackpots && !CFG.lines) { const bet = st.bets[st.bi];
+    $('jp').innerHTML = [['grand', 'GRAND', 1000], ['major', 'MAJOR', 100], ['minor', 'MINOR', 25], ['mini', 'MINI', 10]].map(([k, l, x]) => `<div class="jpm ${k}"><small>${l}</small><b>${fmt(x * bet)}</b></div>`).join(''); return; }
+  if (!CFG.jackpots || !JP) return; const bet = st.bets[st.bi];
   $('jp').innerHTML = [['grand', 'GRAND'], ['major', 'MAJOR'], ['minor', 'MINOR']].map(([k, l]) => `<div class="jpm ${k}"><small>${l} PRIZE</small><b>${fmt(Math.round(JP[k] * bet / 100))}</b></div>`).join(''); }
 // Mustang Wilds: a wild that lands on reels 2-4 grows into one tall stallion covering the whole reel. keep: before a free game,
 // keep the sticky ones (they stay wild to the end of the free games) and remove the rest.
@@ -150,7 +152,7 @@ function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.
 function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
   if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
 async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), N = NC * NR;
-  sWin(true); await banner('COIN ROUNDUP!', 'Coins lock &middot; 3 spins &middot; every new coin resets to 3 &middot; fill all ' + N + ' = GRAND', 'fire', 2600);
+  await fireball(N);
   cab.classList.add('hold'); peeks(null); tallWilds([]); clearMarks();
   R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: N }, (_, i) => `<div class="hc" style="grid-column:${Math.floor(i / NR) + 1};grid-row:${i % NR + 1}"></div>`).join('')}</div>`);
   cab.insertAdjacentHTML('beforeend', '<div id="hbar"><span id="hcol"></span><span id="hleft"></span></div>'); fitApp();
@@ -158,11 +160,11 @@ async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'
   const paint = (stp, fresh) => { stp.cells.forEach((c, i) => { const e = hcs[i];
       if (c) { if (fresh.has(i) || !e.classList.contains('on')) { e.innerHTML = orb(c, bet, k); e.className = 'hc on' + (fresh.has(i) ? ' pop' : ''); } }
       else { const m = stp.marks[i]; e.className = 'hc' + (m > 1 ? ' mk' : ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
-    const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b> COLLECTED &middot; ${N} = GRAND`; $('hleft').innerHTML = `<b>${stp.left}</b> SPIN${stp.left === 1 ? '' : 'S'} LEFT`; };
+    const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b><small>COLLECTED</small>`; $('hleft').innerHTML = `<b>${stp.left}</b> FREE SPIN${stp.left === 1 ? '' : 'S'} REMAINING`; };
   const fill = () => Array.from({ length: NC }, () => Array.from({ length: NR }, () => { let x; do x = rnd(); while (x === 'COIN'); return x; }));
   paint(h.steps[0], new Set(h.steps[0].add)); h.steps[0].add.forEach((_, j) => setTimeout(() => tone(700 + j * 120, 0.18, 'sine', 0.06), j * 140)); await sleep(1300);
   for (let si = 1; si < h.steps.length; si++) { const stp = h.steps[si];
-    $('hleft').innerHTML = '<b>&#8635;</b> SPINNING'; await spinTo(fill(), null, true);
+    await pressSpin(h.steps[si - 1].left); $('hleft').innerHTML = 'GOOD LUCK!'; await spinTo(fill(), null, true);
     paint(stp, new Set(stp.add)); stp.add.forEach((_, j) => setTimeout(() => { tone(880 + j * 90, 0.2, 'sine', 0.07); tone(1320 + j * 90, 0.12, 'triangle', 0.03); }, j * 120));
     if (stp.add.length) { $('hleft').classList.remove('rs'); void $('hleft').offsetWidth; $('hleft').classList.add('rs'); }
     if (stp.extra >= 0) { const e = hcs[stp.extra]; e.className = 'hc xs pop'; e.innerHTML = '<div class="xsp"><b>+1</b><i>SPIN</i></div>'; tone(990, 0.15, 'square', 0.04); tone(1480, 0.25, 'sine', 0.05); await sleep(1100); paint(stp, new Set()); }
@@ -174,7 +176,16 @@ async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'
   if (h.full) { await stampede(Math.round(1000 * bet * k), 'GRAND JACKPOT!'); }
   run = h.total; $('win').textContent = fmt(before + run); await sleep(500);
   if (h.total < bet * 15) await banner('COIN ROUNDUP WON', fmt(h.total), 'fire', 2000);
-  $('hg').remove(); $('hbar').remove(); cab.classList.remove('hold'); fitApp(); return h.total; }
+  $('hg').remove(); $('hbar').remove(); cab.classList.remove('hold'); $('spin').classList.remove('free'); $('spin').innerHTML = 'SPIN'; fitApp(); return h.total; }
+// press SPIN (or tap the reels) for each bonus spin, like a real cabinet; AUTO keeps it going on its own
+function pressSpin(left) { return new Promise(res => { const b = $('spin'); b.classList.remove('on'); b.classList.add('free'); b.innerHTML = `${left}<small>FREE SPIN${left === 1 ? '' : 'S'}</small>`;
+  msg('Press <b>SPIN</b> or tap the reels for your next free spin'); const go = () => { st.holdWait = null; $('cab').onclick = null; b.classList.add('on'); msg('&nbsp;'); tone(520, 0.06, 'square', 0.03); res(); };
+  st.holdWait = go; $('cab').onclick = go; if (st.auto > 0) setTimeout(() => { if (st.holdWait === go) go(); }, 900); }); }
+// big flaming coin that crashes in to start the bonus
+function fireball(N) { return new Promise(res => { const d = document.createElement('div'); d.id = 'fb';
+  d.innerHTML = `<div class="fbf"></div><div class="fbc"><b>COIN<br>ROUNDUP</b><small>BONUS FEATURE</small></div><p>Coins lock &middot; 3 free spins &middot; every new coin resets to 3<br>Fill all ${N} spots for the GRAND</p>`;
+  document.body.appendChild(d); sRumble(); noise(1.2, 0.25, 900); setTimeout(() => sWin(true), 500);
+  const done = () => { d.classList.add('out'); setTimeout(() => { d.remove(); res(); }, 450); }; const t = setTimeout(done, 3200); d.onclick = () => { clearTimeout(t); done(); }; }); }
 // ---------- server ----------
 async function api(path, body) { const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
@@ -236,11 +247,11 @@ if (LOBBY) { lobbyCards(); lobbyMore(); wireAccount(); loadMe(); } else {
 $('gtitle').classList.toggle('long', CFG.title.length > 12);
 document.title = CFG.title.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()); document.body.style.backgroundImage = `url(${CFG.bg})`; $('gtitle').textContent = CFG.title; $('gsub').textContent = CFG.sub;
 // ---------- wire up ----------
-$('spin').onclick = spin; $('minus').onclick = () => { if (st.busy) return; st.bi = Math.max(0, st.bi - 1); drawBet(); tone(500, 0.05); }; $('plus').onclick = () => { if (st.busy) return; st.bi = Math.min(st.bets.length - 1, st.bi + 1); drawBet(); tone(700, 0.05); };
+$('spin').onclick = () => { if (st.holdWait) { const f = st.holdWait; st.holdWait = null; f(); return; } spin(); }; $('minus').onclick = () => { if (st.busy) return; st.bi = Math.max(0, st.bi - 1); drawBet(); tone(500, 0.05); }; $('plus').onclick = () => { if (st.busy) return; st.bi = Math.min(st.bets.length - 1, st.bi + 1); drawBet(); tone(700, 0.05); };
 $('auto').onclick = () => { if (st.auto) { st.auto = 0; $('auto').textContent = 'AUTO'; return; } st.auto = 10; $('auto').textContent = 'AUTO 10'; if (!st.busy) { st.auto--; spin(); } };
 wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
-document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); if (CFG.jackpots) { document.body.classList.add('hasjp'); api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); setInterval(() => { if (!st.busy) api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); }, 8000); }
+document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); if (!CFG.jackpots && !CFG.lines) { document.body.classList.add('hasjp', 'jp4'); drawJP(); } if (CFG.jackpots) { document.body.classList.add('hasjp'); api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); setInterval(() => { if (!st.busy) api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); }, 8000); }
 if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea"><i class="fish"></i><i class="fish f2"></i>' + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
 buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
