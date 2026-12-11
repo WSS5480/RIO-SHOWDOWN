@@ -430,7 +430,8 @@ async function showShare() { const r = await api('/casino/ref', { t: st.t }); if
   $('cpl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.link); $('cpl').textContent = 'Copied'; }; $('cx').onclick = close; }
 // ---------- lobby ----------
 function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a class="gcard" href="play.html?g=${g.id}" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(${g.bg})">
-    <div class="gsyms">${Object.values(g.img).slice(0, 5).map(i => `<span style="background-image:url(${asrc(i)})"></span>`).join('')}</div><h3>${g.title}</h3><p>${g.blurb}</p><b>PLAY</b></a>`).join(''); }
+    <div class="gsyms">${Object.values(g.img).slice(0, 5).map(i => `<span style="background-image:url(${asrc(i)})"></span>`).join('')}</div><h3>${g.title}</h3><p>${g.blurb}</p><b>PLAY</b></a>`).join('')
+  + `<a class="gcard" href="roulette.html" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(art/rb_bg.webp)"><div class="gsyms"><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span></div><h3>RIO BLAZE FIREBALL</h3><p>Roulette with bonus numbers, BLAZE boosters up to 20x and the FIREBALL hold &amp; spin. Rio Link jackpots.</p><b>PLAY</b></a>`; } // Rio Blaze Fireball roulette (Dec 11 2026)
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
 const JOIN = new URLSearchParams(location.search).get('join'); if (JOIN) localStorage.setItem('sg-join', JOIN.toUpperCase().slice(0, 6));
 { const R = new URLSearchParams(location.search).get('ref'); if (R) localStorage.setItem('sg-ref', R.toUpperCase().slice(0, 6)); }
