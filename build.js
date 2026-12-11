@@ -20,6 +20,12 @@ fs.cpSync('fort_site', 'dist/fort', { recursive: true });
 if (fs.existsSync('golf_site')) fs.cpSync('golf_site', 'dist/golf', { recursive: true });
 if (fs.existsSync('bees_site')) fs.cpSync('bees_site', 'dist/bees', { recursive: true }); // Buzz Bites (Dec 10 2026)
 if (fs.existsSync('slots_site')) fs.cpSync('slots_site', 'dist/slots', { recursive: true }); // Stampede Gold (Dec 10 2026)
+// "downloads" (Dec 11 2026, Steve wants My Apps alerts for every transaction "from downloads to cashapp payments"): every game page tells
+// the games server when someone adds it to their home screen; the server reports it to My Apps (one per address per day).
+(function installPing() { const pages = [['dist/index.html', 'Rio Showdown'], ['dist/fort/index.html', 'Hold the Fort'], ['dist/golf/index.html', 'Golf'], ['dist/bees/index.html', 'Buzz Bites'], ['dist/slots/index.html', 'Frontier Casino'], ['dist/slots/play.html', 'Frontier Casino']];
+  for (const [f, name] of pages) { if (!fs.existsSync(f)) continue; let h = fs.readFileSync(f, 'utf8'); if (h.includes('data-install-ping')) continue;
+    const js = `<script data-install-ping>addEventListener('appinstalled',function(){try{var t=null;try{t=localStorage.getItem('sg-t')}catch(e){}fetch('https://games-server-g12o.onrender.com/casino/installed',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:t,page:${JSON.stringify(name)}})}).catch(function(){})}catch(e){}});</script>`;
+    h = h.includes('</body>') ? h.replace(/<\/body>(?![\s\S]*<\/body>)/, js + '</body>') : h + js; fs.writeFileSync(f, h); } })();
 console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
 
 // ---- /next: Phaser battle vertical slice (next/ -> dist/next/). Phaser ships as a local file, no CDN. ----
