@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 10 2026 10:00 PM — Slots client for the skill rule: "WIN WAITING — MOVE REEL N" card; after the right move the full win is shown (showWins with s.wins) and paid; help, game and lobby footers explain "every regular win: move the right reel to collect". Reef paytable shows the x3 pays.
 - Dec 10 2026 9:45 PM — Each buffalo-style game looks and plays differently: Stampede gold/fire + Coin Roundup + 4 jackpot meters; Mustang steel/electric blue, lightning flash when a wild reel grows, locked wild reels glow in free games; Ridge purple/rose gold + SUNSET WHEEL bonus (wheelShow in slots.js). Body class g-<id> drives the themes.
 - Dec 10 2026 9:30 PM — Base game more dynamic (Steve picked option 1): coins that land in a regular spin burst into a spinning ring of fire with a whoosh; when 2 coins are showing, the remaining reels glow with flames, rumble and spin 1.9 s longer; 3+ coins flare before the Coin Roundup fireball.
 - Dec 10 2026 9:35 PM — Coin Roundup upgraded from Steve's video of a social-casino hold & spin: flaming COIN ROUNDUP fireball intro (fireball()), player presses SPIN (green "3 FREE SPINS") or taps the reels for each respin (pressSpin(); AUTO continues on its own), gold coins in a spinning ring of fire, "N FREE SPINS REMAINING" plaque + COLLECTED badge, and GRAND/MAJOR/MINOR/MINI meters (1000/100/25/10x bet) on the 3 buffalo-style games.
