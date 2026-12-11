@@ -574,7 +574,10 @@ const FSTR = [['triple', 'TRIPLE', '#b44bff', 'hue-rotate(260deg) saturate(1.3)'
 let FFILL = [0, 0, 0, 0], FFULL = 22;
 function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.createElement('div'); d.id = 'fstr';
   d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><div class="fsv"></div><div class="fspk"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>`).join('');
-  const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R); paintStrings(); }
+  // always-burning fire (Dec 11 2026, Steve: "no fire...."): a row of flames along the base of the strings and flames up both sides of the cabinet
+  d.insertAdjacentHTML('afterbegin', '<div class="fflames">' + Array.from({ length: 16 }, (_, i) => `<i style="left:${3 + i * 6.1}%;animation-delay:-${(i * 0.137) % 0.9}s;--h:${0.7 + ((i * 37) % 10) / 20}"></i>`).join('') + '</div>');
+  const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R);
+  ['l', 'r'].forEach(side => cab.insertAdjacentHTML('beforeend', `<div class="fside ${side}">${Array.from({ length: 7 }, (_, i) => `<i style="top:${8 + i * 13}%;animation-delay:-${(i * 0.21) % 0.9}s"></i>`).join('')}</div>`)); paintStrings(); }
 function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = crackerSVG(x[2], f, i); }); }
 // a sharp firecracker string drawn in vector (Dec 11 2026, Steve: "Need better view of firecrackers and fire"): pairs of red-paper crackers
 // on a gold cord; the lit part (from the bottom up) glows in the string's color, the rest is dark; a full string throws sparks and flame
