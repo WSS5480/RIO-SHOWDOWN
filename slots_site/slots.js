@@ -19,6 +19,11 @@ GAMES.ridge = { id: 'ridge', wheel: true, fgSub: 'Every wild pays 3x or 5x', tit
     names: { BULL: 'Buffalo', BEAR: 'Bear', RAM: 'Ram', MOOSE: 'Moose', LYNX: 'Lynx' }, all: ['BULL', 'BEAR', 'RAM', 'MOOSE', 'LYNX', 'A', 'K', 'Q', 'J', 'T'],
     blurb: 'Every wild multiplies 2x or 3x. 3 sun medallions spin the Sunset Wheel for cash, jackpots or free games.',
     help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and spin the <b>SUNSET WHEEL</b>: cash prizes up to 50x the bet, the <b>MINOR</b> (25x) or <b>MAJOR</b> (100x), or 8, 12 or 15 <b>free games</b> where every wild pays <b>3x or 5x</b>.</li>' };
+GAMES.fire = { id: 'fire', hold: true, fire: true, title: 'RIO FIRECRACKERS', short: 'FIRECRACKERS', sub: '50 LINES · FIRECRACKER HOLD & SPIN · MOVE THE WHEEL', bg: 'art/fk_bg.webp', bgw: 'art/fk_bgw.webp', big: 'FIREWORKS!', runner: 'art/fk_lion.webp', scat: 'firecracker coins', rows: 3,
+    img: { LION: 'fk_lion', DRUM: 'fk_drum', FAN: 'fk_fan', COINS: 'fk_coins', WILD: 'fk_wild', COIN: 'fk_coin', A: 'fkL_A', K: 'fkL_K', Q: 'fkL_Q', J: 'fkL_J', T: 'fkL_T' },
+    names: { LION: 'Golden Lion', DRUM: 'Drum', FAN: 'Fan', COINS: 'Gold Coins' }, all: ['LION', 'DRUM', 'FAN', 'COINS', 'A', 'K', 'Q', 'J', 'T'],
+    blurb: 'Four firecracker strings fill as coins land. 6 coins light the Firecracker Hold & Spin — every lit string powers up its zone.',
+    help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Golden Lion 50 / 200 / 1,000, Drum 30 / 100 / 400, Fan 25 / 80 / 300, Gold Coins 20 / 60 / 200, A K 10 / 30 / 100, Q J 8 / 25 / 80, 10 6 / 20 / 60. Pays grow with the casino payout setting.</li><li><b>Golden Lions land stacked.</b> The firework <b>WILD</b> (middle reels) stands in for everything except coins.</li><li><b>Firecracker strings:</b> about 1 in 3 coins that land shoots a firework into one of 4 strings — <b>TRIPLE</b> (purple), <b>BOOST</b> (blue), <b>DOUBLE</b> (red), <b>EXTRA</b> (green). A full string lights <b>ACTIVE</b> and stays lit until your next bonus. Your strings are saved with your account.</li><li><b>6+ coins</b> start the <b>FIRECRACKER HOLD &amp; SPIN</b> on a board split into 4 colored zones. Coins lock, 3 spins, every new coin resets the spins. Lit strings power their zone: <b>TRIPLE</b> purple-zone coins pay 3x · <b>DOUBLE</b> red-zone coins pay 2x · <b>BOOST</b> coins land twice as often in the blue zone · <b>EXTRA</b> 4 spins instead of 3. Then every string resets.</li><li>Coins show cash or <b>MINI</b> / <b>MINOR</b> jackpots, a <b>MAJOR</b> can land in the bonus, and filling all 15 spots wins the <b>GRAND</b> — the shared Rio Link jackpots.</li>' };
 GAMES.dragon = { id: 'dragon', hold: true, title: 'DRAGON OF THE RIO', short: 'DRAGON', sub: '50 LINES · FIREBALL HOLD & SPIN · MOVE THE WHEEL', bg: 'art/d_bg.webp', big: 'DRAGON FIRE!', runner: 'art/d_dragon.webp', scat: 'fireballs', rows: 3,
     img: { DRAGON: 'd_dragon', KOI: 'd_koi', LANTERN: 'd_lantern', INGOT: 'd_ingot', TURTLE: 'd_turtle', WILD: 'd_wild', COIN: 'd_fire', A: 'dL_A', K: 'dL_K', Q: 'dL_Q', J: 'dL_J'},
     names: { DRAGON: 'Dragon', KOI: 'Koi', LANTERN: 'Lantern', INGOT: 'Gold', TURTLE: 'Jade Turtle' }, all: ['DRAGON', 'KOI', 'LANTERN', 'INGOT', 'TURTLE', 'A', 'K', 'Q', 'J'],
@@ -105,6 +110,12 @@ const THEMES = {
     win(big, t) { [72, 76, 79, 84, 79, 84].forEach((m, i) => I.steel(N(m), t + i * 0.08, 0.045)); if (big) for (let k = 0; k < 10; k++) I.sweep(300 + Math.random() * 400, 900 + Math.random() * 900, t + 0.4 + k * 0.07, 0.03, 0.08); },
     big(t) { I.hiss(t, 0.2, 0.6, 0, 700); for (let k = 0; k < 8; k++) I.sweep(250, 1200, t + k * 0.09, 0.035, 0.1); },
     splash(t) { I.hiss(t, 0.2, 0.35, 0, 900); I.sweep(400, 120, t, 0.06, 0.25); } },
+  fire: { dt: 0.17, n: 32, // festival: zither melody, lion-dance drums and cymbal, firecracker crackle
+    mel: [74, 76, 79, 81, 79, 76, 74, 72, 74, 79, 81, 84, 81, 79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 69, 72, 74, 76, 79, 81, 79, 76, 74],
+    step(i, t) { if (i % 2 === 0) I.harp(N(this.mel[i]), t, 0.028); if (i % 4 === 0) I.drum(t, 0.13, 110, 45, 0.3); if (i % 4 === 2) I.drum(t, 0.07, 160, 70, 0.15); if (i % 8 === 6) I.hiss(t, 0.05, 0.25, 0, 5000); if (i % 16 === 15) for (let c = 0; c < 6; c++) I.hiss(t + c * 0.03, 0.06, 0.03, 0, 2500 + Math.random() * 3000); },
+    stop(t) { I.drum(t, 0.07, 500, 160, 0.06); I.hiss(t, 0.03, 0.03, 0, 3000); }, tick(t) { I.hiss(t, 0.02, 0.02, 0, 4000); },
+    win(big, t) { [76, 79, 81, 84, 88].forEach((m, i) => I.harp(N(m), t + i * 0.07, 0.035)); for (let c = 0; c < (big ? 24 : 8); c++) I.hiss(t + 0.2 + c * 0.045, 0.07, 0.03, 0, 2000 + Math.random() * 4000); if (big) I.gong(N(45), t + 0.3, 0.06, 3); },
+    big(t) { for (let c = 0; c < 30; c++) I.hiss(t + c * 0.05, 0.08, 0.04, 0, 1500 + Math.random() * 5000); I.drum(t, 0.18, 80, 30, 1.2); } },
   lobby: { dt: 0.26, n: 16, // lounge: electric piano chords + walking bass
     ch: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], bass: [36, 40, 43, 45, 33, 36, 40, 43, 38, 41, 45, 48, 31, 35, 38, 41],
     step(i, t) { if (i % 4 === 0) this.ch[i / 4].forEach((m, k) => I.epiano(N(m), t + k * 0.01, 0.032)); I.pluck(N(this.bass[i]), t, 0.06, 0.4, 600); if (i % 2) I.hiss(t, 0.008, 0.03, 8000); },
@@ -238,14 +249,14 @@ function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.
 function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
   if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
 async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), N = NC * NR;
-  await fireball(N);
+  if (h.zones) await fireIntro(h); else await fireball(N);
   cab.classList.add('hold'); peeks(null); tallWilds([]); clearMarks();
   R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: N }, (_, i) => `<div class="hc" style="grid-column:${Math.floor(i / NR) + 1};grid-row:${i % NR + 1}"></div>`).join('')}</div>`);
   cab.insertAdjacentHTML('beforeend', '<div id="hbar"><span id="hcol"></span><span id="hleft"></span></div>'); fitApp();
-  const hcs = [...$('hg').children];
+  const hcs = [...$('hg').children]; if (h.zones) zoneize(h, hcs);
   const paint = (stp, fresh) => { stp.cells.forEach((c, i) => { const e = hcs[i];
-      if (c) { if (fresh.has(i) || !e.classList.contains('on')) { e.innerHTML = orb(c, bet, k); e.className = 'hc on' + (fresh.has(i) ? ' pop' : ''); } }
-      else { const m = stp.marks[i]; e.className = 'hc' + (m > 1 ? ' mk' : ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
+      if (c) { if (fresh.has(i) || !e.classList.contains('on')) { e.innerHTML = orb(c, bet, k); e.className = 'hc on' + (fresh.has(i) ? ' pop' : '') + (e.dataset.z || ''); } }
+      else { const m = stp.marks[i]; e.className = 'hc' + (m > 1 ? ' mk' : '') + (e.dataset.z || ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
     const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b><small>COLLECTED</small>`; $('hleft').innerHTML = `<b>${stp.left}</b> FREE SPIN${stp.left === 1 ? '' : 'S'} REMAINING`; };
   const fill = () => Array.from({ length: NC }, () => Array.from({ length: NR }, () => { let x; do x = rnd(); while (x === 'COIN'); return x; }));
   paint(h.steps[0], new Set(h.steps[0].add)); h.steps[0].add.forEach((_, j) => setTimeout(() => tone(700 + j * 120, 0.18, 'sine', 0.06), j * 140)); await sleep(1300);
@@ -307,7 +318,7 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
-  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
+  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.wheel) { await sleep(700); const wv = await wheelShow(r.wheel, bet); if (wv) { await rollTo($('win'), total, total + wv, 1200); total += wv; setBal(st.shown + wv); } }
@@ -466,8 +477,8 @@ addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout
 // dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
 // Dec 11 2026 (Steve: "The dragon is the best cleanest. Use canva to clean up the others."): every slot game now uses the Dragon's clean cabinet
 // (jackpot strip in the cabinet, logo, line markers, one control bar), each in its own colors (body.g-<id>.dcab vars in play.html) with a Canva logo.
-const LOGO = { stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
-const MARK = { dragon: '5<br>0', reef: '5' };
+const LOGO = { fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
+const MARK = { dragon: '5<br>0', fire: '5<br>0', reef: '5' };
 if (!LOBBY) { document.body.classList.add('dcab');
   const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
   $('gtitle').style.display = 'none'; $('gsub').style.display = 'none';
@@ -556,3 +567,50 @@ function showPinLogin() { modal(`<h2>Sign in</h2><p>The phone number and PIN you
   $('bk').onclick = showJoin;
   $('lg').onclick = async () => { const r = await api('/casino/login', { phone: $('lp').value, pin: $('lk').value.trim() }); if (r.error) return alert(r.error);
     st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; $('who').textContent = r.player.name; setBal(r.player.balance); close(); tone(880, 0.2, 'triangle'); }; }
+
+// ---------- RIO FIRECRACKERS (Dec 11 2026, from Steve's video: "Build this one exactly the same with the fireworks and bonuses") ----------
+// 4 firecracker strings over the reels fill as coins shoot fireworks into them; full = ACTIVE; 6 coins = Firecracker Hold & Spin with 4 zones.
+const FSTR = [['triple', 'TRIPLE', '#b44bff', 'hue-rotate(260deg) saturate(1.3)'], ['boost', 'BOOST', '#3aa0ff', 'hue-rotate(200deg) saturate(1.4)'], ['double', 'DOUBLE', '#ff3a3a', 'none'], ['extra', 'EXTRA', '#2fe05a', 'hue-rotate(110deg) saturate(1.3)']];
+let FFILL = [0, 0, 0, 0], FFULL = 22;
+function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.createElement('div'); d.id = 'fstr';
+  d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><div class="fsi" style="background-image:url(art/fk_str.webp);filter:${f}"></div><div class="fsg" style="background-image:url(art/fk_str.webp);filter:${f}"></div></div></div>`).join('');
+  const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R); paintStrings(); }
+function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); }); }
+// a firework flies from each coin that launched to its string
+async function fireShots(fi) { FFULL = fi.full || FFULL; if (!fi.shots || !fi.shots.length) { FFILL = fi.fill.slice(); paintStrings(); return; }
+  const start = FFILL.slice(); fi.shots.forEach(sh => { start[sh.to] = Math.max(0, start[sh.to] - 0); });
+  const cells = [...document.querySelectorAll('#reels .reel')]; let k = 0;
+  for (const sh of fi.shots) { const col = cells[sh.c], cell = col && col.querySelectorAll('.cell')[sh.row + (col.querySelectorAll('.cell').length > NR ? 1 : 0)], tgt = $('fs' + sh.to);
+    if (cell && tgt) fly(cell.getBoundingClientRect(), tgt.querySelector('.fst').getBoundingClientRect(), FSTR[sh.to][2], k * 160);
+    k++; }
+  await sleep(700 + k * 160); FFILL = fi.fill.slice(); paintStrings(); fi.shots.forEach((sh, j) => setTimeout(() => SFX('tick'), j * 60));
+  FSTR.forEach((x, i) => { if (FFILL[i] >= FFULL && start[i] < FFULL) { const e = $('fs' + i); burstAt(e.getBoundingClientRect(), x[2], 40); tone(1200, 0.3, 'triangle', 0.05); } }); }
+function fly(a, b, color, delay) { setTimeout(() => { const d = document.createElement('div'); d.className = 'fwk'; d.style.background = color; d.style.boxShadow = `0 0 10px 4px ${color}`; document.body.appendChild(d);
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.75, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * 80, my = Math.min(y0, y1) - 60;
+    const pts = []; for (let t = 0; t <= 1.0001; t += 0.05) { const u = 1 - t; pts.push({ transform: `translate(${u * u * x0 + 2 * u * t * mx + t * t * x1 - 5}px, ${u * u * y0 + 2 * u * t * my + t * t * y1 - 5}px)` }); }
+    I_whistle(); d.animate(pts, { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { d.remove(); burstAt({ left: x1 - 4, top: y1 - 4, width: 8, height: 8 }, color, 14); }); }, delay); }
+function I_whistle() { try { if (PREF.sfx) { const a = ac(), t = a.currentTime; I.sweep(1600, 3200, t, 0.015, 0.5, 'sine'); } } catch (e) {} }
+// fireworks: particle bursts on a full-screen canvas (shared by bursts, the bonus intro and big wins)
+let FWC = null, FWP = [], FWR = 0;
+function fwCanvas() { if (!FWC) { FWC = document.createElement('canvas'); FWC.id = 'fwc'; document.body.appendChild(FWC); } FWC.width = innerWidth * devicePixelRatio; FWC.height = innerHeight * devicePixelRatio; return FWC; }
+function burstAt(rect, color, n) { fwCanvas(); const x = (rect.left + rect.width / 2) * devicePixelRatio, y = (rect.top + rect.height / 2) * devicePixelRatio, cols = [color, '#ffe14a', '#ffffff'];
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (1.5 + Math.random() * 4) * devicePixelRatio; FWP.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 50 + Math.random() * 30, c: cols[i % 3], s: (1.5 + Math.random() * 2) * devicePixelRatio }); }
+  if (!FWR) FWR = requestAnimationFrame(fwTick); }
+function fwTick() { const g = FWC.getContext('2d'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 0, FWC.width, FWC.height); g.globalCompositeOperation = 'lighter';
+  FWP = FWP.filter(p => p.life > 0); for (const p of FWP) { p.x += p.vx; p.y += p.vy; p.vy += 0.06 * devicePixelRatio; p.vx *= 0.985; p.vy *= 0.985; p.life--; g.globalAlpha = Math.min(1, p.life / 30); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.s, 0, 7); g.fill(); }
+  g.globalAlpha = 1; if (FWP.length) FWR = requestAnimationFrame(fwTick); else { FWR = 0; g.clearRect(0, 0, FWC.width, FWC.height); } }
+function fireworksShow(ms, cols) { const end = Date.now() + ms; cols = cols || ['#ff3a3a', '#ffd24a', '#3aa0ff', '#2fe05a', '#b44bff'];
+  const go = () => { if (Date.now() > end) return; const x = innerWidth * (0.1 + Math.random() * 0.8), y = innerHeight * (0.1 + Math.random() * 0.45); burstAt({ left: x, top: y, width: 0, height: 0 }, cols[Math.floor(Math.random() * cols.length)], 60);
+    try { if (PREF.sfx) { const t = ac().currentTime; I.hiss(t, 0.12, 0.3, 0, 1200); I.drum(t, 0.06, 90, 40, 0.3); } } catch (e) {} setTimeout(go, 260 + Math.random() * 300); }; go(); }
+// bonus intro: flash, strings that are lit explode, the board turns into zones
+async function fireIntro(h) { const fl = document.createElement('div'); fl.id = 'fflash'; document.body.appendChild(fl); SFX('big'); fireworksShow(2600); await sleep(900); fl.remove();
+  await banner('FIRECRACKER BONUS!', h.active.length ? h.active.map(a => a.toUpperCase()).join(' + ') + ' LIT' : 'Fill the board for the GRAND', 'gold', 2200);
+  FSTR.forEach(([k, l, c], i) => { if (h.active.includes(k)) { const e = $('fs' + i); e.classList.add('boom'); burstAt(e.getBoundingClientRect(), c, 70); } }); await sleep(900); }
+const ZCOL = { green: '#2fe05a', blue: '#3aa0ff', red: '#ff3a3a', purple: '#b44bff' }, ZSTR = { purple: 'triple', blue: 'boost', red: 'double', green: 'extra' };
+function zoneize(h, hcs) { for (const z in h.zones) h.zones[z].forEach(i => { const e = hcs[i]; if (!e) return; e.style.setProperty('--z', ZCOL[z]); e.dataset.z = ' zn' + (h.active.includes(ZSTR[z]) ? ' zon' : ''); e.className += e.dataset.z; }); }
+// after the bonus every string resets
+const _holdShow = holdShow; holdShow = async function (h, bet, k, before) { const t = await _holdShow(h, bet, k, before); if (h.zones) { document.querySelectorAll('.fs.boom').forEach(e => e.classList.remove('boom')); FFILL = [0, 0, 0, 0]; paintStrings(); fireworksShow(1800); } return t; };
+// big wins get fireworks in this game
+if (CFG.fire && !LOBBY) { const _st = stampede; stampede = async function (a, t) { fireworksShow(2400); return _st(a, t); }; }
+if (CFG.fire && !LOBBY) { fireStrings(); setTimeout(fitApp, 50);
+  setTimeout(() => api('/casino/fire?t=' + encodeURIComponent(st.t || '')).then(j => { if (j && j.fill) { FFILL = j.fill; FFULL = j.full || FFULL; paintStrings(); } }).catch(() => {}), 1500); }

@@ -73,7 +73,7 @@
   #banner { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; flex-direction: column; z-index: 6; background: radial-gradient(rgba(0,0,0,.55), rgba(0,0,0,.2)); pointer-events: none; }
   #banner.show { display: flex; animation: pop .35s; } @keyframes pop { from { transform: scale(.6); opacity: 0; } }
   #banner h2 { margin: 0; font: 900 clamp(34px, 11vw, 60px) Georgia, serif; background: linear-gradient(#fff6c9, #ffd24a 45%, #c8790c 55%, #ffe58a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 #5a2a05); text-align: center; }
-  #banner p { margin: 6px 0 0; font: 900 26px system-ui; color: #fff; text-shadow: 0 2px 4px #000; }
+  #banner p { margin: 6px 0 0; padding: 0 12px; font: 900 clamp(16px, 5.5vw, 26px) system-ui; color: #fff; text-shadow: 0 2px 4px #000; text-align: center; max-width: 100vw; }
   #skill { position: fixed; left: 50%; top: calc(8px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 5; display: none; width: min(420px, 94vw); background: linear-gradient(#0d3a5a, #06182a); border: 3px solid #7fe0ff; border-radius: 18px; padding: 10px 60px 10px 14px; box-shadow: 0 0 24px #40b0ff; }
   #skill.show { display: block; animation: popc .3s; } @keyframes popc { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
   #skill b { display: block; font: 900 24px Georgia, serif; color: #bff0ff; } #skill span { font: 700 13px system-ui; color: #dff7ff; }
@@ -348,6 +348,28 @@
   body.dcab:not(.g-dragon) #spin { background: linear-gradient(var(--spin1), var(--spin2) 55%, var(--spin3)); box-shadow: 0 4px 0 var(--spin3); text-shadow: 0 2px 0 var(--spin3); }
   body.g-stampede.dcab #cab, body.g-mustang.dcab #cab, body.g-ridge.dcab #cab { padding: 6px 6px 10px; }
   body.dcab #ptBtn { border-color: var(--line, #7fd4ff); background: var(--dark2, rgba(6,32,74,.8)); color: var(--acc, #ffe14a); }
+
+  /* RIO FIRECRACKERS (Dec 11 2026) */
+  body.g-fire.dcab { --fa: #5a0a40; --fb: #ffd86a; --fc: #c0306a; --fd: #4a0a3a; --edge: #1a0218; --dark1: #2a0626; --dark2: #12020f; --bar1: #6a0a3a; --bar2: #22041a; --line: #ffcf4a; --reel1: #3a0a2a; --reel2: #12030f; --acc: #ffd24a; --spin1: #8dff6a; --spin2: #2fb81a; --spin3: #0d6a05; }
+  body.g-fire .sym.img { background-size: cover; border-radius: 6px; }
+  #fstr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 6px; }
+  .fs { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .fsl { position: relative; z-index: 2; padding: 2px 8px; border-radius: 10px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--c) 70%, white), var(--c) 60%, #000 140%); border: 2px solid #ffe9a0; color: #fff; font: 900 11px system-ui; letter-spacing: .5px; text-shadow: 0 1px 2px #000; text-align: center; line-height: 1.05; }
+  .fsl i { display: none; font: 900 8px system-ui; font-style: normal; color: #fff7c0; } .fs.act .fsl i { display: block; }
+  .fst { position: relative; width: 100%; height: clamp(56px, 10vh, 96px); margin-top: -4px; border-radius: 8px; overflow: hidden; background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%); }
+  .fsi { position: absolute; inset: 0; background: center top / auto 100% no-repeat; opacity: .45; }
+  .fsg { position: absolute; inset: 0; background: center top / auto 100% no-repeat; clip-path: inset(calc((1 - var(--f, 0)) * 100%) 0 0 0); transition: clip-path .5s; }
+  .fs .fst::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 46%; height: calc(var(--f, 0) * 100%); background: linear-gradient(transparent, var(--c)); opacity: .55; border-radius: 6px; transition: height .5s; }
+  .fs.act .fst { box-shadow: 0 0 16px var(--c), inset 0 0 12px var(--c); } .fs.act .fsg { animation: fsglow .5s infinite alternate; }
+  @keyframes fsglow { to { opacity: .75; } }
+  .fs.boom .fst { animation: fsboom .25s 6 alternate; } @keyframes fsboom { to { transform: scale(1.08); box-shadow: 0 0 30px #fff, 0 0 40px var(--c); } }
+  .fwk { position: fixed; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; z-index: 20; pointer-events: none; }
+  #fwc { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 19; pointer-events: none; }
+  #fflash { position: fixed; inset: 0; z-index: 21; pointer-events: none; background: radial-gradient(circle, #fff, #ffd24a 25%, #ff3a3a 55%, #3aa0ff 85%); animation: ffl .9s forwards; }
+  @keyframes ffl { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+  .hc.zn { background: color-mix(in srgb, var(--z) 22%, #0a0210) !important; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--z) 55%, transparent); }
+  .hc.zn.zon { background: color-mix(in srgb, var(--z) 45%, #0a0210) !important; box-shadow: inset 0 0 0 2px var(--z), 0 0 12px var(--z); animation: zpulse 1.2s infinite alternate; }
+  @keyframes zpulse { to { box-shadow: inset 0 0 0 2px #fff, 0 0 18px var(--z); } }
 </style></head>
 <body>
 <div id="app">
