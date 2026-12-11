@@ -242,15 +242,16 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
 function modal(html) { $('modal').innerHTML = `<div class="card">${html}</div>`; $('modal').className = 'show'; }
 const close = () => { $('modal').className = ''; };
 function showJoin() { modal(`<h2>Welcome to the Frontier Casino</h2><p>Pick a player name. You play with play money — no real money.</p><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><button class="gbtn" id="go">Start playing</button>`);
-  $('go').onclick = async () => { const name = $('nm').value.trim(); if (!name) return; const r = await api('/casino/join', { name }); if (r.error) return alert(r.error); st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; setBal(0); $('who').textContent = r.player.name; showBuy('Buy in to get your play money.'); }; }
+  $('go').onclick = async () => { const name = $('nm').value.trim(); if (!name) return; const r = await api('/casino/join', { name, ref: localStorage.getItem('sg-ref') || undefined }); if (r.error) return alert(r.error); st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; setBal(0); $('who').textContent = r.player.name; showBuy('Buy in to get your play money.'); }; }
 function showBuy(why) { if (st.mode === 'cash') return showDeposit(why); modal(`<h2>Buy in</h2><p>${why || ''} Play money only: no purchase, no cash value. $5 minimum.</p><div class="buys">${st.buyins.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div>
     <div class="own"><span>$</span><input id="amt" inputmode="numeric" placeholder="Other amount" maxlength="4"><button class="gbtn" id="amtGo">Buy in</button></div><button class="xbtn" id="cx">Close</button>`);
   const buy = async cents => { if (!(cents >= 500)) return alert('The minimum buy-in is $5.'); const r = await api('/casino/buyin', { t: st.t, amount: cents }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance); close(); tone(880, 0.2, 'triangle'); };
   $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = () => buy(+b.dataset.a)); $('amtGo').onclick = () => buy(Math.floor(+$('amt').value.replace(/[^0-9]/g, '')) * 100); $('cx').onclick = close; }
 function showCash() { if (!st.player) return; const p = st.player, net = p.balance + p.cashed - p.bought;
   modal(`<h2>${p.name}</h2><table><tr><td>Bought in</td><td>${fmt(p.bought)}</td></tr><tr><td>Cashed out</td><td>${fmt(p.cashed)}</td></tr><tr><td>Balance</td><td>${fmt(p.balance)}</td></tr><tr><td>Spins</td><td>${p.spins.toLocaleString('en-US')}</td></tr><tr><td><b>You are</b></td><td><b class="${net >= 0 ? 'up' : 'dn'}">${net >= 0 ? '+' : ''}${fmt(net)}</b></td></tr></table>
-    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button>${st.cfg.cash ? `<button class="gbtn cashb" id="tocash">&#36; Play for real cash (Texas)</button>` : ''}<button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
+    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button><button class="gbtn share" id="shr">&#127873; Share &amp; earn</button>${st.cfg.cash ? `<button class="gbtn cashb" id="tocash">&#36; Play for real cash (Texas)</button>` : ''}<button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
   if (st.mode === 'cash') return showCashAcct();
+  $('shr').onclick = showShare;
   if ($('tocash')) $('tocash').onclick = () => localStorage.getItem('sg-tc') ? setMode('cash') : showCashJoin();
   $('co').onclick = async () => { const r = await api('/casino/cashout', { t: st.t }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance); showCash(); };
   $('bi').onclick = () => showBuy(''); $('cx').onclick = close; $('help').onclick = showHelp; $('sets').onclick = showSettings; }
@@ -280,9 +281,9 @@ function showCashJoin(signin) { const A = st.cfg.minAge || 21, code = localStora
 async function showCashAcct() { const p = st.player; const m = await api('/casino/cash/mine', { t: st.t }); const rows = m.rows || [];
   const li = rows.map(x => `<tr><td>${x.kind === 'payout' ? 'Payout' : x.kind === 'first-deposit' ? 'First deposit' : 'Add'} <small>${x.code}</small></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status}</td></tr>`).join('');
   modal(`<h2>${p.name} · cash</h2><table><tr><td>Cash balance</td><td><b>${fmt(p.balance)}</b></td></tr><tr><td>Payout $cashtag</td><td>${p.cashtag ? '$' + p.cashtag : '—'}</td></tr></table>
-    <button class="gbtn cashb" id="dep">Add cash</button><button class="gbtn" id="pay" ${p.balance >= (st.cfg.cashMin || 500) ? '' : 'disabled'}>Cash out to Cash App</button>
+    <button class="gbtn share" id="shr">&#127873; Share &amp; earn</button><button class="gbtn cashb" id="dep">Add cash</button><button class="gbtn" id="pay" ${p.balance >= (st.cfg.cashMin || 500) ? '' : 'disabled'}>Cash out to Cash App</button>
     ${li ? `<table class="clog">${li}</table>` : ''}<button class="xbtn" id="toplay">Switch to play money</button> <button class="xbtn" id="help">How to play</button><button class="xbtn" id="cx">Close</button>`);
-  $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
+  $('shr').onclick = showShare; $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
 function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
   modal(`<h2>Add cash</h2><p>${why || ''} Pick an amount. You'll pay it in Cash App with a code in the note; your balance goes up as soon as the casino confirms it.</p><div class="buys">${qs.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div><button class="xbtn" id="cx">Close</button>`);
   $('cx').onclick = close; $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const r = await api('/casino/cash/deposit', { t: st.t, amount: +b.dataset.a }); if (r.error) return alert(r.error);
@@ -297,11 +298,22 @@ function showPayout() { const p = st.player;
   $('cx').onclick = close; $('go').onclick = async () => { const a = Math.round(+($('pa').value || (p.balance / 100)).toString().replace(/[^0-9.]/g, '') * 100);
     const r = await api('/casino/cash/payout', { t: st.t, amount: a }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance);
     modal(`<h2>Payout requested</h2><p>${fmt(r.row.amount)} to <b>$${r.row.cashtag}</b>.</p><div class="code">${r.row.code}</div><p class="small">Keep this code. It will be in the note of the Cash App payment.</p><button class="gbtn" id="cx">OK</button>`); $('cx').onclick = close; }; }
+
+// ---------- SHARE & EARN: every player has a code; each friend who joins with it earns the sharer a bonus ----------
+async function showShare() { const r = await api('/casino/ref', { t: st.t }); if (r.error) return alert(r.error); const b = fmt(r.bonus || 0);
+  modal(`<h2>Share &amp; earn ${b}</h2><p>${r.cash ? `Send your code to a friend in Texas. When they open a cash account with it and their first Cash App deposit is confirmed, you get <b>${b}</b> in cash credit.` : `Send your code to a friend. Every friend who joins with it gets you <b>${b}</b> in play credits.`}</p>
+    <div class="code">${r.code}</div><p class="small" style="word-break:break-all">${r.link}</p>
+    <button class="gbtn share" id="sh">Share</button><button class="xbtn" id="cpl">Copy link</button>
+    <table><tr><td>Friends joined</td><td><b>${r.joined}</b></td></tr><tr><td>You've earned</td><td><b>${fmt(r.earned)}</b></td></tr></table><button class="xbtn" id="cx">Close</button>`);
+  const txt = `Play Frontier Casino with me! Use my code ${r.code}: ${r.link}`;
+  $('sh').onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Frontier Casino', text: txt, url: r.link }); else { await navigator.clipboard.writeText(txt); $('sh').textContent = 'Copied — paste it in a text'; } } catch (e) {} };
+  $('cpl').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(r.link); $('cpl').textContent = 'Copied'; }; $('cx').onclick = close; }
 // ---------- lobby ----------
 function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a class="gcard" href="play.html?g=${g.id}" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(${g.bg})">
     <div class="gsyms">${Object.values(g.img).slice(0, 5).map(i => `<span style="background-image:url(${asrc(i)})"></span>`).join('')}</div><h3>${g.title}</h3><p>${g.blurb}</p><b>PLAY</b></a>`).join(''); }
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
 const JOIN = new URLSearchParams(location.search).get('join'); if (JOIN) localStorage.setItem('sg-join', JOIN.toUpperCase().slice(0, 6));
+{ const R = new URLSearchParams(location.search).get('ref'); if (R) localStorage.setItem('sg-ref', R.toUpperCase().slice(0, 6)); }
 async function loadMe() { if (!st.cfgLoaded) { st.cfgLoaded = true; api('/casino/config').then(c => { st.cfg = c || {}; if (!st.cfg.cash && st.mode === 'cash') setMode('play'); paintMode(); if (JOIN && st.cfg.cash && st.mode !== 'cash') showCashJoin(); else if (JOIN && !st.player) showJoin(); }); } paintMode();
   if (st.t) { const r = await api('/casino/me?t=' + encodeURIComponent(st.t)); if (r.player) { st.player = r.player; st.bets = r.bets || st.bets; st.buyins = r.buyins || st.buyins; st.bi = Math.min(st.bi, st.bets.length - 1); if (!LOBBY) drawBet(); st.skillSecs = r.skillSecs || 30; setBal(r.player.balance); $('who').textContent = r.player.name; if (r.player.balance < 25 && !JOIN) showBuy('Out of money.'); return; } }
   if (st.mode === 'cash') return showCashJoin(true); if (JOIN) return; showJoin(); }
