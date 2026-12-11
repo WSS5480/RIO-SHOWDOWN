@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 10 2026 10:55 PM — Slots cash sign-up: QR/link ?join=CODE fills the sign-up code; form = code, name, phone, Cash App $cashtag, PIN, first deposit amount, 21+/Texas boxes, GPS; after sign-up the send-money screen shows the DP- code; sign-in = phone + PIN; payout goes only to the account Cash App (no tag field).
 - Dec 10 2026 10:30 PM — Slots cash mode client: "Play for real cash (Texas)" in the player menu when the owner switch is on; phone + code sign-in with age/Texas checkboxes and GPS; CASH balance chip and ADD CASH button; deposit shows the DP- code + Open Cash App; cash out asks amount + $cashtag and shows the PO- code; tokens sg-t (play) / sg-tc (cash), sg-mode.
 - Dec 10 2026 10:00 PM — Slots client for the skill rule: "WIN WAITING — MOVE REEL N" card; after the right move the full win is shown (showWins with s.wins) and paid; help, game and lobby footers explain "every regular win: move the right reel to collect". Reef paytable shows the x3 pays.
 - Dec 10 2026 9:45 PM — Each buffalo-style game looks and plays differently: Stampede gold/fire + Coin Roundup + 4 jackpot meters; Mustang steel/electric blue, lightning flash when a wild reel grows, locked wild reels glow in free games; Ridge purple/rose gold + SUNSET WHEEL bonus (wheelShow in slots.js). Body class g-<id> drives the themes.
