@@ -370,6 +370,15 @@
   .hc.zn { background: color-mix(in srgb, var(--z) 22%, #0a0210) !important; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--z) 55%, transparent); }
   .hc.zn.zon { background: color-mix(in srgb, var(--z) 45%, #0a0210) !important; box-shadow: inset 0 0 0 2px var(--z), 0 0 12px var(--z); animation: zpulse 1.2s infinite alternate; }
   @keyframes zpulse { to { box-shadow: inset 0 0 0 2px #fff, 0 0 18px var(--z); } }
+  /* TOTAL BET / TOTAL WIN centered in their boxes, every game (Dec 11 2026, Steve circled TOTAL WIN: "All are the same. Center.") */
+  body.dcab .dwin { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  body.dcab .dbet > div { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  /* Dec 11 2026 (Steve: Firecrackers "Size off. Way too small"): 3-row games start with shorter, squarer reels so the page fits the phone at full
+     size (fitApp then grows them into any spare room); the firecracker strings are fatter and taller */
+  body.g-fire #reels, body.g-dragon #reels { height: var(--rh, min(52vw, 30vh, 280px)); }
+  body.g-fire .cell, body.g-fire .pk .sym, body.g-dragon .cell, body.g-dragon .pk .sym { height: calc((var(--rh, min(52vw, 30vh, 280px)) - 8px) / 3); }
+  body.g-fire .fst { height: clamp(60px, 9vh, 124px); } body.g-fire .fsi, body.g-fire .fsg { background-size: 82% 100%; background-position: center top; }
+  body.g-fire .fsl { font-size: 12px; padding: 3px 10px; }
 </style></head>
 <body>
 <div id="app">

@@ -477,7 +477,7 @@ addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout
 // dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
 // Dec 11 2026 (Steve: "The dragon is the best cleanest. Use canva to clean up the others."): every slot game now uses the Dragon's clean cabinet
 // (jackpot strip in the cabinet, logo, line markers, one control bar), each in its own colors (body.g-<id>.dcab vars in play.html) with a Canva logo.
-const LOGO = { fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
+const LOGO = { dragon: 'art/logo_dragon.webp', fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
 const MARK = { dragon: '5<br>0', fire: '5<br>0', reef: '5' };
 if (!LOBBY) { document.body.classList.add('dcab');
   const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
