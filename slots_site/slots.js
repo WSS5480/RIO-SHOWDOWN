@@ -311,14 +311,13 @@ function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt =
   const row = (k, label, val, copyVal) => `<div class="payrow"><small>${k}. ${label}</small><b>${val}</b><button class="xbtn" data-cp="${copyVal}">Copy</button></div>`;
   modal(`<h2>${first ? 'Open your account: ' : ''}send ${amt}</h2>${r.again ? `<p style="color:#ffd24a"><b>You already have a deposit waiting.</b> Send this one first; after the casino confirms it you can add more.</p>` : ''}<p>In Cash App${me ? ` (your <b>$${me}</b>)` : ''} tap <b>$</b>, then:</p>
     ${row(1, 'Type the amount', amt, dollars)}${row(2, 'Tap Pay, send to', '$' + (r.ownerTag || '?'), '$' + (r.ownerTag || ''))}${row(3, 'Put this in the "For" note', r.row.code, r.row.code)}
-    ${r.link ? `<button class="gbtn cashb" id="oca">Copy code &amp; open Cash App</button>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}
+    ${r.link ? `<button class="gbtn cashb" id="oca">Open Cash App ($ filled in)</button>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}
     <p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Send exactly ${amt} from this same Cash App. Payouts only go back to it.</p><button class="xbtn" id="cx">Done</button>`);
   const cpy = t => { try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {} };
   $('modal').querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { cpy(x.dataset.cp); x.textContent = 'Copied'; });
-  // same as the karaoke app (which works): go to cash.app/$tag/amount with location.href AFTER a server round trip. Done that way, the phone shows
-  // Cash App's pay page with the amount filled in; a direct link tap hands straight to the Cash App home screen and drops the amount.
-  // the tap's "user gesture" must expire first (about 1 s on iPhone): then Safari loads Cash App's pay page with the amount instead of jumping to the app home
-  if ($('oca')) $('oca').onclick = async () => { cpy(r.row.code); $('oca').textContent = 'Opening Cash App…'; try { await api('/casino/config'); } catch (e) {} await sleep(1600); (window.top || window).location.href = r.link; };
+  // exactly like the karaoke tip button (works on Steve's iPhone, Dec 10 2026): tap -> server call -> location.href = cash.app/$tag/amount.
+  // No clipboard copy and no delay in between: either one can make iPhone open the Cash App home screen without the amount.
+  if ($('oca')) $('oca').onclick = async () => { $('oca').textContent = 'Opening Cash App…'; try { await fetch(API + '/casino/config'); } catch (e) {} location.href = r.link; };
   $('cx').onclick = close; }
 function showPayout() { const p = st.player;
   modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>
