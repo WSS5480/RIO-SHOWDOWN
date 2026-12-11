@@ -7,18 +7,18 @@ const GAMES = {
   stampede: { id: 'stampede', title: 'STAMPEDE GOLD', sub: '1,024 WAYS · MOVE THE WHEEL', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
     img: { BISON: 'bison', EAGLE: 'eagle', COUGAR: 'cougar', WOLF: 'wolf', ELK: 'elk', WILD: 'wild', COIN: 'coin' },
     names: { BISON: 'Buffalo', EAGLE: 'Eagle', COUGAR: 'Cougar', WOLF: 'Wolf', ELK: 'Elk' }, all: ['BISON', 'EAGLE', 'COUGAR', 'WOLF', 'ELK', 'A', 'K', 'Q', 'J', 'T', 'N'],
-    blurb: 'Buffalo stampede. Gold coins start free games where every wild pays 2x or 3x.',
-    help: '<li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start 8, 15 or 20 <b>free games</b>. In free games every wild is worth 2x or 3x.</li>' },
+    blurb: 'Buffalo stampede. 3 gold coins start the Coin Roundup bonus.',
+    help: '<li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' },
   mustang: { id: 'mustang', title: 'MUSTANG WILDS', sub: 'EXPANDING WILDS · MOVE THE WHEEL', bg: 'art/m_bg.webp', big: 'WILD RUN!', runner: 'art/m_stallion.webp', scat: 'golden saddles', tall: 'art/m_wildtall.webp',
     img: { STALLION: 'm_stallion', PALOMINO: 'm_palomino', HAT: 'm_hat', BOOTS: 'm_boots', LASSO: 'm_lasso', WILD: 'm_wild', COIN: 'm_saddle' },
     names: { STALLION: 'Stallion', PALOMINO: 'Palomino', HAT: 'Hat', BOOTS: 'Boots', LASSO: 'Lasso' }, all: ['STALLION', 'PALOMINO', 'HAT', 'BOOTS', 'LASSO', 'A', 'K', 'Q', 'J', 'T'],
-    blurb: 'Lightning horseshoe wilds grow to fill the whole reel. In free games they stay wild to the end.',
-    help: '<li><b>Horseshoe WILD</b> lands only on the middle reels and <b>grows to fill the whole reel</b>.</li><li><b>3+ golden saddles</b> pay and start 7, 10 or 12 <b>free games</b>. In free games every expanded wild reel <b>stays wild</b> until the free games end.</li>' } };
+    blurb: 'Lightning horseshoe wilds grow to fill the whole reel. 3 golden saddles start the Coin Roundup bonus.',
+    help: '<li><b>Horseshoe WILD</b> lands only on the middle reels and <b>grows to fill the whole reel</b>.</li><li><b>3+ golden saddles</b> pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' } };
 GAMES.ridge = { id: 'ridge', title: 'RGV SUNSET RIDGE WILDS', short: 'SUNSET RIDGE', sub: 'MULTIPLIER WILDS · MOVE THE WHEEL', bg: 'art/r_bg.svg', big: 'RIDGE RUN!', runner: 'art/r_bull.webp', scat: 'sun medallions',
     img: { BULL: 'r_bull', BEAR: 'r_bear', RAM: 'r_ram', MOOSE: 'r_moose', LYNX: 'r_lynx', WILD: 'r_wild', COIN: 'r_scat' },
     names: { BULL: 'Buffalo', BEAR: 'Bear', RAM: 'Ram', MOOSE: 'Moose', LYNX: 'Lynx' }, all: ['BULL', 'BEAR', 'RAM', 'MOOSE', 'LYNX', 'A', 'K', 'Q', 'J', 'T'],
-    blurb: 'Buffalo in the sunset mountains. Every wild multiplies: 2x or 3x, and 3x or 5x in free games.',
-    help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and start 8, 12 or 15 <b>free games</b> with more wilds worth <b>3x or 5x</b>.</li>' };
+    blurb: 'Buffalo in the sunset mountains. Every wild multiplies 2x or 3x. 3 sun medallions start the Coin Roundup.',
+    help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' };
 GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg.svg', big: 'BIG CATCH!', runner: 'art/f_boat.svg', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 50, SQUID: 20, SHRIMP: 15, POPPER: 10, WORM: 5, STAR: 3, SHELL: 2, BAR: 1 },
     img: { BOAT: 'f_boat.svg', REEL: 'f_reel.svg', SONAR: 'f_sonar.svg', CAP: 'f_cap.svg', SQUID: 'f_squid.svg', SHRIMP: 'f_shrimp.svg', POPPER: 'f_popper.svg', WORM: 'f_worm.svg', STAR: 'f_star.svg', SHELL: 'f_shell.svg' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
@@ -142,6 +142,39 @@ function nudgeRound(base, secs, pick) { return new Promise(resolve => { let done
   async function end(r) { if (done) return; done = true; clearInterval(iv); arrows.forEach(a => a.remove()); for (let c = 0; c < NC; c++) { const col = reels[c].parentElement; col.classList.remove('dim', 'pick'); col.ontouchstart = col.ontouchend = col.onpointerdown = col.onpointerup = null; }
     ring.className = ''; $('cab').classList.remove('nudge'); if (!r) r = await api('/casino/skill', { t: st.t, giveup: true }); resolve(r); } }); }
 
+
+// ---------- COIN ROUNDUP (hold & spin bonus: stampede, mustang, ridge) ----------
+const cash = (v, bet, k) => fmt(Math.round(v * bet * k));
+function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.tag}"><b>${c.tag.toUpperCase()}</b></div>`;
+  return `<div class="orb${c.kind === 'split' ? ' split' : ''}"><b>${cash(c.v, bet, k)}</b>${c.m > 1 ? `<u>${c.m}x</u>` : ''}${c.kind === 'split' ? '<i>SPLIT</i>' : ''}</div>`; }
+function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
+  if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
+async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), N = NC * NR;
+  sWin(true); await banner('COIN ROUNDUP!', 'Coins lock &middot; 3 spins &middot; every new coin resets to 3 &middot; fill all ' + N + ' = GRAND', 'fire', 2600);
+  cab.classList.add('hold'); peeks(null); tallWilds([]); clearMarks();
+  R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: N }, (_, i) => `<div class="hc" style="grid-column:${Math.floor(i / NR) + 1};grid-row:${i % NR + 1}"></div>`).join('')}</div>`);
+  cab.insertAdjacentHTML('beforeend', '<div id="hbar"><span id="hcol"></span><span id="hleft"></span></div>'); fitApp();
+  const hcs = [...$('hg').children];
+  const paint = (stp, fresh) => { stp.cells.forEach((c, i) => { const e = hcs[i];
+      if (c) { if (fresh.has(i) || !e.classList.contains('on')) { e.innerHTML = orb(c, bet, k); e.className = 'hc on' + (fresh.has(i) ? ' pop' : ''); } }
+      else { const m = stp.marks[i]; e.className = 'hc' + (m > 1 ? ' mk' : ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
+    const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b> COLLECTED &middot; ${N} = GRAND`; $('hleft').innerHTML = `<b>${stp.left}</b> SPIN${stp.left === 1 ? '' : 'S'} LEFT`; };
+  const fill = () => Array.from({ length: NC }, () => Array.from({ length: NR }, () => { let x; do x = rnd(); while (x === 'COIN'); return x; }));
+  paint(h.steps[0], new Set(h.steps[0].add)); h.steps[0].add.forEach((_, j) => setTimeout(() => tone(700 + j * 120, 0.18, 'sine', 0.06), j * 140)); await sleep(1300);
+  for (let si = 1; si < h.steps.length; si++) { const stp = h.steps[si];
+    $('hleft').innerHTML = '<b>&#8635;</b> SPINNING'; await spinTo(fill(), null, true);
+    paint(stp, new Set(stp.add)); stp.add.forEach((_, j) => setTimeout(() => { tone(880 + j * 90, 0.2, 'sine', 0.07); tone(1320 + j * 90, 0.12, 'triangle', 0.03); }, j * 120));
+    if (stp.add.length) { $('hleft').classList.remove('rs'); void $('hleft').offsetWidth; $('hleft').classList.add('rs'); }
+    if (stp.extra >= 0) { const e = hcs[stp.extra]; e.className = 'hc xs pop'; e.innerHTML = '<div class="xsp"><b>+1</b><i>SPIN</i></div>'; tone(990, 0.15, 'square', 0.04); tone(1480, 0.25, 'sine', 0.05); await sleep(1100); paint(stp, new Set()); }
+    await sleep(stp.add.length ? 1000 : 520); }
+  // pay out: every coin, reel by reel; a coin on a 2x/3x spot pays its value times that
+  const last = h.steps[h.steps.length - 1]; $('hleft').innerHTML = 'PAYING'; let run = 0;
+  for (let i = 0; i < N; i++) { const c = last.cells[i]; if (!c) continue; const amt = Math.round(c.v * (c.m || 1) * bet * k); const e = hcs[i]; e.classList.add('tally');
+    if (c.m > 1) e.querySelector('b').textContent = fmt(amt); await rollTo($('win'), before + run, before + run + amt, 260); run += amt; tone(600 + (i % 8) * 70, 0.08, 'triangle', 0.05); await sleep(90); e.classList.remove('tally'); e.classList.add('paid'); }
+  if (h.full) { await stampede(Math.round(1000 * bet * k), 'GRAND JACKPOT!'); }
+  run = h.total; $('win').textContent = fmt(before + run); await sleep(500);
+  if (h.total < bet * 15) await banner('COIN ROUNDUP WON', fmt(h.total), 'fire', 2000);
+  $('hg').remove(); $('hbar').remove(); cab.classList.remove('hold'); fitApp(); return h.total; }
 // ---------- server ----------
 async function api(path, body) { const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
@@ -150,8 +183,9 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else msg('Connection trouble: ' + r.error); return; }
-  peeks(null); tallWilds([]); await spinTo(r.base.grid, null, false); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
+  peeks(null); tallWilds([]); await spinTo(r.base.grid, null, false); coinLabels(r.base, bet, 1); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
+  if (r.hold) { await sleep(800); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.base.fg; await banner(`${awarded} FREE GAMES`, 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
     peeks(null); for (let i = 0; i < r.free.length; i++) { const f = r.free[i]; tallWilds(f.expanded, true); $('fgc').textContent = `FREE GAME ${i + 1} OF ${awarded}`; clearMarks(); await spinTo(f.grid, f.mult, true); await tallWilds(f.expanded);
       if (f.total > 0) { await showWins(f); ft += f.total; sWin(false); await rollTo($('win'), total + ft - f.total, total + ft, 600); }
@@ -210,3 +244,7 @@ document.documentElement.style.setProperty('--cols', NC); document.documentEleme
 if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea"><i class="fish"></i><i class="fish f2"></i>' + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
 buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
+
+// fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
+function fitApp() { const a = $('app'); a.style.transform = ''; a.style.height = 'auto'; const h = a.scrollHeight, s = Math.min(1, innerHeight / h); a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
+addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);

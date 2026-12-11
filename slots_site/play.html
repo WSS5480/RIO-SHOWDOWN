@@ -105,7 +105,7 @@
   #wl { position: absolute; left: 10px; right: 10px; top: 35px; height: min(84vw, 42vh, 380px); width: calc(100% - 20px); pointer-events: none; z-index: 4; }
   .wline { fill: none; stroke: #ffe14a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1.5px #ff9a00); stroke-dasharray: 200; stroke-dashoffset: 200; animation: draw .5s forwards; } @keyframes draw { to { stroke-dashoffset: 0; } }
   #pt { width: 100%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; background: rgba(6,32,74,.75); border: 2px solid #7fd4ff; border-radius: 14px; padding: 5px; }
-  .pti { text-align: center; } .pti span { display: block; height: 34px; } .pti span .sym { height: 34px; border-radius: 6px; } .pti span .sym.let span { font-size: 15px; }
+  .pti { text-align: center; } .pti span { display: block; height: 34px; } .pti span .sym { height: 34px; border-radius: 6px; background-size: contain !important; background-repeat: no-repeat; background-position: center; } .pti span .sym.let span { font-size: 15px; }
   .pti b { font: 900 11px system-ui; color: #fff; text-shadow: 0 1px 2px #000; } .pti.jpk b { color: #ffe14a; }
   #sea { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
   .fish { position: absolute; top: 30%; left: -40%; width: 150px; height: 60px; background: radial-gradient(ellipse at 40% 50%, #c9d6e6, #6d86a8 70%); border-radius: 50% 40% 40% 50%; opacity: .55; animation: swim 22s linear infinite; }
@@ -113,8 +113,38 @@
   .fish.f2 { top: 58%; width: 90px; height: 36px; animation-duration: 15s; animation-delay: -6s; background: radial-gradient(ellipse at 40% 50%, #ffd27a, #e0852a 70%); } .fish.f2::after { border-left-color: #e0852a; border-top-width: 14px; border-bottom-width: 14px; left: -22px; border-left-width: 26px; }
   @keyframes swim { from { left: 110%; } to { left: -40%; } }
   .bub { position: absolute; bottom: -20px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(220,245,255,.6); animation: rise 6s linear infinite; } @keyframes rise { to { transform: translateY(-110vh) translateX(20px); } }
-  #app { z-index: 1; }
+  #app { z-index: 1; transform-origin: top center; }
   .up { color: #6fe36f; } .dn { color: #ff7a6a; } .small { font-size: 12px !important; opacity: .8; text-align: center !important; }
+
+  /* COIN ROUNDUP — fiery hold & spin */
+  #reels { position: relative; }
+  #cab.hold { background: linear-gradient(#ffd23a, #ff5a00 35%, #ffb000 60%, #a01800); animation: fire 0.6s ease-in-out infinite alternate; }
+  @keyframes fire { from { box-shadow: 0 0 0 3px #4a0e00, 0 0 26px rgba(255,90,0,.7); } to { box-shadow: 0 0 0 3px #4a0e00, 0 0 54px rgba(255,170,0,1), 0 -10px 40px rgba(255,60,0,.8); } }
+  #cab.hold #reels { background: #2a0600; }
+  #cab.hold .reel { filter: brightness(.32) saturate(.5) sepia(.5); }
+  #hg { position: absolute; inset: 4px; display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr); grid-template-rows: repeat(var(--rows, 4), 1fr); gap: 4px; pointer-events: none; z-index: 3; }
+  .hc { position: relative; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .hc.on { background: radial-gradient(circle at 50% 45%, #ff3a00, #9a0c00 70%, #4a0400); box-shadow: inset 0 0 0 2px #ffcc33, 0 0 12px rgba(255,80,0,.8); }
+  .hc.mk u, .orb u { position: absolute; bottom: 4%; left: 50%; transform: translateX(-50%); font: 900 italic 15px system-ui; color: #ffe14a; text-decoration: none; text-shadow: 0 0 6px #ff5a00, 0 2px 0 #6a1a00; }
+  .hc.mk u { font-size: 20px; bottom: auto; animation: hit .6s infinite alternate; }
+  .orb { width: 86%; aspect-ratio: 1; max-height: 92%; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 38% 30%, #fffbe0, #ffd34a 22%, #ff8a00 55%, #d23a00 80%, #7a1400); box-shadow: 0 0 16px #ff7a00, 0 0 4px #fff7c0 inset, inset 0 -6px 10px rgba(120,20,0,.6); animation: emb 1.2s ease-in-out infinite alternate; }
+  @keyframes emb { to { box-shadow: 0 0 26px #ffb000, 0 0 4px #fff7c0 inset, inset 0 -6px 10px rgba(120,20,0,.6); } }
+  .orb b { font: 900 clamp(11px, 3.6vw, 18px) system-ui; color: #fff; text-shadow: 0 0 3px #7a1400, 0 2px 0 #7a1400, 1px 0 #7a1400, -1px 0 #7a1400; white-space: nowrap; }
+  .orb i { position: absolute; top: 6%; font: 900 9px system-ui; color: #fff; background: #1a7a2a; border-radius: 6px; padding: 0 4px; font-style: normal; }
+  .orb.jk.mini { background: radial-gradient(circle at 38% 30%, #eaffea, #5fe05f 35%, #138a1a 80%); box-shadow: 0 0 16px #3fe03f; }
+  .orb.jk.minor { background: radial-gradient(circle at 38% 30%, #e6f4ff, #5fb0ff 35%, #0a4ab8 80%); box-shadow: 0 0 16px #3f9fff; }
+  .orb.jk.major { background: radial-gradient(circle at 38% 30%, #f6e6ff, #c07aff 35%, #5a0aa8 80%); box-shadow: 0 0 18px #b05aff; }
+  .hc.pop .orb, .hc.pop .xsp { animation: popin .5s cubic-bezier(.3,1.6,.5,1), emb 1.2s .5s ease-in-out infinite alternate; } @keyframes popin { from { transform: scale(2.2); opacity: 0; filter: brightness(3); } }
+  .hc.tally { transform: scale(1.15); z-index: 2; } .hc.tally .orb { box-shadow: 0 0 30px #fff3a0, 0 0 60px #ff8a00; }
+  .hc.paid .orb { filter: saturate(.7) brightness(.85); }
+  .xsp { width: 90%; height: 86%; border-radius: 8px; background: linear-gradient(135deg, #fff3a0, #e0a000 50%, #8a5a00); border: 2px solid #fff8d0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 0 20px #ffd24a; }
+  .xsp b { font: 900 20px system-ui; color: #7a2a00; } .xsp i { font: 900 11px system-ui; color: #7a2a00; font-style: normal; }
+  #hbar { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font: 800 12px system-ui; color: #fff; }
+  #hbar span { background: linear-gradient(#b31c00, #5a0800); border: 2px solid #ffcc33; border-radius: 10px; padding: 3px 10px; box-shadow: 0 0 10px rgba(255,80,0,.7); }
+  #hbar b { color: #ffe14a; font-size: 15px; } #hleft.rs { animation: popin .4s; }
+  .cvl { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 900 clamp(10px, 3.2vw, 16px) system-ui; color: #fff; text-shadow: 0 0 3px #000, 0 2px 0 #6a1a00; background: rgba(160,30,0,.75); border: 1px solid #ffcc33; border-radius: 8px; padding: 0 5px; white-space: nowrap; }
+  #banner.fire { background: radial-gradient(rgba(255,140,0,.6), rgba(140,10,0,.35)); }
 </style></head>
 <body>
 <div id="app">
