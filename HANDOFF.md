@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 3:20 AM — Slots: GAMES.dragon (play.html?g=dragon), art d_*.webp (Canva AI), red-lacquer theme body.g-dragon, stacked reels glow (.reel.stack), 4 jackpot meters, fireball hold & spin through holdShow (15 spots), lobby card added automatically.
 - Dec 11 2026 2:45 AM — Reef paytable strip shows the new exact pays (CAP 100 ... BAR 2 per $1).
 - Dec 11 2026 2:20 AM — Deposits work end to end (Steve: "Worked"). Cash App links cannot fill the note, so the button is "Copy code & open Cash App" again: it copies the FC code on tap, then opens the pay sheet; the player pastes the code in the note.
 - Dec 11 2026 1:55 AM — Karaoke tip works on her phone; casino Cash App opened blank. Suspect: the casino runs as the installed home-screen app (standalone) or in the lobby frame, where location.href keeps the link inside our app window. Now: standalone/framed -> window.open(link, _blank) (hands off to Safari/Cash App); plain Safari -> karaoke way (fetch then location.href).
