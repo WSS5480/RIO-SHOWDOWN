@@ -193,6 +193,37 @@
     filter: blur(4px); animation: flames .35s ease-in-out infinite alternate; mix-blend-mode: screen; }
   @keyframes flames { from { transform: scaleY(.85) translateY(6%); opacity: .75; } to { transform: scaleY(1.15); opacity: 1; } }
   @keyframes tease { to { box-shadow: 0 0 0 3px #fff2a0, 0 0 46px #ffcf00, inset 0 0 40px rgba(255,140,0,.8) !important; } }
+
+  /* ===== each game its own look (Dec 10 2026) ===== */
+  /* MUSTANG WILDS — steel and electric blue, lightning */
+  body.g-mustang #cab { background: linear-gradient(#d8e6f5, #6a87a8 40%, #eef5ff 60%, #3a5270); box-shadow: 0 0 0 3px #0a1a30, 0 12px 30px rgba(0,0,0,.6), 0 0 26px rgba(80,170,255,.5), inset 0 2px 0 #fff; }
+  body.g-mustang #reels { background: #04101f; } body.g-mustang .reel { background: linear-gradient(#0e2440, #050d1a); }
+  body.g-mustang #gtitle { background: linear-gradient(#ffffff, #9fdcff 45%, #2a8ae0 55%, #d8f2ff); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 0 #0a2a50) drop-shadow(0 0 14px rgba(90,190,255,.8)); }
+  body.g-mustang #gsub { color: #9fdcff; }
+  body.g-mustang #spin { background: radial-gradient(circle at 40% 30%, #8fe0ff, #1a7ad8 55%, #062a66); border-color: #e0f6ff; box-shadow: 0 6px 0 #04183a, 0 0 26px rgba(80,190,255,.8); text-shadow: 0 2px 0 #04183a; }
+  body.g-mustang .chip, body.g-mustang #acct, body.g-mustang .rb, body.g-mustang #auto { border-color: #7fc8ff !important; }
+  body.g-mustang #cab.free { background: linear-gradient(#bfe8ff, #1a6ad8 40%, #8fd8ff 60%, #062a66); animation: zap .5s ease-in-out infinite alternate; } @keyframes zap { to { box-shadow: 0 0 0 3px #04183a, 0 0 50px rgba(120,210,255,1); } }
+  body.g-mustang #fgc { background: #0a3a8a; border-color: #9fdcff; }
+  .tall .bolt { position: absolute; inset: -10% 20%; background: linear-gradient(105deg, transparent 42%, #fff 46%, #9fe4ff 48%, transparent 52%), linear-gradient(75deg, transparent 44%, #e8f8ff 47%, transparent 50%); filter: drop-shadow(0 0 6px #5ac8ff); animation: bolt .6s forwards; pointer-events: none; }
+  @keyframes bolt { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: .2; } 45% { opacity: 1; } 100% { opacity: 0; } }
+  .tall.stuck { box-shadow: 0 0 0 3px #7fd8ff, 0 0 22px #3aa8ff; animation: zap2 .8s infinite alternate; } @keyframes zap2 { to { box-shadow: 0 0 0 3px #e0f8ff, 0 0 36px #7fd8ff; } }
+  body.flash::after { content: ''; position: fixed; inset: 0; background: rgba(200,235,255,.55); pointer-events: none; z-index: 9; animation: flash .45s forwards; } @keyframes flash { to { opacity: 0; } }
+  /* RGV SUNSET RIDGE — purple and rose gold, the Sunset Wheel */
+  body.g-ridge #cab { background: linear-gradient(#ffc8d8, #b04a7a 40%, #ffe0b0 60%, #6a1a4a); box-shadow: 0 0 0 3px #2a0620, 0 12px 30px rgba(0,0,0,.6), 0 0 26px rgba(255,90,170,.45), inset 0 2px 0 #fff0f5; }
+  body.g-ridge #reels { background: #1a0418; } body.g-ridge .reel { background: linear-gradient(#3a0a3a, #16031a); }
+  body.g-ridge #gtitle { background: linear-gradient(#fff0f8, #ffb0d8 45%, #d0408a 55%, #ffd8a8); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 3px 0 #4a0a30) drop-shadow(0 0 14px rgba(255,120,200,.7)); }
+  body.g-ridge #gsub { color: #ffc0e0; }
+  body.g-ridge #spin { background: radial-gradient(circle at 40% 30%, #ff9ad8, #c81e7a 55%, #5a0634); border-color: #ffe0f0; box-shadow: 0 6px 0 #3a0420, 0 0 26px rgba(255,80,170,.7); text-shadow: 0 2px 0 #3a0420; }
+  body.g-ridge .chip, body.g-ridge #acct, body.g-ridge .rb, body.g-ridge #auto { border-color: #ff9ad0 !important; }
+  body.g-ridge #cab.free { background: linear-gradient(#ffd0e8, #c81e7a 40%, #ffb0d0 60%, #5a0634); }
+  #wh { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(rgba(120,20,90,.6), rgba(20,0,20,.88)); animation: fbin .4s; cursor: pointer; }
+  #wh.out { animation: fbout .4s forwards; }
+  #wh h2 { margin: 0 0 10px; font: 900 clamp(30px, 9vw, 48px) Georgia, serif; background: linear-gradient(#fff6c9, #ffb0d8 45%, #d0408a 55%, #ffe58a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #4a0a30) drop-shadow(0 0 16px rgba(255,140,210,.8)); }
+  .wwrap { position: relative; width: min(88vw, 420px); aspect-ratio: 1; } .wwrap svg { width: 100%; height: 100%; filter: drop-shadow(0 0 24px rgba(255,120,200,.6)); }
+  #wrot { transform-origin: 0 0; } .bulb { fill: #fff6c0; animation: bulb .5s infinite alternate; } @keyframes bulb { to { fill: #ff7ab0; } }
+  .wptr { position: absolute; top: -4%; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 18px solid transparent; border-right: 18px solid transparent; border-top: 40px solid #ffe14a; filter: drop-shadow(0 3px 2px #000) drop-shadow(0 0 8px #ffcf00); }
+  #wh p { margin-top: 14px; font: 800 16px system-ui; color: #fff; text-shadow: 0 2px 4px #000; } #wh p b { font: 900 clamp(22px, 7vw, 34px) Georgia, serif; color: #ffe14a; }
+  #wh.won .wptr { animation: hit .3s infinite alternate; }
 </style></head>
 <body>
 <div id="app">

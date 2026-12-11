@@ -4,7 +4,7 @@ const API = location.hostname === 'localhost' || location.hostname.endsWith('.lo
 const $ = id => document.getElementById(id);
 // one script for the casino lobby (index.html) and every game (play.html?g=...)
 const GAMES = {
-  stampede: { id: 'stampede', title: 'STAMPEDE GOLD', sub: '1,024 WAYS · MOVE THE WHEEL', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
+  stampede: { id: 'stampede', hold: true, title: 'STAMPEDE GOLD', sub: '1,024 WAYS · MOVE THE WHEEL', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
     img: { BISON: 'bison', EAGLE: 'eagle', COUGAR: 'cougar', WOLF: 'wolf', ELK: 'elk', WILD: 'wild', COIN: 'coin' },
     names: { BISON: 'Buffalo', EAGLE: 'Eagle', COUGAR: 'Cougar', WOLF: 'Wolf', ELK: 'Elk' }, all: ['BISON', 'EAGLE', 'COUGAR', 'WOLF', 'ELK', 'A', 'K', 'Q', 'J', 'T', 'N'],
     blurb: 'Buffalo stampede. 3 gold coins start the Coin Roundup bonus.',
@@ -12,13 +12,13 @@ const GAMES = {
   mustang: { id: 'mustang', title: 'MUSTANG WILDS', sub: 'EXPANDING WILDS · MOVE THE WHEEL', bg: 'art/m_bg.webp', big: 'WILD RUN!', runner: 'art/m_stallion.webp', scat: 'golden saddles', tall: 'art/m_wildtall.webp',
     img: { STALLION: 'm_stallion', PALOMINO: 'm_palomino', HAT: 'm_hat', BOOTS: 'm_boots', LASSO: 'm_lasso', WILD: 'm_wild', COIN: 'm_saddle' },
     names: { STALLION: 'Stallion', PALOMINO: 'Palomino', HAT: 'Hat', BOOTS: 'Boots', LASSO: 'Lasso' }, all: ['STALLION', 'PALOMINO', 'HAT', 'BOOTS', 'LASSO', 'A', 'K', 'Q', 'J', 'T'],
-    blurb: 'Lightning horseshoe wilds grow to fill the whole reel. 3 golden saddles start the Coin Roundup bonus.',
-    help: '<li><b>Horseshoe WILD</b> lands only on the middle reels and <b>grows to fill the whole reel</b>.</li><li><b>3+ golden saddles</b> pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' } };
-GAMES.ridge = { id: 'ridge', title: 'RGV SUNSET RIDGE WILDS', short: 'SUNSET RIDGE', sub: 'MULTIPLIER WILDS · MOVE THE WHEEL', bg: 'art/r_bg.svg', big: 'RIDGE RUN!', runner: 'art/r_bull.webp', scat: 'sun medallions',
+    blurb: 'Lightning horseshoe wilds grow to fill the whole reel. In free games they lock wild to the end.', fgSub: 'Wild reels lock to the end',
+    help: '<li><b>Horseshoe WILD</b> lands only on the middle reels and <b>grows to fill the whole reel</b>.</li><li><b>3+ golden saddles</b> pay and start 7, 10 or 12 <b>free games</b>. In free games every wild reel <b>locks wild</b> until the free games end, so the wins keep growing.</li>' } };
+GAMES.ridge = { id: 'ridge', wheel: true, fgSub: 'Every wild pays 3x or 5x', title: 'RGV SUNSET RIDGE WILDS', short: 'SUNSET RIDGE', sub: 'MULTIPLIER WILDS · MOVE THE WHEEL', bg: 'art/r_bg.svg', big: 'RIDGE RUN!', runner: 'art/r_bull.webp', scat: 'sun medallions',
     img: { BULL: 'r_bull', BEAR: 'r_bear', RAM: 'r_ram', MOOSE: 'r_moose', LYNX: 'r_lynx', WILD: 'r_wild', COIN: 'r_scat' },
     names: { BULL: 'Buffalo', BEAR: 'Bear', RAM: 'Ram', MOOSE: 'Moose', LYNX: 'Lynx' }, all: ['BULL', 'BEAR', 'RAM', 'MOOSE', 'LYNX', 'A', 'K', 'Q', 'J', 'T'],
-    blurb: 'Buffalo in the sunset mountains. Every wild multiplies 2x or 3x. 3 sun medallions start the Coin Roundup.',
-    help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' };
+    blurb: 'Every wild multiplies 2x or 3x. 3 sun medallions spin the Sunset Wheel for cash, jackpots or free games.',
+    help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and spin the <b>SUNSET WHEEL</b>: cash prizes up to 50x the bet, the <b>MINOR</b> (25x) or <b>MAJOR</b> (100x), or 8, 12 or 15 <b>free games</b> where every wild pays <b>3x or 5x</b>.</li>' };
 GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg.svg', big: 'BIG CATCH!', runner: 'art/f_boat.svg', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 50, SQUID: 20, SHRIMP: 15, POPPER: 10, WORM: 5, STAR: 3, SHELL: 2, BAR: 1 },
     img: { BOAT: 'f_boat.svg', REEL: 'f_reel.svg', SONAR: 'f_sonar.svg', CAP: 'f_cap.svg', SQUID: 'f_squid.svg', SHRIMP: 'f_shrimp.svg', POPPER: 'f_popper.svg', WORM: 'f_worm.svg', STAR: 'f_star.svg', SHELL: 'f_shell.svg' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
@@ -81,15 +81,15 @@ function spinTo(grid, mult, fast) { // returns a promise when every reel has sto
         if (++stopped === NC) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
 const cellEl = (c, r) => reels[c].children[r];
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
-let JP = null; function drawJP(p) { if (p) JP = p; if (!CFG.jackpots && !CFG.lines) { const bet = st.bets[st.bi];
+let JP = null; function drawJP(p) { if (p) JP = p; if (CFG.hold) { const bet = st.bets[st.bi];
     $('jp').innerHTML = [['grand', 'GRAND', 1000], ['major', 'MAJOR', 100], ['minor', 'MINOR', 25], ['mini', 'MINI', 10]].map(([k, l, x]) => `<div class="jpm ${k}"><small>${l}</small><b>${fmt(x * bet)}</b></div>`).join(''); return; }
   if (!CFG.jackpots || !JP) return; const bet = st.bets[st.bi];
   $('jp').innerHTML = [['grand', 'GRAND'], ['major', 'MAJOR'], ['minor', 'MINOR']].map(([k, l]) => `<div class="jpm ${k}"><small>${l} PRIZE</small><b>${fmt(Math.round(JP[k] * bet / 100))}</b></div>`).join(''); }
 // Mustang Wilds: a wild that lands on reels 2-4 grows into one tall stallion covering the whole reel. keep: before a free game,
 // keep the sticky ones (they stay wild to the end of the free games) and remove the rest.
-async function tallWilds(list, keep) { list = list || []; document.querySelectorAll('.tall').forEach(el => { if (!(keep && list.includes(+el.dataset.c))) el.remove(); });
+async function tallWilds(list, keep) { list = list || []; document.querySelectorAll('.tall').forEach(el => { if (!(keep && list.includes(+el.dataset.c))) el.remove(); else el.classList.add('stuck'); });
   if (!CFG.tall || !list.length || keep) return; let grew = false;
-  for (const c of list) { const col = reels[c].parentElement; if (col.querySelector('.tall')) continue; const el = document.createElement('div'); el.className = 'tall'; el.dataset.c = c; el.style.backgroundImage = `url(${CFG.tall})`; el.innerHTML = '<i>WILD</i>'; col.appendChild(el); grew = true; tone(330, 0.5, 'sawtooth', 0.04); tone(660, 0.4, 'triangle', 0.05, 0.1); }
+  for (const c of list) { const col = reels[c].parentElement; if (col.querySelector('.tall')) continue; const el = document.createElement('div'); el.className = 'tall'; el.dataset.c = c; el.style.backgroundImage = `url(${CFG.tall})`; el.innerHTML = '<i>WILD</i><b class="bolt"></b>'; col.appendChild(el); grew = true; noise(0.35, 0.3, 3000); tone(330, 0.5, 'sawtooth', 0.04); tone(660, 0.4, 'triangle', 0.05, 0.1); document.body.classList.remove('flash'); void document.body.offsetWidth; document.body.classList.add('flash'); }
   if (grew) await sleep(700); }
 function clearMarks() { if (CFG.lines) drawLines(null); document.querySelectorAll('.cell').forEach(e => e.classList.remove('hit', 'dim', 'pick', 'answer')); }
 
@@ -186,6 +186,28 @@ function fireball(N) { return new Promise(res => { const d = document.createElem
   d.innerHTML = `<div class="fbf"></div><div class="fbc"><b>COIN<br>ROUNDUP</b><small>BONUS FEATURE</small></div><p>Coins lock &middot; 3 free spins &middot; every new coin resets to 3<br>Fill all ${N} spots for the GRAND</p>`;
   document.body.appendChild(d); sRumble(); noise(1.2, 0.25, 900); setTimeout(() => sWin(true), 500);
   const done = () => { d.classList.add('out'); setTimeout(() => { d.remove(); res(); }, 450); }; const t = setTimeout(done, 3200); d.onclick = () => { clearTimeout(t); done(); }; }); }
+
+// ---------- SUNSET WHEEL (Ridge) ----------
+const WSEG = [['cash', 5], ['fg', 8], ['cash', 10], ['minor', 25], ['cash', 15], ['fg', 12], ['cash', 8], ['major', 100], ['cash', 20], ['fg', 15], ['cash', 12], ['cash', 50]];
+function wheelShow(w, bet) { return new Promise(res => { const n = WSEG.length, A = 360 / n, cols = ['#7a1fa8', '#ff7a1a', '#b8236a', '#ffb000', '#5a1a9a', '#ff5a3a'];
+  const lab = ([t, x]) => t === 'cash' ? fmt(x * bet) : t === 'fg' ? `${x} FREE` : t.toUpperCase();
+  const slices = WSEG.map((sg, i) => { const a0 = (i * A - 90) * Math.PI / 180, a1 = ((i + 1) * A - 90) * Math.PI / 180, R = 100;
+    const path = `M0,0 L${R * Math.cos(a0)},${R * Math.sin(a0)} A${R},${R} 0 0,1 ${R * Math.cos(a1)},${R * Math.sin(a1)} Z`;
+    const fill = sg[0] === 'major' ? '#e8c020' : sg[0] === 'minor' ? '#c0392b' : sg[0] === 'fg' ? '#1f8a5a' : cols[i % cols.length];
+    return `<path d="${path}" fill="${fill}" stroke="#ffe9a0" stroke-width="1.2"/><text transform="rotate(${i * A + A / 2}) translate(0,-64) rotate(90)" text-anchor="middle" dominant-baseline="middle" font-size="${sg[0] === 'cash' ? 11 : 10}" font-weight="900" fill="#fff" stroke="#3a0a20" stroke-width="2" paint-order="stroke" font-family="system-ui">${lab(sg)}</text>`; }).join('');
+  const bulbs = Array.from({ length: 24 }, (_, i) => { const a = i * 15 * Math.PI / 180; return `<circle cx="${104 * Math.cos(a)}" cy="${104 * Math.sin(a)}" r="3.2" class="bulb" style="animation-delay:${(i % 2) * 0.25}s"/>`; }).join('');
+  const d = document.createElement('div'); d.id = 'wh';
+  d.innerHTML = `<h2>SUNSET WHEEL</h2><div class="wwrap"><svg viewBox="-112 -112 224 224"><circle r="111" fill="#3a0a20" stroke="#ffcc33" stroke-width="4"/>${bulbs}<g id="wrot">${slices}</g><circle r="20" fill="url(#hub)" stroke="#fff0b0" stroke-width="3"/><defs><radialGradient id="hub"><stop offset="0" stop-color="#fff6c0"/><stop offset="1" stop-color="#d08000"/></radialGradient></defs></svg><div class="wptr"></div></div><p id="wmsg">Tap to spin the wheel!</p>`;
+  document.body.appendChild(d); sWin(true); let spun = false;
+  const go = () => { if (spun) return; spun = true; $('wmsg').textContent = 'Good luck!'; const g = $('wrot'); const target = 360 * 6 - (w.i * A + A / 2) + (Math.random() - 0.5) * A * 0.6;
+    g.style.transition = 'transform 5.2s cubic-bezier(.12,.8,.2,1)'; g.style.transform = `rotate(${target}deg)`;
+    let t = 0; const tick = () => { t += 1; tone(1500, 0.02, 'square', 0.02); if (t < 60) setTimeout(tick, 30 + t * t * 0.09); }; tick();
+    setTimeout(async () => { const sg = w.seg; d.classList.add('won'); sWin(true);
+      const txt = sg.t === 'cash' ? `YOU WIN ${fmt(sg.x * bet)}` : sg.t === 'fg' ? `${sg.n} FREE GAMES!` : `${sg.t.toUpperCase()} JACKPOT ${fmt(sg.x * bet)}!`; $('wmsg').innerHTML = `<b>${txt}</b>`;
+      await sleep(2200); d.classList.add('out'); setTimeout(() => d.remove(), 400);
+      if (sg.t === 'minor' || sg.t === 'major') await stampede(sg.x * bet, sg.t.toUpperCase() + ' JACKPOT!');
+      res(sg.t === 'fg' ? 0 : sg.x * bet); }, 5400); };
+  d.onclick = go; if (st.auto > 0) setTimeout(go, 900); else setTimeout(go, 6000); }); }
 // ---------- server ----------
 async function api(path, body) { const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
@@ -197,7 +219,8 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   peeks(null); tallWilds([]); await spinTo(r.base.grid, null, false); coinLabels(r.base, bet, 1); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
-  if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.base.fg; await banner(`${awarded} FREE GAMES`, 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
+  if (r.wheel) { await sleep(700); const wv = await wheelShow(r.wheel, bet); if (wv) { await rollTo($('win'), total, total + wv, 1200); total += wv; setBal(st.shown + wv); } }
+  if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.wheel ? r.wheel.seg.n : r.base.fg; await banner(`${awarded} FREE GAMES`, CFG.fgSub || 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
     peeks(null); for (let i = 0; i < r.free.length; i++) { const f = r.free[i]; tallWilds(f.expanded, true); $('fgc').textContent = `FREE GAME ${i + 1} OF ${awarded}`; clearMarks(); await spinTo(f.grid, f.mult, true); await tallWilds(f.expanded);
       if (f.total > 0) { await showWins(f); ft += f.total; sWin(false); await rollTo($('win'), total + ft - f.total, total + ft, 600); }
       if (f.fg) { awarded += f.fg; await banner(`+${f.fg} FREE GAMES`, '', 'gold', 1300); } await sleep(f.total > 0 ? 700 : 250); }
@@ -251,7 +274,7 @@ $('spin').onclick = () => { if (st.holdWait) { const f = st.holdWait; st.holdWai
 $('auto').onclick = () => { if (st.auto) { st.auto = 0; $('auto').textContent = 'AUTO'; return; } st.auto = 10; $('auto').textContent = 'AUTO 10'; if (!st.busy) { st.auto--; spin(); } };
 wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
-document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); if (!CFG.jackpots && !CFG.lines) { document.body.classList.add('hasjp', 'jp4'); drawJP(); } if (CFG.jackpots) { document.body.classList.add('hasjp'); api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); setInterval(() => { if (!st.busy) api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); }, 8000); }
+document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); document.body.classList.add('g-' + CFG.id); if (CFG.hold) { document.body.classList.add('hasjp', 'jp4'); drawJP(); } if (CFG.jackpots) { document.body.classList.add('hasjp'); api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); setInterval(() => { if (!st.busy) api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); }, 8000); }
 if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea"><i class="fish"></i><i class="fish f2"></i>' + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
 buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
