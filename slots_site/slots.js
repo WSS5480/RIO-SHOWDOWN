@@ -19,7 +19,7 @@ GAMES.ridge = { id: 'ridge', title: 'RGV SUNSET RIDGE WILDS', short: 'SUNSET RID
     names: { BULL: 'Buffalo', BEAR: 'Bear', RAM: 'Ram', MOOSE: 'Moose', LYNX: 'Lynx' }, all: ['BULL', 'BEAR', 'RAM', 'MOOSE', 'LYNX', 'A', 'K', 'Q', 'J', 'T'],
     blurb: 'Buffalo in the sunset mountains. Every wild multiplies: 2x or 3x, and 3x or 5x in free games.',
     help: '<li><b>Sunburst WILD</b> (middle reels) carries a <b>2x or 3x</b> multiplier; wilds on the same win multiply together.</li><li><b>3+ sun medallions</b> pay and start 8, 12 or 15 <b>free games</b> with more wilds worth <b>3x or 5x</b>.</li>' };
-GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg.svg', big: 'BIG CATCH!', runner: 'art/f_boat.svg', cols: 3, rows: 3, jackpots: true,
+GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg.svg', big: 'BIG CATCH!', runner: 'art/f_boat.svg', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 50, SQUID: 20, SHRIMP: 15, POPPER: 10, WORM: 5, STAR: 3, SHELL: 2, BAR: 1 },
     img: { BOAT: 'f_boat.svg', REEL: 'f_reel.svg', SONAR: 'f_sonar.svg', CAP: 'f_cap.svg', SQUID: 'f_squid.svg', SHRIMP: 'f_shrimp.svg', POPPER: 'f_popper.svg', WORM: 'f_worm.svg', STAR: 'f_star.svg', SHELL: 'f_shell.svg' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
     all: ['BOAT', 'REEL', 'SONAR', 'CAP', 'SQUID', 'SHRIMP', 'POPPER', 'WORM', 'STAR', 'SHELL', 'BAR', 'BAR', 'STAR', 'SHELL', 'WORM'], noExtra: true,
@@ -78,7 +78,7 @@ function spinTo(grid, mult, fast) { // returns a promise when every reel has sto
       if (tease) setTimeout(() => strip.parentElement.classList.add('tease'), (dur - 1.1) * 1000);
       requestAnimationFrame(() => { strip.style.transition = `transform ${dur}s cubic-bezier(.15,.85,.25,1.04)`; strip.style.transform = 'translateY(0)'; });
       setTimeout(() => { strip.parentElement.classList.remove('tease'); while (strip.children.length > NR) strip.lastChild.remove(); sThud(); if (grid[c].includes('COIN')) tone(1200, 0.2, 'sine', 0.05);
-        if (++stopped === 5) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
+        if (++stopped === NC) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
 const cellEl = (c, r) => reels[c].children[r];
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
 let JP = null; function drawJP(p) { if (p) JP = p; if (!CFG.jackpots || !JP) return; const bet = st.bets[st.bi];
@@ -89,17 +89,22 @@ async function tallWilds(list, keep) { list = list || []; document.querySelector
   if (!CFG.tall || !list.length || keep) return; let grew = false;
   for (const c of list) { const col = reels[c].parentElement; if (col.querySelector('.tall')) continue; const el = document.createElement('div'); el.className = 'tall'; el.dataset.c = c; el.style.backgroundImage = `url(${CFG.tall})`; el.innerHTML = '<i>WILD</i>'; col.appendChild(el); grew = true; tone(330, 0.5, 'sawtooth', 0.04); tone(660, 0.4, 'triangle', 0.05, 0.1); }
   if (grew) await sleep(700); }
-function clearMarks() { document.querySelectorAll('.cell').forEach(e => e.classList.remove('hit', 'dim', 'pick', 'answer')); }
+function clearMarks() { if (CFG.lines) drawLines(null); document.querySelectorAll('.cell').forEach(e => e.classList.remove('hit', 'dim', 'pick', 'answer')); }
 
 // ---------- money display ----------
 function setBal(v) { st.shown = v; $('bal').textContent = fmt(v); }
 function rollTo(el, from, to, ms) { return new Promise(r => { const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); }
-function drawBet() { $('bet').textContent = fmt(st.bets[st.bi]); drawJP(); }
+function drawBet() { $('bet').textContent = fmt(st.bets[st.bi]); drawJP(); drawPaytable(); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function msg(t) { $('msg').innerHTML = t; }
 
 // ---------- show wins ----------
-async function showWins(res, label) { const wins = res.wins || []; if (!wins.length && !res.scat) return;
+// Padre Reef Reels extras: paytable strip with prices at the current bet, and win lines drawn over the reels
+function drawPaytable() { if (!CFG.lines) return; const bet = st.bets[st.bi], pay = CFG.pays;
+  $('pt').innerHTML = [['BOAT', 'GRAND'], ['REEL', 'MAJOR'], ['SONAR', 'MINOR']].map(([k, l]) => `<div class="pti jpk"><span>${tile(k)}</span><b>${l}</b></div>`).join('') + Object.keys(pay).map(k => `<div class="pti"><span>${tile(k)}</span><b>${fmt(pay[k] * bet)}</b></div>`).join(''); }
+function drawLines(wins) { const svg = $('wl'); if (!svg) return; if (!wins || !wins.length) { svg.innerHTML = ''; return; }
+  svg.innerHTML = wins.map((w, i) => { const pts = w.cells.map(([c, r]) => `${(c + 0.5) * 100 / NC},${(r + 0.5) * 100 / NR}`).join(' '); return `<polyline points="${pts}" class="wline" style="animation-delay:${i * 0.15}s"/>`; }).join(''); }
+async function showWins(res, label) { drawLines((res.wins || []).concat((res.jack || []).map(j => ({ cells: j.cells })))); const wins = res.wins || []; if (!wins.length && !res.scat) return;
   const all = new Set(); wins.forEach(w => w.cells.forEach(([c, r]) => all.add(c + ':' + r))); if (res.scat) res.grid.forEach((col, c) => col.forEach((s, r) => { if (s === 'COIN') all.add(c + ':' + r); }));
   for (let c = 0; c < NC; c++) for (let r = 0; r < NR; r++) cellEl(c, r).classList.add(all.has(c + ':' + r) ? 'hit' : 'dim');
   const lines = wins.slice().sort((a, b) => b.win - a.win).slice(0, 3).map(w => w.line != null ? `3 × ${NAME[w.s]} on line ${w.line + 1} = <b>${fmt(w.win)}</b>` : `${w.n} × ${NAME[w.s]} · ${w.ways} way${w.ways > 1 ? 's' : ''}${w.mult > 1 ? ` · ${w.mult}x` : ''} = <b>${fmt(w.win)}</b>`);
@@ -140,7 +145,8 @@ function nudgeRound(base, secs) { return new Promise(resolve => { let done = fal
 // ---------- server ----------
 async function api(path, body) { const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
-async function spin() { if (st.busy) return; ac(); const bet = st.bets[st.bi]; if (!st.player) return showJoin(); if (st.player.balance < bet) return showBuy('Not enough money for that bet.');
+async function spin() { if (st.busy) return; try { await spinInner(); } catch (e) { console.error(e); msg('Something went wrong — try again.'); } finally { if (!st.skillOpen) { st.busy = false; $('spin').classList.remove('on'); } } }
+async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) return showJoin(); if (st.player.balance < bet) return showBuy('Not enough money for that bet.');
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else msg('Connection trouble: ' + r.error); return; }
@@ -183,7 +189,16 @@ function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
 async function loadMe() { if (st.t) { const r = await api('/casino/me?t=' + encodeURIComponent(st.t)); if (r.player) { st.player = r.player; st.bets = r.bets || st.bets; st.buyins = r.buyins || st.buyins; if (!LOBBY) drawBet(); st.skillSecs = r.skillSecs || 30; setBal(r.player.balance); $('who').textContent = r.player.name; if (r.player.balance < 25) showBuy('Out of money.'); return; } }
   showJoin(); }
-if (LOBBY) { lobbyCards(); wireAccount(); loadMe(); } else {
+// the app holds every game: casino games in this lobby, the others open full screen inside it (works in the installed app)
+const MORE = [['Lone Star Links', 'Arcade golf', '/golf/', '/golf/icon-192.png'], ['Hold the Fort', 'Build, defend, attack', '/fort/', '/fort/icon-192.png'], ['Buzz Bites', 'Hungry bee puzzle', '/bees/', ''], ['Rio Showdown', 'The original', '/', '/icon-192.png']];
+function lobbyMore() { $('more').innerHTML = MORE.map(([n, d, u, i], k) => `<a class="mg" data-k="${k}">${i ? `<img src="${i}" alt="">` : '<span class="ic">&#128029;</span>'}<span>${n}<small>${d}</small></span></a>`).join('');
+  $('more').querySelectorAll('.mg').forEach(a => a.onclick = () => { $('frameF').src = MORE[+a.dataset.k][2]; $('frame').className = 'show'; music(false); });
+  $('frameX').onclick = () => { $('frame').className = ''; $('frameF').src = 'about:blank'; music(true); };
+  let dp = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; $('install').hidden = false; });
+  $('install').onclick = async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $('install').hidden = true; };
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone; if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('iosTip').hidden = false; }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/slots/sw.js', { scope: '/slots/' }).catch(() => {});
+if (LOBBY) { lobbyCards(); lobbyMore(); wireAccount(); loadMe(); } else {
 $('gtitle').classList.toggle('long', CFG.title.length > 12);
 document.title = CFG.title.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()); document.body.style.backgroundImage = `url(${CFG.bg})`; $('gtitle').textContent = CFG.title; $('gsub').textContent = CFG.sub;
 // ---------- wire up ----------
@@ -192,5 +207,6 @@ $('auto').onclick = () => { if (st.auto) { st.auto = 0; $('auto').textContent = 
 wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
 document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); if (CFG.jackpots) { document.body.classList.add('hasjp'); api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); setInterval(() => { if (!st.busy) api('/casino/jackpots').then(j => j.jackpots && drawJP(j.jackpots)); }, 8000); }
+if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea"><i class="fish"></i><i class="fish f2"></i>' + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
 buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };

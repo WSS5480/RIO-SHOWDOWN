@@ -1,0 +1,12 @@
+{
+  "name": "Frontier Casino & Games",
+  "short_name": "Frontier",
+  "description": "Play-money casino (Stampede Gold, Mustang Wilds, RGV Sunset Ridge Wilds, Padre Reef Reels) plus golf, Hold the Fort, Buzz Bites and Rio Showdown. One balance for every casino game.",
+  "start_url": "/slots/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a0c05",
+  "theme_color": "#1a0c05",
+  "icons": [ { "src": "/slots/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/slots/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" } ]
+}
