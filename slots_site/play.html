@@ -324,6 +324,9 @@
   body.roomy #top .chip, body.roomy #buyBtn, body.roomy #acct { padding-top: 11px; padding-bottom: 11px; } body.roomy #logo { padding-top: 24px; } body.roomy #gsub { display: block; margin-top: 5px; }
   body.roomy #pt { gap: 8px 5px; padding: 8px; } body.roomy .pti span, body.roomy .pti span .sym { height: 42px; } body.roomy .pti b { display: block; margin-top: 2px; font-size: 12px; }
   body.roomy.dcab #cab .jpm { padding: 6px 2px; } body.roomy.dcab #cab .jpm b { font-size: clamp(14px, 4vw, 18px); }
+  /* Padre Reef pay table folds away behind a button so the reels get the room (Dec 11 2026, Steve: reef "change didn't land") */
+  #ptBtn { display: none; } body.lines #ptBtn { display: block; width: 100%; padding: 7px; border-radius: 12px; border: 2px solid #7fd4ff; background: rgba(6,32,74,.8); color: #ffe14a; font: 900 12px system-ui; letter-spacing: 1px; }
+  body.lines #pt { display: none; } body.lines.ptopen #pt { display: grid; }
 </style></head>
 <body>
 <div id="app">
