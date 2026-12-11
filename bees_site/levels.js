@@ -39,9 +39,9 @@ const K = (x, y, z) => ((x + 64) << 14) | ((y + 64) << 7) | (z + 64);
 export const D6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 // level settings by number
 export function levelSpec(L) { const shape = SHAPE_NAMES[(L - 1) % SHAPE_NAMES.length], tier = Math.floor((L - 1) / SHAPE_NAMES.length);
-  return { L, shape, n: Math.min(9, 5 + Math.floor(L / 3)), cols: L < 4 ? 3 : L < 12 ? 4 : 5, hmin: 6 + Math.min(10, tier * 2 + Math.floor(L / 4)), hmax: 16 + Math.min(44, tier * 8 + L * 2), hidden: L >= 3, slots: 5, seed: 1000 + L * 7919 }; }
+  return { L, shape, n: Math.min(13, 9 + Math.floor(L / 3)), hives: Math.min(48, 18 + L * 2), cols: L < 10 ? 3 : 4, hmin: 10 + Math.min(24, Math.floor(L * 1.5)), hmax: 30 + Math.min(60, L * 4), hidden: L >= 3, slots: 5, seed: 1000 + L * 7919 }; }
 // Generate a level that is always winnable: simulate eating from the outside in, cut the eaten colours into hives in that order, deal them into columns.
-export function makeLevel(L) { const sp = levelSpec(L), r = rng(sp.seed), cubes = voxels(sp.shape, sp.n), map = new Map(); cubes.forEach((c, i) => map.set(K(c.x, c.y, c.z), i));
+export function makeLevel(L) { const sp = levelSpec(L), r = rng(sp.seed), cubes = voxels(sp.shape, sp.n); { const avg = cubes.length / sp.hives; sp.hmin = Math.max(6, Math.round(avg * 0.45)); sp.hmax = Math.max(sp.hmin + 4, Math.round(avg * 1.55)); } const map = new Map(); cubes.forEach((c, i) => map.set(K(c.x, c.y, c.z), i));
   const alive = cubes.map(() => true), exp = c => D6.some(d => !map.has(K(c.x + d[0], c.y + d[1], c.z + d[2])) || !alive[map.get(K(c.x + d[0], c.y + d[1], c.z + d[2]))]);
   const exposed = new Set(); cubes.forEach((c, i) => { if (exp(c)) exposed.add(i); }); let left = cubes.length; const hives = [];
   const eat = i => { alive[i] = false; exposed.delete(i); left--; const c = cubes[i]; D6.forEach(d => { const j = map.get(K(c.x + d[0], c.y + d[1], c.z + d[2])); if (j !== undefined && alive[j]) exposed.add(j); }); };

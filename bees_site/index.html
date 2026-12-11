@@ -20,28 +20,28 @@
   .pill { background: linear-gradient(#fff8ea, #f2e0c0); color: #5a3418; border-radius: 22px; padding: 6px 16px; font-weight: 900; font-size: 22px; box-shadow: 0 3px 0 #b78a55, 0 0 0 3px #4a9be0; }
   .coins { display: flex; align-items: center; gap: 6px; }
   .coins::before { content: ''; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe680, #f5a700 70%); box-shadow: 0 0 0 2px #c77d00 inset; flex: none; }
-  #hud { position: fixed; z-index: 3; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+  #tree { position: fixed; z-index: 2; top: calc(-6px + env(safe-area-inset-top)); left: 50%; width: 300px; margin-left: -150px; height: 130px; pointer-events: none; }
+  #hud { position: fixed; z-index: 3; top: calc(12px + env(safe-area-inset-top)); left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
   #hud > * { pointer-events: auto; }
-  #speed { border: 0; font-family: inherit; font-weight: 900; font-size: 20px; color: #fff; background: linear-gradient(#8fa3c8, #5c6f99); padding: 8px 14px; border-radius: 16px; box-shadow: 0 3px 0 #3d4b6b, 0 0 0 3px #4a9be0; }
+  #speed { position: fixed; z-index: 3; right: 10px; top: calc(62px + env(safe-area-inset-top)); border: 0; font-family: inherit; font-weight: 900; font-size: 20px; color: #fff; background: linear-gradient(#8fa3c8, #5c6f99); padding: 8px 14px; border-radius: 16px; box-shadow: 0 3px 0 #3d4b6b, 0 0 0 3px #4a9be0; }
   #speed.on { background: linear-gradient(#ffd34d, #f29b00); box-shadow: 0 3px 0 #a3600a, 0 0 0 3px #4a9be0; }
-  #barW { position: fixed; z-index: 3; top: calc(62px + env(safe-area-inset-top)); left: 22%; right: 22%; height: 10px; border-radius: 6px; background: rgba(0,0,0,.25); overflow: hidden; }
+  #barW { position: fixed; z-index: 3; top: calc(64px + env(safe-area-inset-top)); left: 12px; width: 120px; height: 10px; border-radius: 6px; background: rgba(0,0,0,.25); overflow: hidden; }
   #prog { height: 100%; width: 0; background: linear-gradient(90deg, #ffd34d, #f28a1f); transition: width .2s; }
   /* shelf + columns */
-  #play { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(86px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: none; }
-  #slots { display: flex; gap: 6px; pointer-events: auto; }
-  .slot { width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; }
+  #play { position: fixed; z-index: 2; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 18px; pointer-events: none; }
+  #slots { display: flex; gap: 4px; pointer-events: auto; padding: 6px 8px; border-radius: 40px; background: rgba(120,70,30,.12); }
+  .slot { width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; }
   .slot.empty { border-radius: 50%; background: rgba(120,70,30,.18); box-shadow: inset 0 3px 6px rgba(0,0,0,.18); }
-  #cols { display: flex; gap: 8px; pointer-events: auto; }
-  .col { display: flex; flex-direction: column; gap: 4px; width: 70px; align-items: center; }
-  .cell { width: 70px; height: 62px; display: flex; align-items: center; justify-content: center; }
-  .hive { --c: #2f9e44; width: 62px; height: 58px; position: relative; display: flex; align-items: center; justify-content: center;
-    background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--c) 100%, #fff 12%) 0 19%, color-mix(in srgb, var(--c) 70%, #000) 19% 25%);
-    border-radius: 48% 48% 40% 40% / 58% 58% 32% 32%; box-shadow: inset -5px -4px 0 rgba(0,0,0,.18), inset 4px 4px 0 rgba(255,255,255,.25), 0 4px 0 rgba(0,0,0,.18); transition: transform .12s; }
-  .hive::after { content: ''; position: absolute; bottom: 6px; width: 14px; height: 9px; border-radius: 8px 8px 3px 3px; background: rgba(0,0,0,.45); }
-  .hive b { font-size: 25px; font-weight: 900; text-shadow: 0 2px 0 rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.6); position: relative; top: -4px; }
+  #cols { display: flex; gap: 6px; pointer-events: auto; }
+  .col { display: flex; flex-direction: column; gap: 2px; width: 84px; align-items: center; }
+  .cell { width: 84px; height: 64px; display: flex; align-items: center; justify-content: center; }
+  .hive { --c: #2f9e44; width: 66px; height: 62px; position: relative; display: flex; align-items: center; justify-content: center; transition: transform .12s; filter: drop-shadow(0 4px 2px rgba(80,40,10,.35)); }
+  .hive svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hive b { position: relative; top: 4px; font-size: 26px; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.5), 0 0 4px rgba(0,0,0,.55); letter-spacing: -1px; }
   .hive.next { opacity: .78; transform: scale(.9); }
   .hive.mystery { --c: #8d939c; opacity: .9; transform: scale(.88); }
-  .hive.mystery b { font-size: 30px; }
+  .hive.mystery b { font-size: 32px; }
+  .hive.top::before { content: ''; position: absolute; top: -9px; left: 50%; width: 16px; height: 12px; margin-left: -8px; border-radius: 50%; background: repeating-linear-gradient(90deg, #ffd34d 0 4px, #222 4px 7px); box-shadow: -5px -3px 0 -3px #fff, 5px -3px 0 -3px #fff; z-index: 1; animation: buzz .5s ease-in-out infinite alternate; } @keyframes buzz { to { transform: translate(3px, -2px); } }
   .hive.top { animation: bob 1.6s ease-in-out infinite; }
   .hive.glow { box-shadow: 0 0 0 3px #ffd34d, 0 0 14px #ffd34d; }
   .hive.inslot { transform: scale(.94); }
@@ -68,7 +68,7 @@
   .btn.go, #playBtn { color: #fff; background: linear-gradient(#6fe34a, #2fae1f); box-shadow: 0 5px 0 #1d7a12; text-shadow: 0 2px 0 #1d7a12; }
   #playBtn { font-size: 40px; width: 260px; height: 84px; border-radius: 26px; margin-top: 22px; border: 5px solid #fff8dd; }
   #helpBtn { margin-top: 8px; font-size: 17px; padding: 8px 16px; }
-  body[data-mode="home"] #hud, body[data-mode="home"] #play, body[data-mode="home"] #bar, body[data-mode="home"] #barW, body[data-mode="home"] #c { display: none; }
+  body[data-mode="home"] #tree, body[data-mode="home"] #speed, body[data-mode="home"] #hud, body[data-mode="home"] #play, body[data-mode="home"] #bar, body[data-mode="home"] #barW, body[data-mode="home"] #c { display: none; }
   body[data-mode="play"] #home { display: none; }
   /* popup + toast */
   #pop { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(0,20,50,.45); }
@@ -79,12 +79,16 @@
   #popB { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
   #toast { position: fixed; z-index: 5; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #ffd34d; text-shadow: 0 3px 0 #8a4a10; opacity: 0; pointer-events: none; }
   #toast.show { animation: toast 1.4s; } @keyframes toast { 15% { opacity: 1; transform: translate(-50%, -60%); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -90%); } }
-  @media (max-height: 700px) { .slot, .cell { height: 54px; } .hive { width: 54px; height: 50px; } .col { gap: 1px; } #play { gap: 8px; } }
+  @media (max-height: 720px) { .slot, .cell { height: 54px; } .slot { width: 56px; } .hive { width: 56px; height: 52px; } .hive b { font-size: 22px; } .col { gap: 1px; } #play { gap: 8px; } }
 </style></head>
 <body data-mode="home">
 <div id="bg"><i class="cloud" style="left:6%;top:8%;width:120px;height:44px"></i><i class="cloud" style="left:62%;top:14%;width:150px;height:50px"></i><i class="hill1"></i><i class="hill2"></i><i class="hill3"></i><i class="path"></i><i class="bush" style="left:-8%;top:44%;width:120px;height:90px"></i><i class="bush" style="right:-6%;top:42%;width:130px;height:100px"></i></div>
 <canvas id="c"></canvas>
-<div id="hud"><div class="pill" id="lvl">Level 1</div><div class="pill coins"><b>0</b></div><button id="speed">&#9193; 2x</button></div>
+<svg id="tree" viewBox="0 0 300 130" aria-hidden="true"><g fill="#3e9a2e"><ellipse cx="40" cy="20" rx="70" ry="38"/><ellipse cx="150" cy="10" rx="90" ry="36"/><ellipse cx="260" cy="20" rx="70" ry="38"/></g><g fill="#5cc23f"><ellipse cx="70" cy="18" rx="40" ry="20"/><ellipse cx="150" cy="22" rx="46" ry="20"/><ellipse cx="232" cy="18" rx="40" ry="20"/></g>
+  <g transform="translate(150 52)"><ellipse cx="0" cy="0" rx="34" ry="12" fill="#f7c51e"/><ellipse cx="0" cy="18" rx="44" ry="15" fill="#f2a516"/><ellipse cx="0" cy="36" rx="42" ry="15" fill="#f7c51e"/><ellipse cx="0" cy="52" rx="32" ry="12" fill="#e8940f"/><ellipse cx="0" cy="58" rx="12" ry="6" fill="#7a3b05"/><ellipse cx="-14" cy="12" rx="10" ry="4" fill="#fff" opacity=".5"/></g>
+  <g fill="#3e9a2e"><path d="M118 40 q16 -26 32 -4 q16 -22 32 4 q-32 -8 -64 0z"/></g></svg>
+<div id="hud"><div class="pill" id="lvl">Level 1</div><div class="pill coins"><b>0</b></div></div>
+<button id="speed">&#9193; 2x</button>
 <div id="barW"><div id="prog"></div></div>
 <div id="play"><div id="slots"></div><div id="cols"></div></div>
 <div id="bar"><button class="pw" id="pSlot">&#10010;<small>60</small></button><button class="pw" id="pGlove">&#9995;<small>40</small></button><button class="pw" id="pHelp">&#128029;<small>80</small></button><button class="pw" id="pMenu">&#9881;</button></div>
