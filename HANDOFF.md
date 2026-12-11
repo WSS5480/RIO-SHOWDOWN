@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 1:25 AM CT — Steve: "Use Canva on the other apps to improve". Padre Reef: all 10 symbols redrawn with Canva AI (f_*.webp, replacing the flat SVGs) + new underwater reef background f_bg2.webp. Sunset Ridge: new Canva sunset-ridge background r_bg2.webp (was SVG). Old SVGs left in art/ unused.
 - Dec 11 2026 3:40 AM — Steve: Dragon "still looks too much like the rest". Dragon now has its own cabinet (body.dcab, block at the end of slots.js): gold-framed cabinet with the jackpot strip built into its top, red/gold DRAGON of the RIO logo plate, 50-line markers on both sides, navy reels with gold dividers, and one bottom bar (TOTAL BET -/+ | TOTAL WIN | big green rectangular SPIN + AUTO) mirroring the hidden #bet/#win.
 - Dec 11 2026 3:20 AM — Slots: GAMES.dragon (play.html?g=dragon), art d_*.webp (Canva AI), red-lacquer theme body.g-dragon, stacked reels glow (.reel.stack), 4 jackpot meters, fireball hold & spin through holdShow (15 spots), lobby card added automatically.
 - Dec 11 2026 2:45 AM — Reef paytable strip shows the new exact pays (CAP 100 ... BAR 2 per $1).
