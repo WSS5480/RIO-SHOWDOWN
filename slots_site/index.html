@@ -52,6 +52,8 @@
   #setBtn { border: 2px solid #d9a441; background: linear-gradient(#5a2f14, #2b1407); color: #f6d27a; font: 900 18px system-ui; border-radius: 12px; padding: 6px 10px; box-shadow: 0 3px 0 #120802; }
   .up { color: #6fe36f; } .dn { color: #ff7a6a; } .small { font-size: 12px !important; opacity: .8; text-align: center !important; }
   #skill, #banner, #stampede, #spin, #reels { display: none; }
+  @media (min-width: 760px) { #app { max-width: 1100px; padding-left: 24px; padding-right: 24px; } #top { max-width: 1100px; } #cards { grid-template-columns: 1fr 1fr; } #more { grid-template-columns: repeat(4, 1fr); } .gcard h3 { font-size: 30px; } }
+  @media (min-width: 1200px) { #cards { grid-template-columns: repeat(3, 1fr); } }
 </style></head>
 <body data-page="lobby">
 <div id="app">
