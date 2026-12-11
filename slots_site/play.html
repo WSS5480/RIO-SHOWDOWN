@@ -111,9 +111,7 @@
   .pti { text-align: center; } .pti span { display: block; height: 34px; } .pti span .sym { height: 34px; border-radius: 6px; background-size: contain !important; background-repeat: no-repeat; background-position: center; } .pti span .sym.let span { font-size: 15px; }
   .pti b { font: 900 11px system-ui; color: #fff; text-shadow: 0 1px 2px #000; } .pti.jpk b { color: #ffe14a; }
   #sea { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-  .fish { position: absolute; top: 30%; left: -40%; width: 150px; height: 60px; background: radial-gradient(ellipse at 40% 50%, #c9d6e6, #6d86a8 70%); border-radius: 50% 40% 40% 50%; opacity: .55; animation: swim 22s linear infinite; }
-  .fish::after { content: ''; position: absolute; right: -36px; top: 8px; border-left: 40px solid #6d86a8; border-top: 22px solid transparent; border-bottom: 22px solid transparent; transform: scaleX(-1); right: auto; left: -34px; }
-  .fish.f2 { top: 58%; width: 90px; height: 36px; animation-duration: 15s; animation-delay: -6s; background: radial-gradient(ellipse at 40% 50%, #ffd27a, #e0852a 70%); } .fish.f2::after { border-left-color: #e0852a; border-top-width: 14px; border-bottom-width: 14px; left: -22px; border-left-width: 26px; }
+  .sfish { position: absolute; left: 110%; aspect-ratio: 3 / 2; background: center / contain no-repeat; opacity: .8; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)) saturate(1.05); animation: swim 24s linear infinite; }
   @keyframes swim { from { left: 110%; } to { left: -40%; } }
   .bub { position: absolute; bottom: -20px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(220,245,255,.6); animation: rise 6s linear infinite; } @keyframes rise { to { transform: translateY(-110vh) translateX(20px); } }
   #app { z-index: 1; transform-origin: top center; }
@@ -237,6 +235,7 @@
   .clog .pending { color: #ffd24a; } .clog .paid, .clog .credited { color: #7dffa0; } .clog .canceled { color: #ff8a8a; }
   body.cashmode .chip:first-child { border-color: #7dffa0; background: linear-gradient(#0e3a1c, #04180a); color: #7dffa0; } body.cashmode #buyBtn { background: linear-gradient(#7dffa0, #1fa84a); color: #053a14; border-color: #d0ffd8; }
 
+  .gbtn.pinb { background: linear-gradient(#d8ecff, #3a78c8) !important; color: #06203f !important; border-color: #e8f4ff !important; font-size: 14px; }
   .gbtn.share { background: linear-gradient(#ffd0f0, #d0409a) !important; color: #3a0420 !important; border-color: #ffe0f4 !important; }
 
   /* Big / Mega / Epic win stages */

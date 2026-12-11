@@ -24,7 +24,7 @@ GAMES.dragon = { id: 'dragon', hold: true, title: 'DRAGON OF THE RIO', short: 'D
     names: { DRAGON: 'Dragon', KOI: 'Koi', LANTERN: 'Lantern', INGOT: 'Gold', TURTLE: 'Jade Turtle' }, all: ['DRAGON', 'KOI', 'LANTERN', 'INGOT', 'TURTLE', 'A', 'K', 'Q', 'J'],
     blurb: 'Stacked fire dragons on 50 lines. 6 fireballs start the Hold & Spin for Mini, Minor, Major and the Grand.',
     help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Dragon 50 / 200 / 1,000, Koi 30 / 100 / 400, Lantern 25 / 80 / 300, Gold 20 / 60 / 200, Jade Turtle 15 / 50 / 150, A K 10 / 30 / 100, Q J 8 / 25 / 80.</li><li><b>Dragons land stacked</b> — a whole reel of dragons.</li><li><b>Dragon pearl WILD</b> (middle reels) stands in for everything except fireballs.</li><li><b>6+ fireballs</b> start the <b>HOLD &amp; SPIN</b>: fireballs lock, 3 spins, every new fireball resets to 3. Fireballs show cash or <b>MINI</b> (10x) / <b>MINOR</b> (25x); a <b>MAJOR</b> (100x) can land in the bonus; fill all 15 spots for the <b>GRAND</b> (1,000x).</li>' };
-GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg2.webp', big: 'BIG CATCH!', runner: 'art/x_mahi.webp', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 100, SQUID: 50, SHRIMP: 25, POPPER: 15, WORM: 10, STAR: 5, SHELL: 3, BAR: 2 },
+GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg2.webp', bgw: 'art/f_bgw.webp', big: 'BIG CATCH!', runner: 'art/x_mahi.webp', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 100, SQUID: 50, SHRIMP: 25, POPPER: 15, WORM: 10, STAR: 5, SHELL: 3, BAR: 2 },
     img: { BOAT: 'f_boat', REEL: 'f_reel', SONAR: 'f_sonar', CAP: 'f_cap', SQUID: 'f_squid', SHRIMP: 'f_shrimp', POPPER: 'f_popper', WORM: 'f_worm', STAR: 'f_star', SHELL: 'f_shell' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
     all: ['BOAT', 'REEL', 'SONAR', 'CAP', 'SQUID', 'SHRIMP', 'POPPER', 'WORM', 'STAR', 'SHELL', 'BAR', 'BAR', 'STAR', 'SHELL', 'WORM'], noExtra: true,
@@ -268,7 +268,8 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
 // ---------- join / buy-in / cash-out ----------
 function modal(html) { $('modal').innerHTML = `<div class="card">${html}</div>`; $('modal').className = 'show'; }
 const close = () => { $('modal').className = ''; };
-function showJoin() { modal(`<h2>Welcome to the Frontier Casino</h2><p>Pick a player name. You play with play money — no real money.</p><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><button class="gbtn" id="go">Start playing</button>`);
+function showJoin() { modal(`<h2>Welcome to the Frontier Casino</h2><p>Pick a player name. You play with play money — no real money.</p><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><button class="gbtn" id="go">Start playing</button><button class="xbtn" id="pinIn">Already playing on another device? Sign in with phone + PIN</button>`);
+  $('pinIn').onclick = showPinLogin;
   $('go').onclick = async () => { const name = $('nm').value.trim(); if (!name) return; const r = await api('/casino/join', { name, ref: localStorage.getItem('sg-ref') || undefined }); if (r.error) return alert(r.error); st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; setBal(0); $('who').textContent = r.player.name; showBuy('Buy in to get your play money.'); }; }
 function showBuy(why) { if (st.mode === 'cash') return showDeposit(why); modal(`<h2>Buy in</h2><p>${why || ''} Play money only: no purchase, no cash value. $5 minimum.</p><div class="buys">${st.buyins.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div>
     <div class="own"><span>$</span><input id="amt" inputmode="numeric" placeholder="Other amount" maxlength="4"><button class="gbtn" id="amtGo">Buy in</button></div><button class="xbtn" id="cx">Close</button>`);
@@ -276,8 +277,9 @@ function showBuy(why) { if (st.mode === 'cash') return showDeposit(why); modal(`
   $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = () => buy(+b.dataset.a)); $('amtGo').onclick = () => buy(Math.floor(+$('amt').value.replace(/[^0-9]/g, '')) * 100); $('cx').onclick = close; }
 function showCash() { if (!st.player) return; const p = st.player, net = p.balance + p.cashed - p.bought;
   modal(`<h2>${p.name}</h2><table><tr><td>Bought in</td><td>${fmt(p.bought)}</td></tr><tr><td>Cashed out</td><td>${fmt(p.cashed)}</td></tr><tr><td>Balance</td><td>${fmt(p.balance)}</td></tr><tr><td>Spins</td><td>${p.spins.toLocaleString('en-US')}</td></tr><tr><td><b>You are</b></td><td><b class="${net >= 0 ? 'up' : 'dn'}">${net >= 0 ? '+' : ''}${fmt(net)}</b></td></tr></table>
-    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button><button class="gbtn share" id="shr">&#127873; Share &amp; earn</button>${st.cfg.cash ? `<button class="gbtn cashb" id="tocash">&#36; Play for real cash (Texas)</button>` : ''}<button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
+    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button><button class="gbtn share" id="shr">&#127873; Share &amp; earn</button>${st.cfg.cash ? `<button class="gbtn cashb" id="tocash">&#36; Play for real cash (Texas)</button>` : ''}<button class="gbtn pinb" id="pinSet">&#128274; ${p.phone4 ? 'Phone + PIN set (&middot;&middot;' + p.phone4 + ') — change' : 'Set phone + PIN to play on other devices'}</button><button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
   if (st.mode === 'cash') return showCashAcct();
+  $('pinSet').onclick = () => showPinSet();
   $('shr').onclick = showShare;
   if ($('tocash')) $('tocash').onclick = () => localStorage.getItem('sg-tc') ? setMode('cash') : showCashJoin();
   $('co').onclick = async () => { const r = await api('/casino/cashout', { t: st.t }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance); showCash(); };
@@ -370,14 +372,14 @@ function lobbyMore() { $('more').innerHTML = MORE.map(([n, d, u, i], k) => `<a c
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/slots/sw.js', { scope: '/slots/' }).catch(() => {});
 if (LOBBY) { lobbyCards(); lobbyMore(); wireAccount(); loadMe(); } else {
 $('gtitle').classList.toggle('long', CFG.title.length > 12);
-document.title = CFG.title.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()); document.body.style.backgroundImage = `url(${CFG.bg})`; $('gtitle').textContent = CFG.title; $('gsub').textContent = CFG.sub;
+document.title = CFG.title.replace(/\b(\w)(\w*)/g, (m, a, b) => a + b.toLowerCase()); document.body.style.backgroundImage = `url(${CFG.bgw && innerWidth > innerHeight ? CFG.bgw : CFG.bg})`; $('gtitle').textContent = CFG.title; $('gsub').textContent = CFG.sub;
 // ---------- wire up ----------
 $('spin').onclick = () => { if (st.holdWait) { const f = st.holdWait; st.holdWait = null; f(); return; } spin(); }; $('minus').onclick = () => { if (st.busy) return; st.bi = Math.max(0, st.bi - 1); drawBet(); tone(500, 0.05); }; $('plus').onclick = () => { if (st.busy) return; st.bi = Math.min(st.bets.length - 1, st.bi + 1); drawBet(); tone(700, 0.05); };
 $('auto').onclick = () => { if (st.auto) { st.auto = 0; $('auto').textContent = 'AUTO'; return; } st.auto = 10; $('auto').textContent = 'AUTO 10'; if (!st.busy) { st.auto--; spin(); } };
 wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
 document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); document.body.classList.add('g-' + CFG.id); document.body.classList.add('hasjp', 'jp4'); drawJP(); { const pollJP = () => api('/casino/jackpots' + (st.mode === 'cash' ? '?mode=cash' : '')).then(j => j && j.jackpots && drawJP(j.jackpots)).catch(() => {}); pollJP(); setInterval(() => { if (!st.busy) pollJP(); }, 8000); }
-if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea"><i class="fish"></i><i class="fish f2"></i>' + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
+if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<div id="pt"></div>'); document.body.insertAdjacentHTML('afterbegin', '<div id="sea">' + [['red', 24, 26, 0], ['mahi', 52, 19, -7], ['trout', 70, 30, -15], ['red', 38, 34, -21], ['mahi', 84, 23, -4]].map(([k, top, dur, del], i) => `<i class="sfish" style="top:${top}%;animation-duration:${dur}s;animation-delay:${del}s;width:${[150, 190, 130, 110, 170][i]}px;background-image:url(art/x_${k}.webp)"></i>`).join('') + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
 buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
 
@@ -439,3 +441,20 @@ async function fishShow(fb, bet) { await banner('CAST THE LINES!', 'Hook the fis
     if (f.pot) await stampede(a, f.pot.toUpperCase() + ' JACKPOT!'); else sWin(a >= bet * 10); };
   await Promise.all(fb.fish.map(one)); await sleep(600);
   await banner('NICE CATCH!', fmt(fb.total), 'gold', 2000); d.classList.add('out'); await sleep(400); d.remove(); return fb.total; }
+
+// ---------- PHONE + PIN (Dec 11 2026, Steve: "need pin login to use on different devices") ----------
+// Play-money players set a phone + PIN from their account; on any other phone or computer they sign in with it and get the same account and balance.
+function showPinSet(cash) { const p = st.player || {};
+  modal(`<h2>Phone + PIN</h2><p>Use these to sign in to <b>${p.name || 'your account'}</b> on any other phone or computer. Same account, same balance.</p>
+    <input id="pp" inputmode="tel" placeholder="Phone number" autocomplete="tel" ${cash && p.phone4 ? 'disabled value="&middot;&middot;&middot;' + p.phone4 + '"' : ''}>${cash ? '<input id="po" inputmode="numeric" maxlength="6" type="password" placeholder="Current PIN">' : ''}
+    <input id="pn" inputmode="numeric" maxlength="6" type="password" placeholder="New PIN (4–6 digits)"><input id="pn2" inputmode="numeric" maxlength="6" type="password" placeholder="Type the PIN again">
+    <button class="gbtn" id="ps">Save</button><button class="xbtn" id="cx">Cancel</button>`);
+  $('cx').onclick = cash ? showCashAcct : showCash;
+  $('ps').onclick = async () => { const pin = $('pn').value.trim(); if (!/^\d{4,6}$/.test(pin)) return alert('PIN is 4 to 6 digits.'); if (pin !== $('pn2').value.trim()) return alert("The two PINs don't match.");
+    const r = await api('/casino/pin', { t: st.t, phone: cash ? undefined : $('pp').value, pin, old: cash ? $('po').value.trim() : undefined, ...(cash ? { phone: 'same' } : {}) });
+    if (r.error) return alert(r.error); st.player = r.player; alert('Saved. Sign in with your phone and this PIN on any other device.'); cash ? showCashAcct() : showCash(); }; }
+function showPinLogin() { modal(`<h2>Sign in</h2><p>The phone number and PIN you set on your other device.</p><input id="lp" inputmode="tel" placeholder="Phone number" autocomplete="tel"><input id="lk" inputmode="numeric" maxlength="6" type="password" placeholder="PIN">
+    <button class="gbtn" id="lg">Sign in</button><button class="xbtn" id="bk">Back</button>${st.cfg && st.cfg.cash ? '<p class="small">Real-cash player? Use <b>Play for real cash</b> &rarr; Sign in.</p>' : ''}`);
+  $('bk').onclick = showJoin;
+  $('lg').onclick = async () => { const r = await api('/casino/login', { phone: $('lp').value, pin: $('lk').value.trim() }); if (r.error) return alert(r.error);
+    st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; $('who').textContent = r.player.name; setBal(r.player.balance); close(); tone(880, 0.2, 'triangle'); }; }
