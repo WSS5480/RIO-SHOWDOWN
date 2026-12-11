@@ -1,3 +1,4 @@
+const FLARE = [0, 0, 0, 0]; let FPART = [], FLOOP = 0;
 // Stampede Gold — play-money video slot with a skill round. The server spins (payout set by the owner in My Apps);
 // this page only shows what the server decided. Our own name, art and code (Dec 10 2026).
 const API = location.hostname === 'localhost' || location.hostname.endsWith('.local') ? (window.__API || '') : 'https://games-server-g12o.onrender.com';
@@ -247,6 +248,7 @@ const cash = (v, bet, k) => fmt(Math.round(v * bet * k));
 function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.tag}"><b>${c.tag.toUpperCase()}</b></div>`;
   return `<div class="orb${c.kind === 'split' ? ' split' : ''}"><b>${cash(c.v, bet, k)}</b>${c.m > 1 ? `<u>${c.m}x</u>` : ''}${c.kind === 'split' ? '<i>SPLIT</i>' : ''}</div>`; }
 function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
+  if (sy && v.col != null && CFG.fire) sy.style.backgroundImage = `url(art/fk_coin${'pbrg'[v.col]}.webp)`; // colored firecracker coin = its string
   if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
 async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), N = NC * NR;
   if (h.zones) await fireIntro(h); else await fireball(N);
@@ -363,7 +365,7 @@ function showHelp() { modal(`<h2>How to play</h2><ul><li>1,024 ways: match symbo
 
 // ---------- CASH MODE (Texas only; owner switch in My Apps) ----------
 function setMode(m) { st.mode = m; localStorage.setItem('sg-mode', m); st.t = m === 'cash' ? localStorage.getItem('sg-tc') : localStorage.getItem('sg-t'); st.player = null; close(); paintMode(); loadMe(); }
-function paintMode() { document.body.classList.toggle('cashmode', st.mode === 'cash'); const c = $('bal') && $('bal').parentElement; if (c && c.firstChild.nodeType === 3) c.firstChild.textContent = st.mode === 'cash' ? 'CASH' : 'BALANCE';
+function paintMode() { document.body.classList.toggle('cashmode', st.mode === 'cash'); const c = $('bal') && $('bal').parentElement; if (c && c.firstChild.nodeType === 3) c.firstChild.textContent = st.mode === 'cash' ? 'CASH' : 'BALANCE'; if ($('vclab')) $('vclab').textContent = st.mode === 'cash' ? 'CASH' : 'CREDIT';
   const b = $('buyBtn'); if (b) b.textContent = st.mode === 'cash' ? 'ADD CASH' : 'BUY IN'; const lg = $('legal'); if (lg && st.mode === 'cash') lg.textContent = 'Real cash · Texas residents ' + (st.cfg.minAge || 21) + '+ only, inside Texas · every regular win: move the right reel to collect'; }
 function showCashJoin(signin) { const A = st.cfg.minAge || 21, code = localStorage.getItem('sg-join') || '';
   modal(signin ? `<h2>Sign in — cash</h2><p>Your phone number and PIN.</p><input id="cp" inputmode="tel" placeholder="Phone number" autocomplete="tel"><input id="pin" inputmode="numeric" maxlength="6" placeholder="PIN" type="password">
@@ -482,13 +484,27 @@ if (!LOBBY) { document.body.classList.add('dcab');
   $('gtitle').style.display = 'none'; $('gsub').style.display = 'none';
   $('logo').insertAdjacentHTML('beforeend', LOGO[CFG.id] ? `<img class="dlogo" src="${LOGO[CFG.id]}" alt="${CFG.title}">` : `<div class="dplate"><b>DRAGON</b><i>of the</i><b class="rio">RIO</b></div>`);
   if (MARK[CFG.id]) $('reels').insertAdjacentHTML('beforebegin', `<div class="dlines l">${MARK[CFG.id]}</div><div class="dlines r">${MARK[CFG.id]}</div>`);
+  // Dec 11 2026 (Steve: "i want the credit and bet to look just like this. menu button also for all of them. make a template that corrisponds to all games"):
+  // ONE cabinet panel for every game, like the real machine: MENU | CREDIT | WIN | BET | bet button, labels above dark boxes; SPIN under it.
   const bar = document.createElement('div'); bar.id = 'dbar';
-  bar.innerHTML = `<div class="dbet"><button class="rb" id="minus2">&minus;</button><div><small>TOTAL BET</small><b id="bet2">$1.00</b></div><button class="rb" id="plus2">+</button></div>
-    <div class="dwin"><small>TOTAL WIN</small><b id="win2">$0.00</b></div><div class="dspin"></div>`;
-  $('ctrl').parentNode.insertBefore(bar, $('ctrl')); bar.querySelector('.dspin').appendChild($('spin')); bar.querySelector('.dspin').appendChild($('auto'));
-  $('minus2').onclick = () => $('minus').click(); $('plus2').onclick = () => $('plus').click();
-  const mirror = (a, b) => new MutationObserver(() => { $(b).textContent = $(a).textContent; }).observe($(a), { childList: true, characterData: true, subtree: true });
-  mirror('bet', 'bet2'); mirror('win', 'win2'); setTimeout(() => { $('bet2').textContent = $('bet').textContent; }, 300); }
+  bar.innerHTML = `<div class="vrow"><button class="vbtn" id="vmenu">MENU</button>
+      <div class="vm"><small id="vclab">CREDIT</small><b id="bal2">$0.00</b></div>
+      <div class="vm"><small>WIN</small><b id="win2"></b></div>
+      <div class="vm"><small>BET</small><b id="bet2">$1.00</b></div>
+      <button class="vbtn vden" id="vbet"><b>BET</b><i>CHANGE</i></button></div>
+    <div class="dspin"></div>`;
+  $('ctrl').parentNode.insertBefore(bar, $('ctrl')); bar.querySelector('.dspin').appendChild($('auto')); bar.querySelector('.dspin').appendChild($('spin'));
+  const mirror = (a, b, f) => { const go = () => { const e = $(b); e.textContent = f ? f($(a).textContent) : $(a).textContent; e.style.fontSize = ''; let fs = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth + 1 && fs > 10) { fs -= 1; e.style.setProperty('font-size', fs + 'px', 'important'); } }; new MutationObserver(go).observe($(a), { childList: true, characterData: true, subtree: true }); setTimeout(go, 300); };
+  mirror('bet', 'bet2'); mirror('win', 'win2', t => /^\$0\.00$/.test(t) ? '' : t); mirror('bal', 'bal2');
+  $('vbet').onclick = showBetPick; $('vmenu').onclick = showMenu; }
+// bet picker: every bet as a big button, like the machine's denom screen
+function showBetPick() { if (st.busy) { msg('Change the bet when the spin is done'); return; } modal(`<h2>Choose your bet</h2><div class="bgrid">${st.bets.map((b, i) => `<button class="bpk${i === st.bi ? ' on' : ''}" data-i="${i}">${fmt(b)}</button>`).join('')}</div><button class="gbtn" id="cx">Done</button>`);
+  document.querySelectorAll('.bpk').forEach(b => b.onclick = () => { st.bi = +b.dataset.i; drawBet(); try { localStorage.setItem('sg-bi', st.bi); } catch (e) {} close(); }); $('cx').onclick = close; }
+// MENU: everything that used to sit along the top, in one place, same for every game
+function showMenu() { const it = (id, l) => `<button class="mni" data-m="${id}">${l}</button>`;
+  modal(`<h2>Menu</h2><div class="mnu">${it('lobby', '&#9664; Lobby')}${it('buy', st.mode === 'cash' ? 'Add money' : 'Buy in')}${it('acct', st.player ? 'My account / Cash out' : 'Sign in')}${it('help', 'How it pays')}${CFG.lines ? it('pays', 'Pays &amp; jackpots') : ''}${it('set', 'Sound &amp; settings')}${it('dl', 'Download app')}${it('ref', 'Refresh')}</div><button class="gbtn" id="cx">Close</button>`);
+  const act = { lobby: () => { location.href = './'; }, buy: () => $('buyBtn').click(), acct: () => $('acct').click(), help: showHelp, pays: () => { const b = $('ptBtn'); if (b) b.click(); }, set: showSettings, dl: showDownload, ref: () => location.reload() };
+  document.querySelectorAll('.mni').forEach(b => b.onclick = () => { close(); setTimeout(act[b.dataset.m], 30); }); $('cx').onclick = close; }
 
 // ---------- RIO LINK JACKPOT WHEEL (any game, Dec 11 2026) ----------
 const LSEG = ['mini', 'minor', 'mini', 'major', 'mini', 'minor', 'mini', 'grand', 'mini', 'minor', 'mini', 'major', 'mini', 'minor', 'mini', 'minor'];
@@ -571,11 +587,11 @@ function showPinLogin() { modal(`<h2>Sign in</h2><p>The phone number and PIN you
 const FSTR = [['triple', 'TRIPLE', '#b44bff', 'hue-rotate(260deg) saturate(1.3)'], ['boost', 'BOOST', '#3aa0ff', 'hue-rotate(200deg) saturate(1.4)'], ['double', 'DOUBLE', '#ff3a3a', 'none'], ['extra', 'EXTRA', '#2fe05a', 'hue-rotate(110deg) saturate(1.3)']];
 let FFILL = [0, 0, 0, 0], FFULL = 22;
 function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.createElement('div'); d.id = 'fstr';
-  d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><div class="fsv"></div><div class="fspk"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>`).join('');
+  d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><img class="fdh" src="art/fk_dragon.webp" alt=""><div class="fsv"></div><div class="fspk"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>`).join('');
   // always-burning fire (Dec 11 2026, Steve: "no fire...."): a row of flames along the base of the strings and flames up both sides of the cabinet
-  d.insertAdjacentHTML('afterbegin', '<div class="fflames">' + Array.from({ length: 16 }, (_, i) => `<i style="left:${3 + i * 6.1}%;animation-delay:-${(i * 0.137) % 0.9}s;--h:${0.7 + ((i * 37) % 10) / 20}"></i>`).join('') + '</div>');
+  d.insertAdjacentHTML('afterbegin', '<canvas id="fcv"></canvas>'); // real particle fire under and on the strings
   const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R);
-  ['l', 'r'].forEach(side => cab.insertAdjacentHTML('beforeend', `<div class="fside ${side}">${Array.from({ length: 7 }, (_, i) => `<i style="top:${8 + i * 13}%;animation-delay:-${(i * 0.21) % 0.9}s"></i>`).join('')}</div>`)); paintStrings(); }
+  paintStrings(); fireLoop(); }
 function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = crackerSVG(x[2], f, i); }); }
 // a sharp firecracker string drawn in vector (Dec 11 2026, Steve: "Need better view of firecrackers and fire"): pairs of red-paper crackers
 // on a gold cord; the lit part (from the bottom up) glows in the string's color, the rest is dark; a full string throws sparks and flame
@@ -597,7 +613,7 @@ async function fireShots(fi) { FFULL = fi.full || FFULL; if (!fi.shots || !fi.sh
 function fly(a, b, color, delay) { setTimeout(() => { const d = document.createElement('div'); d.className = 'fwk'; d.style.background = color; d.style.boxShadow = `0 0 10px 4px ${color}`; document.body.appendChild(d);
     const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height * 0.75, mx = (x0 + x1) / 2 + (Math.random() - 0.5) * 80, my = Math.min(y0, y1) - 60;
     const pts = []; for (let t = 0; t <= 1.0001; t += 0.05) { const u = 1 - t; pts.push({ transform: `translate(${u * u * x0 + 2 * u * t * mx + t * t * x1 - 5}px, ${u * u * y0 + 2 * u * t * my + t * t * y1 - 5}px)` }); }
-    I_whistle(); d.animate(pts, { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { d.remove(); burstAt({ left: x1 - 4, top: y1 - 4, width: 8, height: 8 }, color, 14); }); }, delay); }
+    I_whistle(); d.animate(pts, { duration: 650, easing: 'ease-in', fill: 'forwards' }).finished.then(() => { d.remove(); burstAt({ left: x1 - 4, top: y1 - 4, width: 8, height: 8 }, color, 14); const k = FSTR.findIndex(x => x[2] === color); if (k >= 0) FLARE[k] = 1; }); }, delay); }
 function I_whistle() { try { if (PREF.sfx) { const a = ac(), t = a.currentTime; I.sweep(1600, 3200, t, 0.015, 0.5, 'sine'); } } catch (e) {} }
 // fireworks: particle bursts on a full-screen canvas (shared by bursts, the bonus intro and big wins)
 let FWC = null, FWP = [], FWR = 0;
@@ -637,3 +653,22 @@ async function showDownload() { if (DLP) { DLP.prompt(); try { await DLP.userCho
   addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientY > innerHeight * 0.3 || (e.target.closest && e.target.closest('#reels, #modal.show, #fsh, #wh, input, button, a')) || (document.scrollingElement || document.body).scrollTop > 0 || st.busy) { y0 = null; return; } y0 = t.clientY; dy = 0; }, { passive: true });
   addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { const k = Math.min(1, dy / 110); ind.style.transform = `translateX(-50%) translateY(${Math.min(dy, 120) - 50}px) rotate(${dy * 3}deg)`; ind.style.opacity = k; ind.classList.toggle('go', dy > 110); } }, { passive: true });
   addEventListener('touchend', () => { if (y0 == null) return; if (dy > 110) { ind.classList.add('spin'); setTimeout(() => location.reload(), 250); } else { ind.style.opacity = 0; ind.style.transform = 'translateX(-50%) translateY(-50px)'; } y0 = null; }, { passive: true }); })();
+
+// ---------- burning firecracker strings (Dec 11 2026, Steve: "the fire crackers are on fire as they get sent coins of their color") ----------
+// particle fire on a canvas behind the strings: every string burns at its base, more as it fills, roaring when ACTIVE; each coin that
+// reaches a string makes it flare up the lit crackers. Plain additive particles (looks like real flame, unlike CSS shapes).
+function fireLoop() { if (FLOOP) return; const cv = $('fcv'); if (!cv) return; const g = cv.getContext('2d');
+  const tick = () => { FLOOP = requestAnimationFrame(tick); if (document.hidden) return; const box = $('fstr'); if (!box) return; const W = box.clientWidth, H = box.clientHeight + 30, dpr = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const t = e.querySelector('.fst'), br = box.getBoundingClientRect(), r = t.getBoundingClientRect();
+      const cx = r.left - br.left + r.width / 2, bottom = r.bottom - br.top, top = r.top - br.top + 14, f = Math.min(1, FFILL[i] / FFULL), act = f >= 1, flare = FLARE[i];
+      const n = Math.round((act ? 5 : 1 + f * 2.5) + flare * 6);
+      for (let k = 0; k < n; k++) { const up = Math.random() < 0.35 + flare * 0.4 ? Math.random() : 0, y = bottom - up * (bottom - top) * Math.max(f, flare * 0.6);
+        FPART.push({ x: cx + (Math.random() - 0.5) * r.width * (up ? 0.55 : 0.8), y, vx: (Math.random() - 0.5) * 0.4, vy: -(0.7 + Math.random() * (act ? 1.8 : 1.1)), life: 1, dec: 0.022 + Math.random() * 0.03, s: (act ? 9 : 6) + Math.random() * 6 + flare * 4, hue: x[2] }); }
+      FLARE[i] = Math.max(0, flare - 0.025); });
+    FPART = FPART.filter(p => p.life > 0); if (FPART.length > 900) FPART.splice(0, FPART.length - 900);
+    for (const p of FPART) { p.x += p.vx; p.y += p.vy; p.vy *= 0.985; p.life -= p.dec; const L = Math.max(0, p.life), rad = p.s * (0.4 + L * 0.8);
+      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad); gr.addColorStop(0, `rgba(255,255,220,${0.55 * L})`); gr.addColorStop(0.35, `rgba(255,${140 + 80 * L | 0},0,${0.45 * L})`); gr.addColorStop(1, 'rgba(255,40,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill(); } };
+  tick(); }

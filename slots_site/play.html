@@ -402,6 +402,31 @@
   #ptr { position: fixed; left: 50%; top: 6px; z-index: 30; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 22px system-ui; color: #4a2205; background: linear-gradient(#ffd56b, #e09412); box-shadow: 0 4px 12px rgba(0,0,0,.5); opacity: 0; transform: translateX(-50%) translateY(-50px); pointer-events: none; }
   #ptr.go { background: linear-gradient(#b8ff9a, #2fb81a); } #ptr.spin { animation: ptrspin .5s linear infinite; } @keyframes ptrspin { to { transform: translateX(-50%) translateY(70px) rotate(360deg); } }
   ol.dl { text-align: left; margin: 8px 0 10px; padding-left: 22px; line-height: 1.5; font-size: 16px; }
+  /* particle fire canvas for the strings (replaces the CSS flame shapes) */
+  #fcv { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% + 30px); pointer-events: none; z-index: 2; }
+  .fflames, .fside { display: none !important; }
+  .fdh { position: absolute; left: 50%; top: -6px; width: 34px; height: 34px; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .fs.act .fdh { animation: fsflick .18s infinite alternate; }
+  body.g-fire .sym.img.coinc { background-size: contain; }
+  body.g-fire .cvl { top: 80%; font-size: clamp(9px, 2.8vw, 13px); }
+  /* ===== Shared cabinet panel template, every game (Dec 11 2026, from Steve's machine photo) ===== */
+  body.dcab #top { display: none; } body.dcab #lob { display: none; }
+  body.dcab #dbar { display: flex !important; flex-direction: column; gap: 6px; padding: 6px 6px 8px; }
+  body.dcab .vrow { display: grid; grid-template-columns: auto 1.25fr 1fr 1fr auto; gap: 5px; align-items: end; }
+  body.dcab .vm { text-align: center; min-width: 0; }
+  body.dcab #dbar .vm small { display: block; font: 900 10px system-ui !important; letter-spacing: 1px; color: #fff !important; text-shadow: 0 1px 2px #000; margin-bottom: 2px; }
+  body.dcab #dbar .vm b { display: flex; align-items: center; justify-content: center; height: 34px; padding: 0 4px; border-radius: 6px; background: linear-gradient(#1a1a1a, #000); border: 2px solid #8a8a8a; box-shadow: inset 0 2px 6px rgba(0,0,0,.9), 0 0 0 1px #000; font: 900 clamp(15px, 4.6vw, 22px) system-ui !important; color: #fff !important; white-space: nowrap; overflow: hidden; text-overflow: clip; letter-spacing: .5px; }
+  body.dcab .vbtn { height: 40px; min-width: 52px; padding: 0 6px; border-radius: 9px; border: 2px solid #fff6b0; background: linear-gradient(#fff38a, #ffd21a 45%, #c88a00); color: #2a1600; font: 900 13px system-ui; box-shadow: 0 3px 0 #6a4400, 0 0 10px rgba(255,210,40,.5); cursor: pointer; }
+  body.dcab .vbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #6a4400; }
+  body.dcab .vden { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  body.dcab #dbar .vden b { font: 900 15px system-ui; color: #2a1600; text-shadow: 0 1px 0 #fff6b0; } body.dcab .vden i { font: 800 7px system-ui; font-style: normal; letter-spacing: .5px; }
+  body.dcab .dspin { display: grid !important; grid-template-columns: 1fr 3fr; gap: 6px; flex-direction: row; }
+  body.dcab .dspin #auto { height: 54px; font-size: 13px; }
+  body.dcab .dspin #spin { height: 54px; }
+  .bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+  .bpk { padding: 10px 2px; border-radius: 9px; border: 2px solid #c89018; background: #1a0e04; color: #fff; font: 800 15px system-ui; }
+  .bpk.on { background: linear-gradient(#fff38a, #ffd21a 45%, #c88a00); color: #2a1600; border-color: #fff6b0; }
+  .mnu { display: grid; gap: 7px; margin: 10px 0; } .mni { padding: 13px; border-radius: 10px; border: 2px solid #c89018; background: #1a0e04; color: #ffe9a0; font: 800 16px system-ui; text-align: left; }
 </style></head>
 <body>
 <div id="app">
