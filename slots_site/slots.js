@@ -120,6 +120,23 @@ async function stampede(amount, title) { const s = $('stampede'); s.innerHTML = 
   const h = document.createElement('div'); h.className = 'bigwin'; h.innerHTML = `<h1>${title || CFG.big}</h1><b id="bigAmt">0</b>`; s.appendChild(h); sWin(true);
   await rollTo($('bigAmt'), 0, amount, 2600); await sleep(1400); s.className = ''; s.innerHTML = ''; }
 
+
+// ---------- BIG WIN / MEGA WIN / EPIC WIN stages (Dec 10 2026, Steve picked option 2) ----------
+// The counter climbs and the title steps up as it passes 10x, 25x and 50x the bet; coins pour harder at each stage. Tap to skip.
+const STAGES = [[10, 'BIG WIN', 'st1'], [25, 'MEGA WIN', 'st2'], [50, 'EPIC WIN', 'st3']];
+function winStages(amount, bet) { return new Promise(res => { const top = STAGES.filter(x => amount >= x[0] * bet); if (!top.length) return res();
+  const s = $('stampede'); s.innerHTML = ''; s.className = 'show stages'; sRumble();
+  for (let i = 0; i < 8; i++) { const b = document.createElement('div'); b.className = 'runner'; b.style.backgroundImage = `url(${CFG.runner})`; b.style.top = (20 + Math.random() * 60) + '%'; b.style.animationDelay = (Math.random() * 2) + 's'; b.style.animationDuration = (1.8 + Math.random()) + 's'; b.style.setProperty('--s', 0.5 + Math.random() * 0.5); s.appendChild(b); }
+  const h = document.createElement('div'); h.className = 'bigwin'; h.innerHTML = `<div class="rays"></div><h1 id="stT">${top[0][1]}</h1><b id="bigAmt">${fmt(0)}</b><small>tap to skip</small>`; s.appendChild(h);
+  let stage = 0, done = false, rate = 3; const t0 = performance.now(), per = 2300, dur = per * top.length, ease = k => 1 - Math.pow(1 - k, 2);
+  const rain = setInterval(() => { for (let i = 0; i < rate; i++) { const c = document.createElement('div'); c.className = 'gold'; c.style.left = Math.random() * 100 + '%'; c.style.animationDuration = (1.2 + Math.random()) + 's'; c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); s.appendChild(c); setTimeout(() => c.remove(), 2400); } }, 90);
+  const setStage = i => { stage = i; const [x, name, cls] = top[i]; $('stT').textContent = name; h.className = 'bigwin ' + cls + ' pop'; void h.offsetWidth; h.className = 'bigwin ' + cls; rate = 3 + i * 4; sWin(true); tone(330 * (i + 2), 0.5, 'triangle', 0.06); noise(0.6, 0.2, 2000); };
+  setStage(0);
+  const tick = now => { if (done) return; const k = Math.min(1, (now - t0) / dur), v = amount * ease(k); $('bigAmt').textContent = fmt(v); if (Math.random() < 0.5) sTick();
+    for (let i = stage + 1; i < top.length; i++) if (v >= top[i][0] * bet) setStage(i); if (k < 1) requestAnimationFrame(tick); else finish(); };
+  const finish = () => { if (done) return; done = true; $('bigAmt').textContent = fmt(amount); if (stage < top.length - 1) setStage(top.length - 1); h.classList.add('final');
+    setTimeout(() => { clearInterval(rain); s.className = ''; s.innerHTML = ''; res(); }, 1800); };
+  s.onclick = finish; requestAnimationFrame(tick); }); }
 // ---------- skill round: "Move the wheel" ----------
 // After some spins, nudging ONE reel one step up or down makes a bigger win. The player has 30 s to find it; wrong moves spring
 // back and can be tried again; the next spin waits until it's found or the time runs out (Steve, Dec 10 2026).
@@ -230,9 +247,9 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
     $('fgc').textContent = ''; $('cab').classList.remove('free'); tallWilds([]); total += ft; setBal(st.shown + ft); if (ft < bet * 15) await banner('FREE GAMES WON', fmt(ft), 'gold', 2000); }
   if (r.jackpots) drawJP(r.jackpots);
   for (const j of r.jackWins || []) { j.cells.forEach(([c, rr]) => cellEl(c, rr).classList.add('hit')); await stampede(j.amount, j.pot.toUpperCase() + ' JACKPOT!'); }
-  if (total >= bet * 15 && !(r.jackWins && r.jackWins.length)) await stampede(total);
+  if (total >= bet * 10 && !(r.jackWins && r.jackWins.length)) await winStages(total, bet);
   if (r.skill) { await sleep(400); const s = await nudgeRound(r.base, r.skill.secs || 30, r.skill.reel == null ? 0 : r.skill.reel);
-    if (s && s.hit) { await showWins({ wins: s.wins || [] }, `You moved the reel! You win <b>${fmt(s.win)}</b>`); sWin(s.win >= bet * 5); await rollTo($('win'), total, total + s.win, Math.min(1800, 400 + s.win / bet * 120)); total += s.win; setBal(st.shown + s.win); if (s.win >= bet * 15) await stampede(s.win); }
+    if (s && s.hit) { await showWins({ wins: s.wins || [] }, `You moved the reel! You win <b>${fmt(s.win)}</b>`); sWin(s.win >= bet * 5); await rollTo($('win'), total, total + s.win, Math.min(1800, 400 + s.win / bet * 120)); total += s.win; setBal(st.shown + s.win); if (s.win >= bet * 10) await winStages(s.win, bet); }
     else if (s) { tone(200, 0.3, 'sawtooth', 0.04); msg(`Time's up. ${s.moves ? `Reel ${s.moves[0][0] + 1} ${s.moves[0][1]} was worth <b>${fmt(s.gain)}</b>` : ''}`); }
     if (s && s.player) r.player = s.player; }
   st.player = r.player; setBal(r.player.balance); st.busy = false; $('spin').classList.remove('on');

@@ -235,6 +235,24 @@
   body.cashmode .chip:first-child { border-color: #7dffa0; background: linear-gradient(#0e3a1c, #04180a); color: #7dffa0; } body.cashmode #buyBtn { background: linear-gradient(#7dffa0, #1fa84a); color: #053a14; border-color: #d0ffd8; }
 
   .gbtn.share { background: linear-gradient(#ffd0f0, #d0409a) !important; color: #3a0420 !important; border-color: #ffe0f4 !important; }
+
+  /* Big / Mega / Epic win stages */
+  #stampede.stages { cursor: pointer; }
+  #stampede.stages .bigwin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+  #stampede.stages .bigwin h1 { margin: 0; font: 900 clamp(46px, 15vw, 96px) Georgia, serif; line-height: .95; letter-spacing: 2px; background: linear-gradient(#fffbe0, #ffd24a 40%, #e07a00 60%, #fff0a0); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 5px 0 #5a2a05) drop-shadow(0 0 22px rgba(255,170,40,.9)); position: relative; z-index: 2; }
+  #stampede.stages .bigwin b { position: relative; z-index: 2; margin-top: 10px; font: 900 clamp(36px, 12vw, 70px) system-ui; color: #fff; text-shadow: 0 0 18px #ffb000, 0 4px 0 #6a2a00; font-variant-numeric: tabular-nums; }
+  #stampede.stages .bigwin small { position: relative; z-index: 2; margin-top: 14px; font: 700 12px system-ui; color: rgba(255,255,255,.6); }
+  #stampede.stages .rays { position: absolute; width: 170vmax; height: 170vmax; border-radius: 50%; background: repeating-conic-gradient(rgba(255,210,80,.22) 0 8deg, transparent 8deg 20deg); animation: spinf 9s linear infinite; z-index: 1; -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); }
+  #stampede.stages .bigwin.pop h1 { animation: stpop .6s cubic-bezier(.2,1.8,.4,1); } @keyframes stpop { from { transform: scale(2.6); opacity: 0; filter: brightness(3); } }
+  #stampede.stages .bigwin.st2 h1 { background: linear-gradient(#ffffff, #9ff0ff 40%, #1a8ae0 60%, #e0fbff); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 5px 0 #062a50) drop-shadow(0 0 26px rgba(90,200,255,1)); }
+  #stampede.stages .bigwin.st2 .rays { background: repeating-conic-gradient(rgba(120,210,255,.25) 0 8deg, transparent 8deg 20deg); }
+  #stampede.stages .bigwin.st3 h1 { background: linear-gradient(#fff0ff, #ff9ae0 35%, #a01aff 60%, #ffe0a0); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 5px 0 #3a0650) drop-shadow(0 0 30px rgba(220,90,255,1)); animation: epic .4s infinite alternate; }
+  #stampede.stages .bigwin.st3 .rays { background: repeating-conic-gradient(rgba(230,120,255,.28) 0 8deg, rgba(255,210,80,.18) 8deg 14deg, transparent 14deg 20deg); animation-duration: 4s; }
+  @keyframes epic { to { transform: scale(1.06) rotate(-1.5deg); } }
+  #stampede.stages .bigwin.final b { animation: hit .3s infinite alternate; }
+  #stampede.stages .gold { animation-name: coinfall; animation-timing-function: linear; animation-iteration-count: 1; }
+  @keyframes coinfall { from { transform: translateY(-12vh) rotate(0); } to { transform: translateY(112vh) rotate(var(--r, 360deg)); } }
 </style></head>
 <body>
 <div id="app">

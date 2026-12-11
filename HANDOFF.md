@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 10 2026 11:40 PM — BIG WIN / MEGA WIN / EPIC WIN stages (winStages in slots.js; Steve picked option 2): at 10x/25x/50x the bet the counter climbs, the title steps up (gold, then blue, then purple), light rays spin and coins pour harder each stage; tap to skip. Replaces the old 15x stampede show for regular and skill wins (jackpots still use stampede()).
 - Dec 10 2026 11:30 PM — Deposit screen: one "Copy code & open Cash App" button (copies the DP- code, opens cash.app/$TAG/amount at the top level so the app hands off), plus Copy code / Copy $tag fallbacks and a warning when the casino Cash App is not set.
 - Dec 10 2026 11:20 PM — Slots: "Share & earn" button in the player menu (play and cash) shows the player code, link, Share (phone share sheet) / Copy link, friends joined and earned; ?ref=CODE links are remembered and sent with play sign-up.
 - Dec 10 2026 10:55 PM — Slots cash sign-up: QR/link ?join=CODE fills the sign-up code; form = code, name, phone, Cash App $cashtag, PIN, first deposit amount, 21+/Texas boxes, GPS; after sign-up the send-money screen shows the DP- code; sign-in = phone + PIN; payout goes only to the account Cash App (no tag field).
