@@ -191,7 +191,7 @@ async function showWins(res, label) { drawLines((res.wins || []).concat((res.jac
   if (res.scat) lines.push(`${res.coins} ${CFG.scat} = <b>${fmt(res.scat)}</b>`); msg((label ? label + '<br>' : '') + lines.join('<br>')); }
 
 // ---------- overlays ----------
-function banner(h, sub, cls, ms) { const b = $('banner'); b.className = 'show ' + (cls || ''); b.innerHTML = `<h2>${h}</h2>${sub ? `<p>${sub}</p>` : ''}`; return sleep(ms || 1800).then(() => { b.className = ''; }); }
+function banner(h, sub, cls, ms) { const b = $('banner'); b.className = 'show ' + (cls === 'gold' ? 'bgold' : (cls || '')); /* 'gold' is the falling-coin class (26px wide), so the banner uses bgold (Dec 11 2026: banner was off the screen) */ b.innerHTML = `<h2>${h}</h2>${sub ? `<p>${sub}</p>` : ''}`; return sleep(ms || 1800).then(() => { b.className = ''; }); }
 async function stampede(amount, title) { const s = $('stampede'); s.innerHTML = ''; s.className = 'show'; sRumble();
   for (let i = 0; i < 14; i++) { const b = document.createElement('div'); b.className = 'runner'; b.style.backgroundImage = `url(${CFG.runner})`; b.style.top = (18 + Math.random() * 64) + '%'; b.style.animationDelay = (Math.random() * 1.6) + 's'; b.style.animationDuration = (1.6 + Math.random() * 0.8) + 's'; b.style.setProperty('--s', 0.6 + Math.random() * 0.6); s.appendChild(b); }
   for (let i = 0; i < 40; i++) { const c = document.createElement('div'); c.className = 'gold'; c.style.left = Math.random() * 100 + '%'; c.style.animationDelay = (Math.random() * 2) + 's'; s.appendChild(c); }
@@ -573,9 +573,17 @@ function showPinLogin() { modal(`<h2>Sign in</h2><p>The phone number and PIN you
 const FSTR = [['triple', 'TRIPLE', '#b44bff', 'hue-rotate(260deg) saturate(1.3)'], ['boost', 'BOOST', '#3aa0ff', 'hue-rotate(200deg) saturate(1.4)'], ['double', 'DOUBLE', '#ff3a3a', 'none'], ['extra', 'EXTRA', '#2fe05a', 'hue-rotate(110deg) saturate(1.3)']];
 let FFILL = [0, 0, 0, 0], FFULL = 22;
 function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.createElement('div'); d.id = 'fstr';
-  d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><div class="fsi" style="background-image:url(art/fk_str.webp);filter:${f}"></div><div class="fsg" style="background-image:url(art/fk_str.webp);filter:${f}"></div></div></div>`).join('');
+  d.innerHTML = FSTR.map(([k, l, c, f], i) => `<div class="fs" id="fs${i}" style="--c:${c}"><div class="fsl">${l}<i>ACTIVE</i></div><div class="fst"><div class="fsv"></div><div class="fspk"><b></b><b></b><b></b><b></b><b></b><b></b></div></div></div>`).join('');
   const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R); paintStrings(); }
-function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); }); }
+function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = crackerSVG(x[2], f, i); }); }
+// a sharp firecracker string drawn in vector (Dec 11 2026, Steve: "Need better view of firecrackers and fire"): pairs of red-paper crackers
+// on a gold cord; the lit part (from the bottom up) glows in the string's color, the rest is dark; a full string throws sparks and flame
+function crackerSVG(col, f, n) { const N = 9, lit = Math.round(f * N), g = 'g' + n; let r = '';
+  for (let i = 0; i < N; i++) { const y = 30 + i * 20, on = i >= N - lit, fill = on ? `url(#${g}b)` : `url(#${g}d)`, cap = on ? '#ffe28a' : '#6a5a3a';
+    for (const [x, a] of [[25, -26], [55, 26]]) r += `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-15" y="-6.5" width="30" height="13" rx="3.5" fill="${fill}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><rect x="${a < 0 ? -15 : 11}" y="-6.5" width="4" height="13" rx="1" fill="${cap}"/><rect x="-13" y="-3.5" width="24" height="2" rx="1" fill="rgba(255,255,255,${on ? 0.5 : 0.12})"/></g>`; }
+  return `<svg viewBox="0 0 80 218" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col}"/><stop offset="1" stop-color="#3a0010"/></linearGradient>
+    <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6a78"/><stop offset=".35" stop-color="#3a2a40"/><stop offset="1" stop-color="#15101a"/></linearGradient></defs>
+    <line x1="40" y1="16" x2="40" y2="212" stroke="#e8b44a" stroke-width="3"/>${r}<circle cx="40" cy="13" r="9" fill="#ffcf4a" stroke="#8a5a08" stroke-width="2"/><circle cx="40" cy="13" r="4" fill="${col}"/></svg>`; }
 // a firework flies from each coin that launched to its string
 async function fireShots(fi) { FFULL = fi.full || FFULL; if (!fi.shots || !fi.shots.length) { FFILL = fi.fill.slice(); paintStrings(); return; }
   const start = FFILL.slice(); fi.shots.forEach(sh => { start[sh.to] = Math.max(0, start[sh.to] - 0); });
