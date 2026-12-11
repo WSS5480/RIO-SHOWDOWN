@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 12:40 AM — "Not a cash account" on Add cash: cash money calls (/casino/cash/deposit|payout|mine) now always send the cash token (sg-tc) and GPS; a failed /casino/config no longer drops the player to play mode. Send screen says when a deposit is already waiting.
 - Dec 11 2026 12:25 AM — Still opened the Cash App home on her iPhone. The Cash App navigation now waits 1.6 s after the tap (so the tap gesture has expired) before location.href, aiming for Safari to load the cash.app pay page with the amount instead of handing off to the app.
 - Dec 11 2026 12:15 AM — Cash App deposit button now copies the code, waits for a server round trip, then sets location.href = cash.app/$tag/amount — the same way the karaoke move-up/tip buttons do it (Steve: "we nailed it before" in WSS5480/Karaoke index.html send()). A direct <a> tap opened the Cash App home screen without the amount.
 - Dec 11 2026 12:05 AM — Steve: tapping Open Cash App on a player phone opened Cash App to its normal home screen (Cash App does not always honor the amount in the link). Deposit screen now lists the 3 steps with Copy buttons: amount, casino $cashtag, DP- code for the note; the button stays. Pending deposits in the player cash menu reopen this screen ("send now").

@@ -229,7 +229,8 @@ function wheelShow(w, bet) { return new Promise(res => { const n = WSEG.length, 
 // cash mode: every cash request carries the phone's GPS position (the server only allows Texas)
 function getGeo(force) { return new Promise(res => { if (!force && st.geo && Date.now() - st.geo.at < 5 * 60000) return res(st.geo);
   if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => { st.geo = { lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() }; res(st.geo); }, () => res(null), { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }); }); }
-async function api(path, body) { if (body && st.mode === 'cash') { const g = await getGeo(); body = Object.assign({}, body, g ? { lat: g.lat, lng: g.lng } : {}); } const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
+async function api(path, body) { if (body && /^\/casino\/cash\/(deposit|payout|mine)/.test(path) && localStorage.getItem('sg-tc')) body = Object.assign({}, body, { t: localStorage.getItem('sg-tc') }); // cash money calls always use the cash account
+  if (body && (st.mode === 'cash' || /^\/casino\/cash\//.test(path))) { const g = await getGeo(); body = Object.assign({}, body, g ? { lat: g.lat, lng: g.lng } : {}); } const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
 async function spin() { if (st.busy) return; try { await spinInner(); } catch (e) { console.error(e); msg('Something went wrong — try again.'); } finally { if (!st.skillOpen) { st.busy = false; $('spin').classList.remove('on'); } } }
 async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) return showJoin(); if (st.player.balance < bet) return showBuy('Not enough money for that bet.');
@@ -308,7 +309,7 @@ function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
     sendScreen(r); }); }
 function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt = fmt(r.row.amount), dollars = (r.row.amount / 100).toFixed(2);
   const row = (k, label, val, copyVal) => `<div class="payrow"><small>${k}. ${label}</small><b>${val}</b><button class="xbtn" data-cp="${copyVal}">Copy</button></div>`;
-  modal(`<h2>${first ? 'Open your account: ' : ''}send ${amt}</h2><p>In Cash App${me ? ` (your <b>$${me}</b>)` : ''} tap <b>$</b>, then:</p>
+  modal(`<h2>${first ? 'Open your account: ' : ''}send ${amt}</h2>${r.again ? `<p style="color:#ffd24a"><b>You already have a deposit waiting.</b> Send this one first; after the casino confirms it you can add more.</p>` : ''}<p>In Cash App${me ? ` (your <b>$${me}</b>)` : ''} tap <b>$</b>, then:</p>
     ${row(1, 'Type the amount', amt, dollars)}${row(2, 'Tap Pay, send to', '$' + (r.ownerTag || '?'), '$' + (r.ownerTag || ''))}${row(3, 'Put this in the "For" note', r.row.code, r.row.code)}
     ${r.link ? `<button class="gbtn cashb" id="oca">Copy code &amp; open Cash App</button>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}
     <p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Send exactly ${amt} from this same Cash App. Payouts only go back to it.</p><button class="xbtn" id="cx">Done</button>`);
@@ -341,7 +342,7 @@ function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
 const JOIN = new URLSearchParams(location.search).get('join'); if (JOIN) localStorage.setItem('sg-join', JOIN.toUpperCase().slice(0, 6));
 { const R = new URLSearchParams(location.search).get('ref'); if (R) localStorage.setItem('sg-ref', R.toUpperCase().slice(0, 6)); }
-async function loadMe() { if (!st.cfgLoaded) { st.cfgLoaded = true; api('/casino/config').then(c => { st.cfg = c || {}; if (!st.cfg.cash && st.mode === 'cash') setMode('play'); paintMode(); if (JOIN && st.cfg.cash && st.mode !== 'cash') showCashJoin(); else if (JOIN && !st.player) showJoin(); }); } paintMode();
+async function loadMe() { if (!st.cfgLoaded) { st.cfgLoaded = true; api('/casino/config').then(c => { st.cfg = c || {}; if (st.cfg.cash === false && st.mode === 'cash') setMode('play'); paintMode(); if (JOIN && st.cfg.cash && st.mode !== 'cash') showCashJoin(); else if (JOIN && !st.player) showJoin(); }); } paintMode();
   if (st.t) { const r = await api('/casino/me?t=' + encodeURIComponent(st.t)); if (r.player) { st.player = r.player; st.bets = r.bets || st.bets; st.buyins = r.buyins || st.buyins; st.bi = Math.min(st.bi, st.bets.length - 1); if (!LOBBY) drawBet(); st.skillSecs = r.skillSecs || 30; setBal(r.player.balance); $('who').textContent = r.player.name; if (r.player.balance < 25 && !JOIN) showBuy('Out of money.'); return; } }
   if (st.mode === 'cash') return showCashJoin(true); if (JOIN) return; showJoin(); }
 // the app holds every game: casino games in this lobby, the others open full screen inside it (works in the installed app)
