@@ -398,6 +398,10 @@
   .fside { position: absolute; top: 18%; bottom: 10%; width: 26px; pointer-events: none; z-index: 2; } .fside.l { left: -12px; } .fside.r { right: -12px; }
   .fside i { left: 0; bottom: auto; height: 40px; }
   .fs .fspk { display: block; opacity: .55; transform: scale(.6); } .fs.act .fspk { opacity: 1; transform: scale(1.25); }
+  /* pull-down refresh + download (Dec 11 2026) */
+  #ptr { position: fixed; left: 50%; top: 6px; z-index: 30; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 22px system-ui; color: #4a2205; background: linear-gradient(#ffd56b, #e09412); box-shadow: 0 4px 12px rgba(0,0,0,.5); opacity: 0; transform: translateX(-50%) translateY(-50px); pointer-events: none; }
+  #ptr.go { background: linear-gradient(#b8ff9a, #2fb81a); } #ptr.spin { animation: ptrspin .5s linear infinite; } @keyframes ptrspin { to { transform: translateX(-50%) translateY(70px) rotate(360deg); } }
+  ol.dl { text-align: left; margin: 8px 0 10px; padding-left: 22px; line-height: 1.5; font-size: 16px; }
 </style></head>
 <body>
 <div id="app">

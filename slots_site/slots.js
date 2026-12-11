@@ -128,7 +128,7 @@ function music(on) { clearInterval(mIv); mIv = null; if (!on || !PREF.music) ret
 document.addEventListener('visibilitychange', () => { if (document.hidden) music(false); else if (mStarted) music(true); });
 let mStarted = false; addEventListener('pointerdown', () => { if (!mStarted) { mStarted = true; music(true); } }, { passive: true });
 function showSettings() { const row = (k, l) => `<label class="tg"><span>${l}</span><input type="checkbox" data-k="${k}" ${PREF[k] ? 'checked' : ''}><i></i></label>`;
-  modal(`<h2>Settings</h2>${row('music', 'Music')}${row('sfx', 'Sound effects')}<p class="small">Saved on this phone. Applies to every casino game.</p><button class="gbtn" id="cx">Done</button>`);
+  modal(`<h2>Settings</h2>${row('music', 'Music')}${row('sfx', 'Sound effects')}<p class="small">Saved on this phone. Applies to every casino game.</p>${isApp() ? '' : '<button class="gbtn" id="dl">&#11015; Download the app</button>'}<button class="gbtn" id="rf">&#8635; Refresh</button><button class="gbtn" id="cx">Done</button>`); if ($('dl')) $('dl').onclick = showDownload; $('rf').onclick = () => location.reload();
   $('modal').querySelectorAll('[data-k]').forEach(i => i.onchange = () => { PREF[i.dataset.k] = i.checked; localStorage.setItem('sg-' + i.dataset.k, i.checked ? '1' : '0'); if (i.dataset.k === 'music') music(i.checked); else if (i.checked) tone(880, 0.1, 'triangle'); }); $('cx').onclick = close; }
 const sThud = () => SFX('stop');
 const sWin = (big) => SFX('win', !!big);
@@ -440,9 +440,7 @@ const MORE = [['Lone Star Links', 'Arcade golf', '/golf/', '/golf/icon-192.png']
 function lobbyMore() { $('more').innerHTML = MORE.map(([n, d, u, i], k) => `<a class="mg" data-k="${k}">${i ? `<img src="${i}" alt="">` : '<span class="ic">&#128029;</span>'}<span>${n}<small>${d}</small></span></a>`).join('');
   $('more').querySelectorAll('.mg').forEach(a => a.onclick = () => { $('frameF').src = MORE[+a.dataset.k][2]; $('frame').className = 'show'; music(false); });
   $('frameX').onclick = () => { $('frame').className = ''; $('frameF').src = 'about:blank'; music(true); };
-  let dp = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); dp = e; $('install').hidden = false; });
-  $('install').onclick = async () => { if (!dp) return; dp.prompt(); await dp.userChoice; dp = null; $('install').hidden = true; };
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone; if (!standalone && /iphone|ipad/i.test(navigator.userAgent)) $('iosTip').hidden = false; }
+  $('install').hidden = isApp(); $('install').innerHTML = '&#11015; Download the app — every game on your home screen'; $('install').onclick = showDownload; }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/slots/sw.js', { scope: '/slots/' }).catch(() => {});
 if (LOBBY) { lobbyCards(); lobbyMore(); wireAccount(); loadMe(); } else {
 $('gtitle').classList.toggle('long', CFG.title.length > 12);
@@ -625,3 +623,17 @@ const _holdShow = holdShow; holdShow = async function (h, bet, k, before) { cons
 if (CFG.fire && !LOBBY) { const _st = stampede; stampede = async function (a, t) { fireworksShow(2400); return _st(a, t); }; }
 if (CFG.fire && !LOBBY) { fireStrings(); setTimeout(fitApp, 50);
   setTimeout(() => api('/casino/fire?t=' + encodeURIComponent(st.t || '')).then(j => { if (j && j.fill) { FFILL = j.fill; FFULL = j.full || FFULL; paintStrings(); } }).catch(() => {}), 1500); }
+
+// ---------- DOWNLOAD + PULL-DOWN REFRESH (Dec 11 2026, Steve: "need pulldown refresh. also need download options") ----------
+let DLP = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); DLP = e; });
+function isApp() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+async function showDownload() { if (DLP) { DLP.prompt(); try { await DLP.userChoice; } catch (e) {} DLP = null; return; }
+  const ua = navigator.userAgent, ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1), android = /android/i.test(ua);
+  modal(`<h2>Download the app</h2><p>Put the Frontier Casino on your home screen — every game, one tap, full screen. Free.</p>
+    <ol class="dl">${ios ? '<li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> &#8679; at the bottom.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>' : android ? '<li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>&#8942;</b> menu (top right).</li><li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>' : '<li>In <b>Chrome</b> or <b>Edge</b>, click the install icon &#8862; at the right end of the address bar.</li><li>Or open the browser menu and choose <b>Install Frontier Casino</b>.</li>'}</ol>
+    <p class="small">Your account and balance come with you — on a new device, sign in with your phone + PIN.</p><button class="gbtn" id="cx">Got it</button>`); $('cx').onclick = close; }
+// pull down from the top of the screen to refresh (works in the home-screen app, where there is no browser reload). Never starts on the reels.
+(function pullRefresh() { let y0 = null, dy = 0; const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '&#8635;'; document.body.appendChild(ind);
+  addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length !== 1 || t.clientY > innerHeight * 0.3 || (e.target.closest && e.target.closest('#reels, #modal.show, #fsh, #wh, input, button, a')) || (document.scrollingElement || document.body).scrollTop > 0 || st.busy) { y0 = null; return; } y0 = t.clientY; dy = 0; }, { passive: true });
+  addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { const k = Math.min(1, dy / 110); ind.style.transform = `translateX(-50%) translateY(${Math.min(dy, 120) - 50}px) rotate(${dy * 3}deg)`; ind.style.opacity = k; ind.classList.toggle('go', dy > 110); } }, { passive: true });
+  addEventListener('touchend', () => { if (y0 == null) return; if (dy > 110) { ind.classList.add('spin'); setTimeout(() => location.reload(), 250); } else { ind.style.opacity = 0; ind.style.transform = 'translateX(-50%) translateY(-50px)'; } y0 = null; }, { passive: true }); })();
