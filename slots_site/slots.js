@@ -246,5 +246,5 @@ buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
 
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
-function fitApp() { const a = $('app'); a.style.transform = ''; a.style.height = 'auto'; const h = a.scrollHeight, s = Math.min(1, innerHeight / h); a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
+function fitApp() { if (LOBBY) return; const a = $('app'); a.style.transform = ''; a.style.height = 'auto'; const h = a.scrollHeight, s = Math.min(1, innerHeight / h); a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
