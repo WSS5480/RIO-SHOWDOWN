@@ -25,6 +25,13 @@ GAMES.fire = { id: 'fire', hold: true, fire: true, title: 'RIO FIRECRACKERS', sh
     names: { LION: 'Golden Lion', DRUM: 'Drum', FAN: 'Fan', COINS: 'Gold Coins' }, all: ['LION', 'DRUM', 'FAN', 'COINS', 'A', 'K', 'Q', 'J', 'T'],
     blurb: 'Four firecracker strings fill as coins land. 6 coins light the Firecracker Hold & Spin — every lit string powers up its zone.',
     help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Golden Lion 50 / 200 / 1,000, Drum 30 / 100 / 400, Fan 25 / 80 / 300, Gold Coins 20 / 60 / 200, A K 10 / 30 / 100, Q J 8 / 25 / 80, 10 6 / 20 / 60. Pays grow with the casino payout setting.</li><li><b>Golden Lions land stacked.</b> The firework <b>WILD</b> (middle reels) stands in for everything except coins.</li><li><b>Firecracker strings:</b> about 1 in 3 coins that land shoots a firework into one of 4 strings — <b>TRIPLE</b> (purple), <b>BOOST</b> (blue), <b>DOUBLE</b> (red), <b>EXTRA</b> (green). A full string lights <b>ACTIVE</b> and stays lit until your next bonus. Your strings are saved with your account.</li><li><b>6+ coins</b> start the <b>FIRECRACKER HOLD &amp; SPIN</b> on a board split into 4 colored zones. Coins lock, 3 spins, every new coin resets the spins. Lit strings power their zone: <b>TRIPLE</b> purple-zone coins pay 3x · <b>DOUBLE</b> red-zone coins pay 2x · <b>BOOST</b> coins land twice as often in the blue zone · <b>EXTRA</b> 4 spins instead of 3. Then every string resets.</li><li>Coins show cash or <b>MINI</b> / <b>MINOR</b> jackpots, a <b>MAJOR</b> can land in the bonus, and filling all 15 spots wins the <b>GRAND</b> — the shared Rio Link jackpots.</li>' };
+// LORD OF THE GULF (Dec 11 2026, Steve's video of an underwater sea-god slot: "see the clarity and the bubbles and the movement ... can you make a game this good?")
+// Own god, name and art (full-size Canva art exported through a Canva design). 5x3, 243 ways; free games: the god's TRIDENT STRIKE turns 1-3 reels WILD.
+GAMES.gulf = { id: 'gulf', title: 'LORD OF THE GULF', short: 'GULF', sub: '243 WAYS · TRIDENT STRIKE FREE GAMES · MOVE THE WHEEL', bg: 'art/gulf_bg.webp', bgw: 'art/gulf_bgw.webp', big: 'TIDAL WIN!', runner: 'art/gulf_seahorse.webp', scat: 'sunken temples', rows: 3, tall: 'art/gulf_wild.webp',
+    img: { SEAHORSE: 'gulf_seahorse', GALLEON: 'gulf_galleon', AMPHORA: 'gulf_amphora', HELMET: 'gulf_helmet', SCALLOP: 'gulf_scallop', CONCH: 'gulf_conch', NAUTILUS: 'gulf_nautilus', STARFISH: 'gulf_starfish', WILD: 'gulf_wild', COIN: 'gulf_temple' },
+    names: { SEAHORSE: 'Golden Seahorse', GALLEON: 'Galleon', AMPHORA: 'Amphora', HELMET: 'Helmet', SCALLOP: 'Scallop', CONCH: 'Conch', NAUTILUS: 'Nautilus', STARFISH: 'Starfish' }, all: ['SEAHORSE', 'GALLEON', 'AMPHORA', 'HELMET', 'SCALLOP', 'CONCH', 'NAUTILUS', 'STARFISH'],
+    blurb: 'The Lord of the Gulf rules the sunken city. 3 temples start free games where his trident strikes whole reels WILD.', fgSub: 'Every free game, the trident strikes reels WILD',
+    help: '<li><b>243 ways:</b> match symbols on neighbouring reels from the left, anywhere on each reel. Your bet is the whole spin. Pays for 2 / 3 / 4 / 5 of a kind (x bet): Golden Seahorse 0.32 / 1.6 / 4 / 12.8, Galleon 0.96 / 2.4 / 8 (3-5), Amphora 0.64 / 1.6 / 4.8, Helmet 0.51 / 1.28 / 3.84, Scallop and Conch 0.26 / 0.64 / 1.6, Nautilus and Starfish 0.13 / 0.38 / 0.96. Pays grow with the casino payout setting.</li><li><b>Trident WILD</b> (middle reels) stands in for every symbol but the temple.</li><li><b>3, 4 or 5 sunken temples</b> pay 2x, 8x or 40x and start <b>8, 10 or 12 free games</b>. In every free game the Lord of the Gulf <b>strikes 1 to 3 reels</b> with his trident and they turn <b>all WILD</b>. Temples in free games add more free games.</li>' };
 GAMES.blaze = { id: 'blaze', hold: true, title: 'RIO BLAZE FIREBALL', short: 'BLAZE', sub: '50 LINES · FIREBALL HOLD & SPIN · ROWS UNLOCK · MOVE THE WHEEL', bg: 'art/bz_bg.webp', bgw: 'art/bz_bgw.webp', big: 'BLAZE!', runner: 'art/bz_guitar.webp', scat: 'fireballs', rows: 3,
     img: { GUITAR: 'bz_guitar', BOOTS: 'bz_boots', CHILI: 'bz_chili', CACTUS: 'bz_cactus', WILD: 'bz_wild', COIN: 'bz_coin', A: 'bzL_A', K: 'bzL_K', Q: 'bzL_Q', J: 'bzL_J', T: 'bzL_T' },
     names: { GUITAR: 'Fire Guitar', BOOTS: 'Boots', CHILI: 'Chili', CACTUS: 'Cactus' }, all: ['GUITAR', 'BOOTS', 'CHILI', 'CACTUS', 'A', 'K', 'Q', 'J', 'T'],
@@ -90,6 +97,12 @@ const THEMES = {
     stop(t) { I.drum(t, 0.08, 600, 200, 0.06); I.hiss(t, 0.05, 0.04, 0, 1800); }, tick(t) { I.hiss(t, 0.012, 0.02, 0, 2500); },
     win(big, t) { [55, 59, 62, 67, 71].forEach((m, i) => I.pluck(N(m), t + i * 0.025, 0.05, 1.2, 3000)); if (big) { I.hiss(t + 0.3, 0.25, 0.08, 1500); [67, 71, 74, 79].forEach((m, i) => I.pluck(N(m), t + 0.5 + i * 0.14, 0.05, 0.8, 5000)); } },
     big(t) { I.hiss(t, 0.3, 0.07, 2000); I.drum(t, 0.2, 80, 30, 1.4); } },
+  gulf: { dt: 0.22, n: 32, // D dorian underwater: harp arpeggios over soft bell pads (own music)
+    mel: [62, 69, 74, 77, 76, 74, 69, 65, 60, 67, 72, 76, 74, 72, 67, 64, 58, 65, 70, 74, 72, 70, 65, 62, 57, 64, 69, 72, 73, 69, 64, 61],
+    step(i, t) { I.harp(N(this.mel[i]), t, 0.03); if (i % 8 === 0) { const r = [50, 48, 46, 45][(i / 8) % 4]; I.sine(N(r), t, 0.035, 1.9, 'sine', 0.3); I.sine(N(r + 7), t, 0.018, 1.9, 'sine', 0.4); } if (i % 16 === 12) I.sine(N(86), t, 0.012, 1.2, 'sine', 0.01); },
+    stop(t) { I.sine(N(74), t, 0.03, 0.4); I.sine(N(81), t + 0.03, 0.015, 0.3); }, tick(t) { I.sine(N(93), t, 0.008, 0.08); },
+    win(big, t) { [62, 66, 69, 74, 78].forEach((m, i) => I.harp(N(m), t + i * 0.06, 0.05)); if (big) [74, 78, 81, 86].forEach((m, i) => I.sine(N(m), t + 0.4 + i * 0.12, 0.04, 0.9)); },
+    big(t) { I.gong(N(38), t, 0.06, 3); } },
   mustang: { dt: 0.24, n: 24, // D major country waltz: harmonica melody, oom-pah-pah strum
     mel: [62, null, 66, 69, null, 66, 71, null, 69, 66, null, 64, 62, null, 66, 69, null, 74, 73, null, 71, 69, null, null], chords: [[50, 57, 62, 66], [55, 59, 62, 67], [57, 61, 64, 69], [50, 57, 62, 66]],
     step(i, t) { const m = this.mel[i]; if (m) I.harmonica(N(m), t, 0.024, 0.55); const c = this.chords[Math.floor(i / 6) % 4];
@@ -137,7 +150,7 @@ function showSettings() { const row = (k, l) => `<label class="tg"><span>${l}</s
   modal(`<h2>Settings</h2>${row('music', 'Music')}${row('sfx', 'Sound effects')}<p class="small">Saved on this phone. Applies to every casino game.</p>${isApp() ? '' : '<button class="gbtn" id="dl">&#11015; Download the app</button>'}<button class="gbtn" id="rf">&#8635; Refresh</button><button class="gbtn" id="cx">Done</button>`); if ($('dl')) $('dl').onclick = showDownload; $('rf').onclick = () => location.reload();
   $('modal').querySelectorAll('[data-k]').forEach(i => i.onchange = () => { PREF[i.dataset.k] = i.checked; localStorage.setItem('sg-' + i.dataset.k, i.checked ? '1' : '0'); if (i.dataset.k === 'music') music(i.checked); else if (i.checked) tone(880, 0.1, 'triangle'); }); $('cx').onclick = close; }
 const sThud = () => SFX('stop');
-const sWin = (big) => SFX('win', !!big);
+const sWin = (big) => { if (window.gulfAct) window.gulfAct('win'); return SFX('win', !!big); }; // Lord of the Gulf: the god lifts on wins
 const sRumble = () => SFX('big');
 const sTick = () => SFX('tick');
 
@@ -487,7 +500,7 @@ addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout
 // dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
 // Dec 11 2026 (Steve: "The dragon is the best cleanest. Use canva to clean up the others."): every slot game now uses the Dragon's clean cabinet
 // (jackpot strip in the cabinet, logo, line markers, one control bar), each in its own colors (body.g-<id>.dcab vars in play.html) with a Canva logo.
-const LOGO = { blaze: 'art/logo_blaze.webp', dragon: 'art/logo_dragon.webp', fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
+const LOGO = { gulf: 'art/logo_gulf.webp', blaze: 'art/logo_blaze.webp', dragon: 'art/logo_dragon.webp', fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
 const MARK = { blaze: '5<br>0', dragon: '5<br>0', fire: '5<br>0', reef: '5' };
 if (!LOBBY) { document.body.classList.add('dcab');
   const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
@@ -682,3 +695,45 @@ function fireLoop() { if (FLOOP) return; const cv = $('fcv'); if (!cv) return; c
       const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad); gr.addColorStop(0, `rgba(255,255,220,${0.55 * L})`); gr.addColorStop(0.35, `rgba(255,${140 + 80 * L | 0},0,${0.45 * L})`); gr.addColorStop(1, 'rgba(255,40,0,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, rad, 0, 7); g.fill(); } };
   tick(); }
+
+// ---------- LORD OF THE GULF scene (Dec 11 2026): the god lives and breathes, bubbles rise between the reels, sun rays move through the water ----------
+if (!LOBBY && CFG.id === 'gulf') (function gulfScene() {
+  document.body.insertAdjacentHTML('afterbegin', '<div id="grays"><i></i><i></i><i></i><i></i><i></i></div><canvas id="ggod"></canvas><canvas id="gbub"></canvas>');
+  const god = new Image(); god.src = 'art/gulf_god.webp'; const cv = $('ggod'), g = cv.getContext('2d'), bc = $('gbub'), b = bc.getContext('2d');
+  let act = 0, actT = 0, glow = 0; window.gulfAct = (kind) => { act = kind; actT = performance.now(); }; // 'win' raises him, 'strike' fires the trident
+  const bubs = []; const spawn = (x, y, s) => bubs.push({ x, y, r: s * (0.6 + Math.random()), vy: 0.35 + Math.random() * 0.5, ph: Math.random() * 6, w: 0.4 + Math.random() * 0.8 });
+  function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    // god: canvas strip warp (breathing + water sway, stronger in hair, beard and cape), anchored at his feet
+    if (god.complete && god.naturalWidth) { const wide = W > H * 1.05, gh = wide ? H * 0.92 : Math.min(H * 0.46, W * 1.0), gw = gh * god.naturalWidth / god.naturalHeight;
+      cv.style.width = gw + 'px'; cv.style.height = gh + 'px'; const cw = Math.round(gw * d), ch = Math.round(gh * d); if (cv.width !== cw + 40 * d) { cv.width = cw + 40 * d; cv.height = ch; } cv.style.width = (gw + 40) + 'px';
+      g.clearRect(0, 0, cv.width, cv.height); const t = now / 1000, k = act && now - actT < 1400 ? Math.sin((now - actT) / 1400 * Math.PI) : 0; if (act && now - actT >= 1400) act = 0;
+      const S = 90, sh = god.naturalHeight / S, dh = ch / S, breathe = 1 + 0.006 * Math.sin(t * 1.6), lift = k * 0.012;
+      for (let i = 0; i < S; i++) { const y = i / S; // 0 = top of head, 1 = feet
+        const free = 1 - y; // the higher, the freer it moves
+        let dx = Math.sin(t * 0.9 + y * 2.2) * 4 * free * free; // whole-body sway, none at the feet
+        if (y > 0.06 && y < 0.34) dx += Math.sin(t * 2.3 + y * 18) * 2.2; // hair and beard drift in the current
+        if (y > 0.25) dx += Math.sin(t * 1.4 + y * 7) * 3.2 * (y - 0.25); // cape hem and robe flow
+        const sy = ch - (ch - i * dh) * (breathe + lift); // breathe/lift from the feet up
+        g.drawImage(god, 0, i * sh, god.naturalWidth, sh + 1, 20 * d + dx * d, sy, cw, dh * (breathe + lift) + 1); }
+      // trident glow at its tips (left side of the art), pulses; flares on wins and strikes
+      glow = 0.35 + 0.15 * Math.sin(t * 2.2) + k * 0.9; const tx = 20 * d + cw * 0.17, ty = ch * 0.05 * (1 - lift * 2); const gr = g.createRadialGradient(tx, ty, 0, tx, ty, cw * 0.28);
+      gr.addColorStop(0, `rgba(190,255,255,${glow})`); gr.addColorStop(0.35, `rgba(80,220,255,${glow * 0.45})`); gr.addColorStop(1, 'rgba(0,120,255,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(0, 0, cv.width, ch * 0.4); g.globalCompositeOperation = 'source-over'; }
+    // bubbles: columns between the reels (like the cabinet) + a few drifting through the scene
+    if (bc.width !== W * d) { bc.width = W * d; bc.height = H * d; } b.setTransform(d, 0, 0, d, 0, 0); b.clearRect(0, 0, W, H);
+    const R = $('reels'); if (R) { const rr = R.getBoundingClientRect(), cw2 = rr.width / NC; for (let c = 1; c < NC; c++) if (Math.random() < 0.16) spawn(rr.left + c * cw2 + (Math.random() - 0.5) * 6, rr.bottom, 2.6); }
+    if (Math.random() < 0.05) spawn(Math.random() * W, H + 10, 4);
+    for (let i = bubs.length - 1; i >= 0; i--) { const p = bubs[i]; p.y -= p.vy * (1 + p.r * 0.08); p.ph += 0.05; const x = p.x + Math.sin(p.ph) * p.w * 2.2; if (p.y < -20) { bubs.splice(i, 1); continue; }
+      b.beginPath(); b.arc(x, p.y, p.r, 0, 7); b.fillStyle = 'rgba(200,240,255,0.10)'; b.fill(); b.lineWidth = 1; b.strokeStyle = 'rgba(220,250,255,0.55)'; b.stroke();
+      b.beginPath(); b.arc(x - p.r * 0.35, p.y - p.r * 0.35, p.r * 0.28, 0, 7); b.fillStyle = 'rgba(255,255,255,0.8)'; b.fill(); }
+    if (bubs.length > 260) bubs.splice(0, bubs.length - 260); }
+  requestAnimationFrame(frame);
+  // free games: the god strikes before reels turn wild (lightning from his trident to each struck reel)
+  const _tall = tallWilds; tallWilds = async function (list, keep) { if (list && list.length && !keep) { await gulfStrike(list); } return _tall(list, keep); };
+  async function gulfStrike(cols) { gulfAct('strike'); I.gong && I.gong(N(45), ac().currentTime, 0.05, 1.6); const cvR = cv.getBoundingClientRect(), sx = cvR.left + cvR.width * 0.2, sy = cvR.top + cvR.height * 0.05;
+    const ov = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); ov.id = 'gbolt'; ov.width = innerWidth * d; ov.height = innerHeight * d; document.body.appendChild(ov); const o = ov.getContext('2d'); o.scale(d, d);
+    for (let f = 0; f < 9; f++) { o.clearRect(0, 0, innerWidth, innerHeight); for (const c of cols) { const r = reels[c].parentElement.getBoundingClientRect(), ex = r.left + r.width / 2, ey = r.top + r.height / 2;
+        o.beginPath(); o.moveTo(sx, sy); let x = sx, y = sy; for (let k = 1; k <= 12; k++) { const tt = k / 12; x = sx + (ex - sx) * tt + (Math.random() - 0.5) * 34 * (1 - tt * 0.6); y = sy + (ey - sy) * tt + (Math.random() - 0.5) * 16; o.lineTo(x, y); }
+        o.strokeStyle = 'rgba(160,240,255,.95)'; o.lineWidth = 3.5; o.shadowColor = '#5ff'; o.shadowBlur = 22; o.stroke(); o.lineWidth = 1.2; o.strokeStyle = '#fff'; o.stroke(); }
+      if (f % 3 === 0) tone(90 + Math.random() * 60, 0.2, 'sawtooth', 0.05); await sleep(55); }
+    o.clearRect(0, 0, innerWidth, innerHeight); ov.remove(); document.body.classList.add('gflash'); setTimeout(() => document.body.classList.remove('gflash'), 260); }
+})();

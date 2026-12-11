@@ -438,6 +438,25 @@
   #hgt .lkl b { font-size: 16px; color: #fff; text-shadow: 0 0 8px #ff7a00; } #hgt .lkl::before { content: ''; width: 20px; height: 20px; background: url(art/rb_ball.webp) center/contain no-repeat; }
   #hgt .lkr.opening { animation: rowopen .7s ease-out; } @keyframes rowopen { 0% { filter: brightness(3); transform: scaleY(.3); } 100% { filter: none; transform: none; } }
   body.growing #logo { display: none; }
+  /* ===== LORD OF THE GULF scene (Dec 11 2026) ===== */
+  body.dcab.g-gulf { --fa: #0a4a5a; --fb: #bff6ff; --fc: #e0b040; --fd: #08505e; --edge: #021a24; --dark1: #04283a; --dark2: #021420; --bar1: #06405a; --bar2: #02202e; --line: #ffd86a; --reel1: #2a1450; --reel2: #160a30; --acc: #ffd86a; --spin1: #7af0ff; --spin2: #12a8d8; --spin3: #065a80; }
+  body.g-gulf #reels { background: #1a0c36; } body.g-gulf .reel { background: radial-gradient(circle at 50% 40%, #3a1a6a, #160a30 80%) !important; }
+  body.g-gulf .sym.img { background-size: 94% !important; background-repeat: no-repeat; border-radius: 6px; }
+  #ggod { position: fixed; right: -10px; top: max(4px, env(safe-area-inset-top)); z-index: 0; pointer-events: none; filter: drop-shadow(0 10px 24px rgba(0,30,60,.55)); }
+  @media (min-aspect-ratio: 21/20) { #ggod { right: 1vw; top: auto; bottom: 0; } }
+  #gbub { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+  #gbolt { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+  body.gflash::after { content: ''; position: fixed; inset: 0; z-index: 39; background: rgba(190,250,255,.45); pointer-events: none; }
+  #grays { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; }
+  #grays i { position: absolute; top: -20%; width: 14vw; height: 140%; background: linear-gradient(rgba(220,255,255,.38), rgba(160,240,255,.08) 60%, transparent); filter: blur(10px); transform-origin: top center; animation: gray 9s ease-in-out infinite alternate; }
+  #grays i:nth-child(1) { left: 8%; transform: rotate(14deg); } #grays i:nth-child(2) { left: 30%; width: 8vw; transform: rotate(9deg); animation-duration: 12s; } #grays i:nth-child(3) { left: 48%; width: 18vw; transform: rotate(4deg); animation-duration: 10s; }
+  #grays i:nth-child(4) { left: 66%; width: 9vw; transform: rotate(-6deg); animation-duration: 13s; } #grays i:nth-child(5) { left: 82%; transform: rotate(-12deg); animation-duration: 11s; }
+  @keyframes gray { 0% { opacity: .35; margin-left: -2vw; } 100% { opacity: .9; margin-left: 2vw; } }
+  body.g-gulf #app { position: relative; z-index: 2; }
+  body.g-gulf .tall i, body.g-gulf .sym.wild i { display: none; } body.g-gulf .tall { background-size: 100% 33.4% !important; background-repeat: repeat-y !important; }
+  @media (min-aspect-ratio: 21/20) { body.g-gulf .dlogo { height: clamp(110px, 18vh, 170px) !important; } }
+  body.g-gulf .dlogo { margin-right: 34% !important; }
+  @media (min-aspect-ratio: 21/20) { body.g-gulf .dlogo { margin-right: auto !important; } }
 </style></head>
 <body>
 <div id="app">
