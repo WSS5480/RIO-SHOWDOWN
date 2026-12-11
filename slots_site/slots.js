@@ -145,12 +145,14 @@ function winStages(amount, bet) { return new Promise(res => { const top = STAGES
 // After some spins, nudging ONE reel one step up or down makes a bigger win. The player has 30 s to find it; wrong moves spring
 // back and can be tried again; the next spin waits until it's found or the time runs out (Steve, Dec 10 2026).
 function peeks(base) { const show = (id, arr) => { $(id).innerHTML = arr ? arr.map(s => `<div class="pk">${tile(s)}</div>`).join('') : ''; }; show('peekTop', base && base.above); show('peekBot', base && base.below); }
-function nudgeRound(base, secs, pick) { return new Promise(resolve => { let done = false, busy = false, left = secs; const ring = $('skill'); ring.className = 'show';
-  ring.innerHTML = `<b>WIN WAITING — MOVE REEL ${pick + 1}!</b><span>Reel ${pick + 1} from the left (lit up) is one click from a win. Move it UP or DOWN the right way to collect.</span><i id="cd">${secs}</i>`;
+function nudgeRound(base, secs, pick, want) { return new Promise(resolve => { let done = false, busy = false, left = secs; const ring = $('skill'); ring.className = 'show';
+  // Dec 11 2026 (Steve: "Need to show direction on the win"): the server sends the winning direction; only that arrow is shown
+  const DW = want === 'up' ? 'UP' : want === 'down' ? 'DOWN' : '';
+  ring.innerHTML = DW ? `<b>WIN WAITING — MOVE REEL ${pick + 1} ${DW}!</b><span>Tap the ${DW} arrow on reel ${pick + 1} (lit up) or swipe it ${DW.toLowerCase()} to collect.</span><i id="cd">${secs}</i>` : `<b>WIN WAITING — MOVE REEL ${pick + 1}!</b><span>Reel ${pick + 1} from the left (lit up) is one click from a win. Move it UP or DOWN the right way to collect.</span><i id="cd">${secs}</i>`;
   $('cab').classList.add('nudge'); $('spin').classList.add('on'); const H = cellH(), arrows = [];
   const grid = base.grid.map(c => c.slice());
   for (let c = 0; c < NC; c++) { const col = reels[c].parentElement; if (c !== pick) { col.classList.add('dim'); continue; } col.classList.add('pick');
-    for (const dir of ['up', 'down']) { const a = document.createElement('button'); a.className = 'nud ' + dir; a.innerHTML = dir === 'up' ? '<svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M5.5 0L11 9H0Z" fill="#fff"/></svg> UP' : 'DOWN <svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M0 0H11L5.5 9Z" fill="#fff"/></svg>'; a.onclick = () => tryMove(c, dir); col.appendChild(a); arrows.push(a); }
+    for (const dir of (want ? [want] : ['up', 'down'])) { const a = document.createElement('button'); a.className = 'nud ' + dir + (want ? ' go' : ''); a.innerHTML = dir === 'up' ? '<svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M5.5 0L11 9H0Z" fill="#fff"/></svg> UP' : 'DOWN <svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M0 0H11L5.5 9Z" fill="#fff"/></svg>'; a.onclick = () => tryMove(c, dir); col.appendChild(a); arrows.push(a); }
     let y0 = null; col.ontouchstart = e => { y0 = e.touches[0].clientY; }; col.ontouchend = e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); };
     col.onpointerdown = e => { if (e.pointerType === 'touch') return; y0 = e.clientY; }; col.onpointerup = e => { if (e.pointerType === 'touch' || y0 == null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); }; }
   const iv = setInterval(() => { left--; const cd = $('cd'); if (cd) cd.textContent = Math.max(0, left); if (left <= 5) tone(880, 0.06, 'square', 0.03); if (left <= 0) end(null); }, 1000);
@@ -256,7 +258,7 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   if (r.jackpots) drawJP(r.jackpots);
   for (const j of r.jackWins || []) { j.cells.forEach(([c, rr]) => cellEl(c, rr).classList.add('hit')); await stampede(j.amount, j.pot.toUpperCase() + ' JACKPOT!'); }
   if (total >= bet * 10 && !(r.jackWins && r.jackWins.length)) await winStages(total, bet);
-  if (r.skill) { await sleep(400); const s = await nudgeRound(r.base, r.skill.secs || 30, r.skill.reel == null ? 0 : r.skill.reel);
+  if (r.skill) { await sleep(400); const s = await nudgeRound(r.base, r.skill.secs || 30, r.skill.reel == null ? 0 : r.skill.reel, r.skill.dir);
     if (s && s.hit) { await showWins({ wins: s.wins || [] }, `You moved the reel! You win <b>${fmt(s.win)}</b>`); sWin(s.win >= bet * 5); await rollTo($('win'), total, total + s.win, Math.min(1800, 400 + s.win / bet * 120)); total += s.win; setBal(st.shown + s.win); if (s.win >= bet * 10) await winStages(s.win, bet); }
     else if (s) { tone(200, 0.3, 'sawtooth', 0.04); msg(`Time's up. ${s.moves ? `Reel ${s.moves[0][0] + 1} ${s.moves[0][1]} was worth <b>${fmt(s.gain)}</b>` : ''}`); }
     if (s && s.player) r.player = s.player; }
