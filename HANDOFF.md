@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 1:05 AM — Send screen: row 3 = short note code (FCxxxx) to type in the Cash App note; explains the odd cents.
 - Dec 11 2026 12:55 AM — Steve showed the karaoke tip button opening Cash App with "Pay $5 to Rolando" filled in. The casino button now does exactly the same: tap -> fetch -> location.href = cash.app/$tag/amount, with no clipboard copy and no delay (either can stop iPhone from filling the amount). The DP- code is copied with the separate Copy buttons.
 - Dec 11 2026 12:40 AM — "Not a cash account" on Add cash: cash money calls (/casino/cash/deposit|payout|mine) now always send the cash token (sg-tc) and GPS; a failed /casino/config no longer drops the player to play mode. Send screen says when a deposit is already waiting.
 - Dec 11 2026 12:25 AM — Still opened the Cash App home on her iPhone. The Cash App navigation now waits 1.6 s after the tap (so the tap gesture has expired) before location.href, aiming for Safari to load the cash.app pay page with the amount instead of handing off to the app.

@@ -301,7 +301,7 @@ async function showCashAcct() { const p = st.player; const m = await api('/casin
   modal(`<h2>${p.name} · cash</h2><table><tr><td>Cash balance</td><td><b>${fmt(p.balance)}</b></td></tr><tr><td>Payout $cashtag</td><td>${p.cashtag ? '$' + p.cashtag : '—'}</td></tr></table>
     <button class="gbtn share" id="shr">&#127873; Share &amp; earn</button><button class="gbtn cashb" id="dep">Add cash</button><button class="gbtn" id="pay" ${p.balance >= (st.cfg.cashMin || 500) ? '' : 'disabled'}>Cash out to Cash App</button>
     ${li ? `<table class="clog">${li}</table>` : ''}<button class="xbtn" id="toplay">Switch to play money</button> <button class="xbtn" id="help">How to play</button><button class="xbtn" id="cx">Close</button>`);
-  $('modal').querySelectorAll('[data-pi]').forEach(tr => tr.onclick = () => { const x = rows[+tr.dataset.pi], ot = st.cfg.ownerTag; sendScreen({ row: x, ownerTag: ot, link: ot ? `https://cash.app/$${ot}/${x.amount / 100}` : null }, x.kind === 'first-deposit'); });
+  $('modal').querySelectorAll('[data-pi]').forEach(tr => tr.onclick = () => { const x = rows[+tr.dataset.pi], ot = st.cfg.ownerTag; sendScreen({ row: x, ownerTag: ot, link: ot ? `https://cash.app/$${ot}/${(x.amount / 100).toFixed(2)}` : null }, x.kind === 'first-deposit'); });
   $('shr').onclick = showShare; $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
 function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
   modal(`<h2>Add cash</h2><p>${why || ''} Pick an amount. You'll pay it in Cash App with a code in the note; your balance goes up as soon as the casino confirms it.</p><div class="buys">${qs.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div><button class="xbtn" id="cx">Close</button>`);
@@ -310,9 +310,9 @@ function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
 function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt = fmt(r.row.amount), dollars = (r.row.amount / 100).toFixed(2);
   const row = (k, label, val, copyVal) => `<div class="payrow"><small>${k}. ${label}</small><b>${val}</b><button class="xbtn" data-cp="${copyVal}">Copy</button></div>`;
   modal(`<h2>${first ? 'Open your account: ' : ''}send ${amt}</h2>${r.again ? `<p style="color:#ffd24a"><b>You already have a deposit waiting.</b> Send this one first; after the casino confirms it you can add more.</p>` : ''}<p>In Cash App${me ? ` (your <b>$${me}</b>)` : ''} tap <b>$</b>, then:</p>
-    ${row(1, 'Type the amount', amt, dollars)}${row(2, 'Tap Pay, send to', '$' + (r.ownerTag || '?'), '$' + (r.ownerTag || ''))}${row(3, 'Put this in the "For" note', r.row.code, r.row.code)}
+    ${row(1, 'Type the amount', amt, dollars)}${row(2, 'Tap Pay, send to', '$' + (r.ownerTag || '?'), '$' + (r.ownerTag || ''))}${row(3, 'Type this in the note (it ties your payment to your account)', r.row.code, r.row.code)}
     ${r.link ? `<button class="gbtn cashb" id="oca">Open Cash App ($ filled in)</button>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}
-    <p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Send exactly ${amt} from this same Cash App. Payouts only go back to it.</p><button class="xbtn" id="cx">Done</button>`);
+    <p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Send exactly ${amt} — the odd cents are on purpose, they match your payment to you — from this same Cash App. Payouts only go back to it.</p><button class="xbtn" id="cx">Done</button>`);
   const cpy = t => { try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {} };
   $('modal').querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { cpy(x.dataset.cp); x.textContent = 'Copied'; });
   // exactly like the karaoke tip button (works on Steve's iPhone, Dec 10 2026): tap -> server call -> location.href = cash.app/$tag/amount.
