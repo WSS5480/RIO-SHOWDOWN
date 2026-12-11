@@ -54,6 +54,15 @@
   #skill, #banner, #stampede, #spin, #reels { display: none; }
   @media (min-width: 760px) { #app { max-width: 1100px; padding-left: 24px; padding-right: 24px; } #top { max-width: 1100px; } #cards { grid-template-columns: 1fr 1fr; } #more { grid-template-columns: repeat(4, 1fr); } .gcard h3 { font-size: 30px; } }
   @media (min-width: 1200px) { #cards { grid-template-columns: repeat(3, 1fr); } }
+
+  /* cash mode */
+  .ck { display: flex; align-items: center; gap: 8px; text-align: left; font: 700 14px system-ui; color: #f3e2c0; margin: 6px 0; } .ck input { width: 20px; height: 20px; margin: 0; }
+  #modal input:not([type]), #modal input[inputmode] { display: block; width: 100%; box-sizing: border-box; margin: 6px 0; }
+  .gbtn.cashb { background: linear-gradient(#7dffa0, #1fa84a) !important; color: #053a14 !important; border-color: #d0ffd8 !important; display: block; text-decoration: none; text-align: center; }
+  .code { font: 900 24px ui-monospace, Menlo, monospace; letter-spacing: 2px; background: #0b2a14; color: #7dffa0; border: 2px dashed #7dffa0; border-radius: 12px; padding: 10px; margin: 8px 0; user-select: all; }
+  .clog { width: 100%; font: 600 12px system-ui; margin: 8px 0; } .clog td { padding: 3px 4px; border-top: 1px solid rgba(255,255,255,.1); } .clog small { display: block; color: #bfae8a; font-size: 10px; }
+  .clog .pending { color: #ffd24a; } .clog .paid, .clog .credited { color: #7dffa0; } .clog .canceled { color: #ff8a8a; }
+  body.cashmode .chip:first-child { border-color: #7dffa0; background: linear-gradient(#0e3a1c, #04180a); color: #7dffa0; } body.cashmode #buyBtn { background: linear-gradient(#7dffa0, #1fa84a); color: #053a14; border-color: #d0ffd8; }
 </style></head>
 <body data-page="lobby">
 <div id="app">

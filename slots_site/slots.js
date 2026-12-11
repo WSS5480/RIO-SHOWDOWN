@@ -30,7 +30,7 @@ const IMG = CFG.img, NC = CFG.cols || 5, NR = CFG.rows || 4;
 const LET = { A: ['A', '#ff5a4f', '#7a0d0d'], K: ['K', '#4fa8ff', '#0d2f7a'], Q: ['Q', '#c77dff', '#4a137a'], J: ['J', '#5fe07a', '#0d5a22'], T: ['10', '#ffb347', '#7a3d0d'], BAR: ['BAR', '#e07bff', '#4a0d7a'], N: ['9', '#4fe0d6', '#0d5a56'] };
 const NAME = Object.assign({ A: 'A', K: 'K', Q: 'Q', J: 'J', T: '10', N: '9' }, CFG.names);
 const ALL = CFG.noExtra ? CFG.all : CFG.all.concat(['WILD', 'COIN']);
-const st = { t: localStorage.getItem('sg-t') || '', player: null, bets: Array.from({ length: 20 }, (_, i) => 25 * (i + 1)), buyins: [500, 1000, 2000, 5000, 10000], bi: 3, busy: false, shown: 0, skillSecs: 30 };
+const st = { mode: localStorage.getItem('sg-mode') === 'cash' && localStorage.getItem('sg-tc') ? 'cash' : 'play', geo: null, cfg: {}, t: (localStorage.getItem('sg-mode') === 'cash' && localStorage.getItem('sg-tc')) || localStorage.getItem('sg-t') || '', player: null, bets: Array.from({ length: 20 }, (_, i) => 25 * (i + 1)), buyins: [500, 1000, 2000, 5000, 10000], bi: 3, busy: false, shown: 0, skillSecs: 30 };
 // play money in cents, shown as dollars (bets $0.25 to $5, buy-in $5 and up)
 const fmt = n => '$' + (Math.round(n) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -209,13 +209,16 @@ function wheelShow(w, bet) { return new Promise(res => { const n = WSEG.length, 
       res(sg.t === 'fg' ? 0 : sg.x * bet); }, 5400); };
   d.onclick = go; if (st.auto > 0) setTimeout(go, 900); else setTimeout(go, 6000); }); }
 // ---------- server ----------
-async function api(path, body) { const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
+// cash mode: every cash request carries the phone's GPS position (the server only allows Texas)
+function getGeo(force) { return new Promise(res => { if (!force && st.geo && Date.now() - st.geo.at < 5 * 60000) return res(st.geo);
+  if (!navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition(p => { st.geo = { lat: p.coords.latitude, lng: p.coords.longitude, at: Date.now() }; res(st.geo); }, () => res(null), { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }); }); }
+async function api(path, body) { if (body && st.mode === 'cash') { const g = await getGeo(); body = Object.assign({}, body, g ? { lat: g.lat, lng: g.lng } : {}); } const r = await fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({ error: 'network' })); if (!r.ok) j.status = r.status; return j; }
 
 async function spin() { if (st.busy) return; try { await spinInner(); } catch (e) { console.error(e); msg('Something went wrong — try again.'); } finally { if (!st.skillOpen) { st.busy = false; $('spin').classList.remove('on'); } } }
 async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) return showJoin(); if (st.player.balance < bet) return showBuy('Not enough money for that bet.');
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
-  const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else msg('Connection trouble: ' + r.error); return; }
+  const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
   peeks(null); tallWilds([]); await spinTo(r.base.grid, null, false); coinLabels(r.base, bet, 1); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
@@ -240,23 +243,61 @@ function modal(html) { $('modal').innerHTML = `<div class="card">${html}</div>`;
 const close = () => { $('modal').className = ''; };
 function showJoin() { modal(`<h2>Welcome to the Frontier Casino</h2><p>Pick a player name. You play with play money — no real money.</p><input id="nm" maxlength="20" placeholder="Your name" autocomplete="off"><button class="gbtn" id="go">Start playing</button>`);
   $('go').onclick = async () => { const name = $('nm').value.trim(); if (!name) return; const r = await api('/casino/join', { name }); if (r.error) return alert(r.error); st.t = r.t; localStorage.setItem('sg-t', r.t); st.player = r.player; setBal(0); $('who').textContent = r.player.name; showBuy('Buy in to get your play money.'); }; }
-function showBuy(why) { modal(`<h2>Buy in</h2><p>${why || ''} Play money only: no purchase, no cash value. $5 minimum.</p><div class="buys">${st.buyins.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div>
+function showBuy(why) { if (st.mode === 'cash') return showDeposit(why); modal(`<h2>Buy in</h2><p>${why || ''} Play money only: no purchase, no cash value. $5 minimum.</p><div class="buys">${st.buyins.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div>
     <div class="own"><span>$</span><input id="amt" inputmode="numeric" placeholder="Other amount" maxlength="4"><button class="gbtn" id="amtGo">Buy in</button></div><button class="xbtn" id="cx">Close</button>`);
   const buy = async cents => { if (!(cents >= 500)) return alert('The minimum buy-in is $5.'); const r = await api('/casino/buyin', { t: st.t, amount: cents }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance); close(); tone(880, 0.2, 'triangle'); };
   $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = () => buy(+b.dataset.a)); $('amtGo').onclick = () => buy(Math.floor(+$('amt').value.replace(/[^0-9]/g, '')) * 100); $('cx').onclick = close; }
 function showCash() { if (!st.player) return; const p = st.player, net = p.balance + p.cashed - p.bought;
   modal(`<h2>${p.name}</h2><table><tr><td>Bought in</td><td>${fmt(p.bought)}</td></tr><tr><td>Cashed out</td><td>${fmt(p.cashed)}</td></tr><tr><td>Balance</td><td>${fmt(p.balance)}</td></tr><tr><td>Spins</td><td>${p.spins.toLocaleString('en-US')}</td></tr><tr><td><b>You are</b></td><td><b class="${net >= 0 ? 'up' : 'dn'}">${net >= 0 ? '+' : ''}${fmt(net)}</b></td></tr></table>
-    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button><button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
+    <button class="gbtn" id="co" ${p.balance > 0 ? '' : 'disabled'}>Cash out ${fmt(p.balance)}</button><button class="gbtn" id="bi">Buy in</button>${st.cfg.cash ? `<button class="gbtn cashb" id="tocash">&#36; Play for real cash (Texas)</button>` : ''}<button class="xbtn" id="help">How to play</button> <button class="xbtn" id="sets">Settings</button><button class="xbtn" id="cx">Close</button>`);
+  if (st.mode === 'cash') return showCashAcct();
+  if ($('tocash')) $('tocash').onclick = () => localStorage.getItem('sg-tc') ? setMode('cash') : showCashJoin();
   $('co').onclick = async () => { const r = await api('/casino/cashout', { t: st.t }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance); showCash(); };
   $('bi').onclick = () => showBuy(''); $('cx').onclick = close; $('help').onclick = showHelp; $('sets').onclick = showSettings; }
 function showHelp() { modal(`<h2>How to play</h2><ul><li>1,024 ways: match symbols on neighbouring reels from the left, anywhere on each reel.</li>${CFG.help}<li><b>Skill: every regular win needs a move.</b> When a spin wins, the reels stop one click short and light up the reel to move. You have ${st.skillSecs} seconds to move it UP or DOWN the right way — swipe the reel or tap its arrow. Peek at the symbols just above and below the reel to see which way makes the win. A wrong move springs back; try again. No move, no win. Bonuses pay without a move.</li><li>15x your bet or more starts a <b>STAMPEDE</b>.</li></ul><p class="small">Play credits only. No purchase, no cash value.</p><button class="gbtn" id="cx">Got it</button>`); $('cx').onclick = close; }
 
+
+// ---------- CASH MODE (Texas only; owner switch in My Apps) ----------
+function setMode(m) { st.mode = m; localStorage.setItem('sg-mode', m); st.t = m === 'cash' ? localStorage.getItem('sg-tc') : localStorage.getItem('sg-t'); st.player = null; close(); paintMode(); loadMe(); }
+function paintMode() { document.body.classList.toggle('cashmode', st.mode === 'cash'); const c = $('bal') && $('bal').parentElement; if (c && c.firstChild.nodeType === 3) c.firstChild.textContent = st.mode === 'cash' ? 'CASH' : 'BALANCE';
+  const b = $('buyBtn'); if (b) b.textContent = st.mode === 'cash' ? 'ADD CASH' : 'BUY IN'; const lg = $('legal'); if (lg && st.mode === 'cash') lg.textContent = 'Real cash · Texas residents ' + (st.cfg.minAge || 21) + '+ only, inside Texas · every regular win: move the right reel to collect'; }
+function showCashJoin() { const A = st.cfg.minAge || 21;
+  modal(`<h2>Play for real cash</h2><p>Texas residents only, ${A} or older, playing from inside Texas. Your phone number is your account. We'll text you a code.</p>
+    <input id="cn" maxlength="20" placeholder="Your name" autocomplete="name"><input id="cp" inputmode="tel" placeholder="Phone number" autocomplete="tel"><input id="ct" maxlength="21" placeholder="Your Cash App $cashtag (for payouts)">
+    <label class="ck"><input type="checkbox" id="ca"> I am ${A} or older</label><label class="ck"><input type="checkbox" id="cx2"> I live in Texas and I'm in Texas now</label>
+    <p class="small">Your phone will ask to share your location. Cash play only works inside Texas.</p><button class="gbtn" id="send">Text me a code</button><button class="xbtn" id="cx">Cancel</button>`);
+  $('cx').onclick = close;
+  $('send').onclick = async () => { const who = { name: $('cn').value, phone: $('cp').value, cashtag: $('ct').value, adult: $('ca').checked, texan: $('cx2').checked };
+    if (!who.adult || !who.texan) return alert(`You must be ${A}+ and in Texas.`); $('send').textContent = 'Checking location…'; const g = await getGeo(true); if (!g) { $('send').textContent = 'Text me a code'; return alert('Turn on location for this site so we can check you are in Texas.'); }
+    Object.assign(who, { lat: g.lat, lng: g.lng }); const r = await api('/casino/cash/start', who); $('send').textContent = 'Text me a code'; if (r.error) return alert(r.error);
+    modal(`<h2>Enter your code</h2><p>We texted a 6-digit code to your phone.</p><input id="cc" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button class="gbtn" id="vf">Sign in</button><button class="xbtn" id="cx">Cancel</button>`);
+    $('cx').onclick = close; $('vf').onclick = async () => { const v = await api('/casino/cash/verify', Object.assign({}, who, { code: $('cc').value.trim() })); if (v.error) return alert(v.error);
+      localStorage.setItem('sg-tc', v.t); setMode('cash'); }; }; }
+async function showCashAcct() { const p = st.player; const m = await api('/casino/cash/mine', { t: st.t }); const rows = m.rows || [];
+  const li = rows.map(x => `<tr><td>${x.kind === 'deposit' ? 'Add' : 'Payout'} <small>${x.code}</small></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status}</td></tr>`).join('');
+  modal(`<h2>${p.name} · cash</h2><table><tr><td>Cash balance</td><td><b>${fmt(p.balance)}</b></td></tr><tr><td>Payout $cashtag</td><td>${p.cashtag ? '$' + p.cashtag : '—'}</td></tr></table>
+    <button class="gbtn cashb" id="dep">Add cash</button><button class="gbtn" id="pay" ${p.balance >= (st.cfg.cashMin || 500) ? '' : 'disabled'}>Cash out to Cash App</button>
+    ${li ? `<table class="clog">${li}</table>` : ''}<button class="xbtn" id="toplay">Switch to play money</button> <button class="xbtn" id="help">How to play</button><button class="xbtn" id="cx">Close</button>`);
+  $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
+function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
+  modal(`<h2>Add cash</h2><p>${why || ''} Pick an amount. You'll pay it in Cash App with a code in the note; your balance goes up as soon as the casino confirms it.</p><div class="buys">${qs.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div><button class="xbtn" id="cx">Close</button>`);
+  $('cx').onclick = close; $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const r = await api('/casino/cash/deposit', { t: st.t, amount: +b.dataset.a }); if (r.error) return alert(r.error);
+    modal(`<h2>Send ${fmt(r.row.amount)}</h2><p>In Cash App, pay <b>$${r.ownerTag || 'the casino'}</b> exactly <b>${fmt(r.row.amount)}</b> and put this code in the note:</p><div class="code">${r.row.code}</div>
+      <button class="xbtn" id="cp">Copy code</button>${r.link ? `<a class="gbtn cashb" href="${r.link}" target="_blank" rel="noopener">Open Cash App</a>` : ''}<p class="small">Your cash shows up after the casino confirms the payment.</p><button class="xbtn" id="cx">Done</button>`);
+    $('cp').onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.row.code); $('cx').onclick = close; }); }
+function showPayout() { const p = st.player;
+  modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>
+    <input id="pt2" maxlength="21" placeholder="$cashtag" value="${p.cashtag ? '$' + p.cashtag : ''}"><button class="gbtn cashb" id="go">Request payout</button><button class="xbtn" id="cx">Cancel</button>`);
+  $('cx').onclick = close; $('go').onclick = async () => { const a = Math.round(+($('pa').value || (p.balance / 100)).toString().replace(/[^0-9.]/g, '') * 100);
+    const r = await api('/casino/cash/payout', { t: st.t, amount: a, cashtag: $('pt2').value }); if (r.error) return alert(r.error); st.player = r.player; setBal(r.player.balance);
+    modal(`<h2>Payout requested</h2><p>${fmt(r.row.amount)} to <b>$${r.row.cashtag}</b>.</p><div class="code">${r.row.code}</div><p class="small">Keep this code. It will be in the note of the Cash App payment.</p><button class="gbtn" id="cx">OK</button>`); $('cx').onclick = close; }; }
 // ---------- lobby ----------
 function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a class="gcard" href="play.html?g=${g.id}" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(${g.bg})">
     <div class="gsyms">${Object.values(g.img).slice(0, 5).map(i => `<span style="background-image:url(${asrc(i)})"></span>`).join('')}</div><h3>${g.title}</h3><p>${g.blurb}</p><b>PLAY</b></a>`).join(''); }
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
-async function loadMe() { if (st.t) { const r = await api('/casino/me?t=' + encodeURIComponent(st.t)); if (r.player) { st.player = r.player; st.bets = r.bets || st.bets; st.buyins = r.buyins || st.buyins; if (!LOBBY) drawBet(); st.skillSecs = r.skillSecs || 30; setBal(r.player.balance); $('who').textContent = r.player.name; if (r.player.balance < 25) showBuy('Out of money.'); return; } }
-  showJoin(); }
+async function loadMe() { if (!st.cfgLoaded) { st.cfgLoaded = true; api('/casino/config').then(c => { st.cfg = c || {}; if (!st.cfg.cash && st.mode === 'cash') setMode('play'); paintMode(); }); } paintMode();
+  if (st.t) { const r = await api('/casino/me?t=' + encodeURIComponent(st.t)); if (r.player) { st.player = r.player; st.bets = r.bets || st.bets; st.buyins = r.buyins || st.buyins; st.bi = Math.min(st.bi, st.bets.length - 1); if (!LOBBY) drawBet(); st.skillSecs = r.skillSecs || 30; setBal(r.player.balance); $('who').textContent = r.player.name; if (r.player.balance < 25) showBuy('Out of money.'); return; } }
+  if (st.mode === 'cash') return showCashJoin(); showJoin(); }
 // the app holds every game: casino games in this lobby, the others open full screen inside it (works in the installed app)
 const MORE = [['Lone Star Links', 'Arcade golf', '/golf/', '/golf/icon-192.png'], ['Hold the Fort', 'Build, defend, attack', '/fort/', '/fort/icon-192.png'], ['Buzz Bites', 'Hungry bee puzzle', '/bees/', ''], ['Rio Showdown', 'The original', '/', '/icon-192.png']];
 function lobbyMore() { $('more').innerHTML = MORE.map(([n, d, u, i], k) => `<a class="mg" data-k="${k}">${i ? `<img src="${i}" alt="">` : '<span class="ic">&#128029;</span>'}<span>${n}<small>${d}</small></span></a>`).join('');
