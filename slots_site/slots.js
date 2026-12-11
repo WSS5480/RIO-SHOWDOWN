@@ -386,9 +386,12 @@ window.__sg = { st, spinTo, stampede, banner, CFG };
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
 // fit to the screen; on a tall screen with room to spare, use it (Dec 11 2026, Steve: "Can you expand? Top too condensed" / "All games"):
 // first try the roomy size (bigger jackpot meters, title and pay table), keep it only if it still fits, then spread what's left as gaps
-function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body; a.style.transform = ''; a.style.gap = ''; a.style.height = 'auto';
+function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body, R = $('reels'); a.style.transform = ''; a.style.gap = ''; a.style.height = 'auto'; B.style.removeProperty('--rh');
   B.classList.add('roomy'); if (a.scrollHeight > innerHeight) B.classList.remove('roomy');
-  const h = a.scrollHeight, s = Math.min(1, innerHeight / h), spare = innerHeight - h, n = a.children.length;
+  // grow the reels into most of the room that's left (cells get taller, capped so symbols don't stretch)
+  let spare = innerHeight - a.scrollHeight; if (spare > 12 && R) { const rh = R.offsetHeight, rw = R.offsetWidth, cap = Math.min(rw * (B.classList.contains('lines') ? 1.08 : 0.95), 560);
+    const nh = Math.min(cap, rh + spare * 0.75); if (nh > rh + 4) { B.style.setProperty('--rh', Math.floor(nh) + 'px'); if (a.scrollHeight > innerHeight) B.style.removeProperty('--rh'); } }
+  const h = a.scrollHeight, s = Math.min(1, innerHeight / h), n = a.children.length; spare = innerHeight - h;
   if (spare > 0) a.style.gap = Math.min(26, 8 + spare * 0.6 / Math.max(1, n - 1)) + 'px';
   a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
@@ -425,28 +428,46 @@ async function linkShow(w, bet) { await banner('JACKPOT WHEEL!', 'Rio Link &midd
       await sleep(2000); d.classList.add('out'); setTimeout(() => d.remove(), 400); await stampede(w.amount, w.pot.toUpperCase() + ' JACKPOT!'); res(w.amount); }, 5800); };
   d.onclick = go; setTimeout(go, st.auto > 0 ? 900 : 6000); }); }
 
-// ---------- PADRE REEF: CAST THE LINES (Dec 11 2026) ----------
-// The boat drops 3 lines; fish swim by right to left, each with a prize tag; the hooked ones get reeled up into the boat.
+// ---------- PADRE REEF: CAST THE LINES (Dec 11 2026; made livelier the same day — Steve: "Lines need to move and fish swim") ----------
+// The boat drops 3 lines. Lines sway and sag in the current; fish swim right to left with a wavy path and a tail wiggle, each with a prize tag.
+// A hooked fish bites, fights on a tight line, then gets reeled up to the boat with the line following its mouth.
 const FX = [28, 50, 72], FY = [46, 62, 78];
 async function fishShow(fb, bet) { await banner('CAST THE LINES!', 'Hook the fish as they swim by', 'gold', 1900);
   const d = document.createElement('div'); d.id = 'fsh'; const want = fb.fish.filter(f => f.caught).length;
   d.innerHTML = `<div class="fhd"><b>CAST THE LINES</b><span id="fcnt">CAUGHT 0 OF ${want}</span><span id="ftot">${fmt(0)}</span></div>
-    <svg class="flines" viewBox="0 0 100 100" preserveAspectRatio="none">${FX.map((x, l) => `<line id="fl${l}" x1="50" y1="21" x2="${x}" y2="${FY[l]}" />`).join('')}</svg>
-    ${FX.map((x, l) => `<div class="fhook" id="fh${l}" style="left:${x}%;top:${FY[l]}%"></div>`).join('')}`;
-  document.body.appendChild(d); noise(0.6, 0.12, 700); await sleep(900);
-  let got = 0, sum = 0;
-  const one = async (f, i) => { await sleep(i * 1150); const e = document.createElement('div'); e.className = 'cfish' + (f.pot ? ' gold' : '');
+    <svg class="flines" viewBox="0 0 100 100" preserveAspectRatio="none">${FX.map((x, l) => `<path id="fl${l}" />`).join('')}</svg>
+    ${FX.map((x, l) => `<div class="fhook" id="fh${l}"></div>`).join('')}`;
+  document.body.appendChild(d); noise(0.6, 0.12, 700);
+  const W = () => d.clientWidth, H = () => d.clientHeight, fw = () => Math.min(W() * 0.32, 200), ROD = { x: 50, y: 21 };
+  const lane = FX.map(() => ({ fish: null })); let got = 0, sum = 0, live = 0, done = 0; const t0 = performance.now(); let stop = false;
+  const fish = fb.fish.map((f, i) => { const e = document.createElement('div'); e.className = 'cfish' + (f.pot ? ' gold' : '');
     const lab = f.pot ? `${f.pot.toUpperCase()}<br>${fmt(f.amount)}` : fmt(f.caught ? f.amount : f.v * bet);
-    e.innerHTML = `<i style="background-image:url(art/${f.pot ? 'x_gold' : 'x_' + f.kind}.webp)"></i><b>${lab}</b>`; e.style.top = `calc(${FY[f.lane]}% - 7vh)`; d.appendChild(e);
-    const hx = `calc(${FX[f.lane]}% - 16vw)`;
-    if (!f.caught) { await e.animate([{ left: '105%' }, { left: '-40%' }], { duration: 4200, easing: 'linear', fill: 'forwards' }).finished; e.remove(); return; }
-    await e.animate([{ left: '105%' }, { left: hx }], { duration: 2400 * (1 - FX[f.lane] / 140), easing: 'ease-out', fill: 'forwards' }).finished;
-    e.classList.add('hooked'); $('fl' + f.lane).classList.add('tug'); tone(520, 0.12, 'square', 0.05); tone(780, 0.2, 'triangle', 0.05); await sleep(650);
-    await e.animate([{ left: hx, top: e.style.top, transform: 'scale(1)' }, { left: 'calc(50% - 16vw)', top: '10%', transform: 'scale(.35)' }], { duration: 1000, easing: 'ease-in', fill: 'forwards' }).finished;
-    $('fl' + f.lane).classList.remove('tug'); e.remove(); got++; const a = f.amount; $('fcnt').textContent = `CAUGHT ${got} OF ${want}`; await rollTo($('ftot'), sum, sum + a, 500); sum += a;
-    if (f.pot) await stampede(a, f.pot.toUpperCase() + ' JACKPOT!'); else sWin(a >= bet * 10); };
-  await Promise.all(fb.fish.map(one)); await sleep(600);
-  await banner('NICE CATCH!', fmt(fb.total), 'gold', 2000); d.classList.add('out'); await sleep(400); d.remove(); return fb.total; }
+    e.innerHTML = `<i style="background-image:url(art/${f.pot ? 'x_gold' : 'x_' + f.kind}.webp);animation-delay:-${(i * 0.17) % 0.5}s"></i><b>${lab}</b>`; e.style.visibility = 'hidden'; d.appendChild(e);
+    return { f, e, start: 900 + i * 1150, st: 'wait', x: 0, y: 0, sp: 0.11 + (i % 3) * 0.02, ph: i * 1.7 }; });
+  const mouth = o => ({ x: (o.x + fw() * 0.07) / W() * 100, y: (o.y + fw() * 0.33) / H() * 100 });
+  const finish = async o => { o.e.remove(); got++; const a = o.f.amount; $('fcnt').textContent = `CAUGHT ${got} OF ${want}`; rollTo($('ftot'), sum, sum + a, 500); sum += a;
+    if (o.f.pot) await stampede(a, o.f.pot.toUpperCase() + ' JACKPOT!'); else sWin(a >= bet * 10); done++; };
+  return new Promise(res => { let last = t0;
+    const frame = now => { if (stop) return; const t = now - t0, dt = Math.min(50, now - last); last = now; const w = W(), h = H(), fwp = fw();
+      for (const o of fish) { const L = lane[o.f.lane], baseY = FY[o.f.lane] / 100 * h - fwp * 0.33;
+        if (o.st === 'wait') { if (t < o.start) continue; o.st = 'swim'; o.x = w + 20; o.e.style.visibility = ''; live++; }
+        if (o.st === 'swim') { o.x -= o.sp * dt * (w / 390); o.y = baseY + Math.sin(t / 380 + o.ph) * 9;
+          const hx = FX[o.f.lane] / 100 * w - fwp * 0.07;
+          if (o.f.caught && !L.fish && o.x <= hx) { o.st = 'fight'; o.t1 = t; L.fish = o; o.e.classList.add('hooked'); tone(520, 0.12, 'square', 0.05); tone(780, 0.2, 'triangle', 0.05); }
+          else if (o.x < -fwp - 20) { o.st = 'gone'; o.e.remove(); done++; } }
+        if (o.st === 'fight') { const k = t - o.t1; o.x = FX[o.f.lane] / 100 * w - fwp * 0.07 + Math.sin(k / 45) * 10 + Math.sin(k / 23) * 4; o.y = baseY + Math.sin(k / 37) * 7;
+          if (k > 950) { o.st = 'reel'; o.t1 = t; o.x0 = o.x; o.y0 = o.y; } }
+        if (o.st === 'reel') { const k = Math.min(1, (t - o.t1) / 1300), e2 = k * k * (3 - 2 * k), tx = ROD.x / 100 * w - fwp * 0.07, ty = ROD.y / 100 * h - fwp * 0.33;
+          o.x = o.x0 + (tx - o.x0) * e2 + Math.sin(k * 20) * 6 * (1 - k); o.y = o.y0 + (ty - o.y0) * e2; o.sc = 1 - 0.6 * e2; if (k >= 1) { o.st = 'gone'; L.fish = null; finish(o); } }
+        if (o.st !== 'gone' && o.st !== 'wait') o.e.style.transform = `translate(${o.x}px, ${o.y}px) scale(${o.sc || 1})`; }
+      FX.forEach((x, l) => { const L = lane[l], P = $('fl' + l), hk = $('fh' + l); let ex, ey, sag;
+        if (L.fish) { const m = mouth(L.fish); ex = m.x; ey = m.y; sag = L.fish.st === 'fight' ? 0 : 1.5; P.classList.add('tug'); }
+        else { ex = x + Math.sin(t / 900 + l * 2) * 2.2; ey = FY[l] + Math.sin(t / 640 + l) * 1.6; sag = 4 + Math.sin(t / 1100 + l) * 1.5; P.classList.remove('tug'); }
+        const cx = (ROD.x + ex) / 2 + Math.sin(t / 1300 + l) * 2 * (L.fish ? 0 : 1), cy = (ROD.y + ey) / 2 + sag;
+        P.setAttribute('d', `M${ROD.x} ${ROD.y} Q${cx} ${cy} ${ex} ${ey}`); hk.style.left = ex + '%'; hk.style.top = ey + '%'; hk.style.opacity = L.fish ? 0 : 1; });
+      if (done >= fish.length) { stop = true; setTimeout(async () => { await banner('NICE CATCH!', fmt(fb.total), 'gold', 2000); d.classList.add('out'); await sleep(400); d.remove(); res(fb.total); }, 500); return; }
+      requestAnimationFrame(frame); };
+    requestAnimationFrame(frame); }); }
 
 // ---------- PHONE + PIN (Dec 11 2026, Steve: "need pin login to use on different devices") ----------
 // Play-money players set a phone + PIN from their account; on any other phone or computer they sign in with it and get the same account and balance.
