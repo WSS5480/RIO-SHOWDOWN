@@ -427,6 +427,17 @@
   .bpk { padding: 10px 2px; border-radius: 9px; border: 2px solid #c89018; background: #1a0e04; color: #fff; font: 800 15px system-ui; }
   .bpk.on { background: linear-gradient(#fff38a, #ffd21a 45%, #c88a00); color: #2a1600; border-color: #fff6b0; }
   .mnu { display: grid; gap: 7px; margin: 10px 0; } .mni { padding: 13px; border-radius: 10px; border: 2px solid #c89018; background: #1a0e04; color: #ffe9a0; font: 800 16px system-ui; text-align: left; }
+  /* Rio Blaze Fireball: the hold & spin board grows; 4 locked rows sit above the reels (Dec 11 2026, from Steve's video) */
+  body.dcab.g-blaze { --fa: #6a2a08; --fb: #ffd08a; --fc: #e0702a; --fd: #8a3a08; --edge: #2a0802; --dark1: #3a0a06; --dark2: #1a0402; --bar1: #6a1a08; --bar2: #2a0804; --line: #ffb84a; --reel1: #2a0a12; --reel2: #12040a; --acc: #ffb84a; --spin1: #ffb36a; --spin2: #ff6a1a; --spin3: #a82a05; }
+  #hgt { display: grid; grid-template-rows: repeat(4, 1fr); gap: 2px; margin: 0 0 2px; height: clamp(120px, 22vh, 210px); }
+  #hgt .lkr { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+  #hgt .hc { position: relative; border-radius: 4px; background: linear-gradient(var(--reel1, #2a0a12), var(--reel2, #12040a)); display: flex; align-items: center; justify-content: center; }
+  #hgt .hc .orb { transform: scale(.82); }
+  #hgt .lkl { display: none; }
+  #hgt .lkr.lk .hc { visibility: hidden; } #hgt .lkr.lk .lkl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 5px; background: linear-gradient(#3a0a06, #1a0402); border: 1px solid var(--line, #ffb84a); font: 900 12px system-ui; font-style: normal; color: #ffe0b0; letter-spacing: .5px; }
+  #hgt .lkl b { font-size: 16px; color: #fff; text-shadow: 0 0 8px #ff7a00; } #hgt .lkl::before { content: ''; width: 20px; height: 20px; background: url(art/rb_ball.webp) center/contain no-repeat; }
+  #hgt .lkr.opening { animation: rowopen .7s ease-out; } @keyframes rowopen { 0% { filter: brightness(3); transform: scaleY(.3); } 100% { filter: none; transform: none; } }
+  body.growing #logo { display: none; }
 </style></head>
 <body>
 <div id="app">

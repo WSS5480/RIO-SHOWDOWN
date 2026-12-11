@@ -25,6 +25,11 @@ GAMES.fire = { id: 'fire', hold: true, fire: true, title: 'RIO FIRECRACKERS', sh
     names: { LION: 'Golden Lion', DRUM: 'Drum', FAN: 'Fan', COINS: 'Gold Coins' }, all: ['LION', 'DRUM', 'FAN', 'COINS', 'A', 'K', 'Q', 'J', 'T'],
     blurb: 'Four firecracker strings fill as coins land. 6 coins light the Firecracker Hold & Spin — every lit string powers up its zone.',
     help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Golden Lion 50 / 200 / 1,000, Drum 30 / 100 / 400, Fan 25 / 80 / 300, Gold Coins 20 / 60 / 200, A K 10 / 30 / 100, Q J 8 / 25 / 80, 10 6 / 20 / 60. Pays grow with the casino payout setting.</li><li><b>Golden Lions land stacked.</b> The firework <b>WILD</b> (middle reels) stands in for everything except coins.</li><li><b>Firecracker strings:</b> about 1 in 3 coins that land shoots a firework into one of 4 strings — <b>TRIPLE</b> (purple), <b>BOOST</b> (blue), <b>DOUBLE</b> (red), <b>EXTRA</b> (green). A full string lights <b>ACTIVE</b> and stays lit until your next bonus. Your strings are saved with your account.</li><li><b>6+ coins</b> start the <b>FIRECRACKER HOLD &amp; SPIN</b> on a board split into 4 colored zones. Coins lock, 3 spins, every new coin resets the spins. Lit strings power their zone: <b>TRIPLE</b> purple-zone coins pay 3x · <b>DOUBLE</b> red-zone coins pay 2x · <b>BOOST</b> coins land twice as often in the blue zone · <b>EXTRA</b> 4 spins instead of 3. Then every string resets.</li><li>Coins show cash or <b>MINI</b> / <b>MINOR</b> jackpots, a <b>MAJOR</b> can land in the bonus, and filling all 15 spots wins the <b>GRAND</b> — the shared Rio Link jackpots.</li>' };
+GAMES.blaze = { id: 'blaze', hold: true, title: 'RIO BLAZE FIREBALL', short: 'BLAZE', sub: '50 LINES · FIREBALL HOLD & SPIN · ROWS UNLOCK · MOVE THE WHEEL', bg: 'art/bz_bg.webp', bgw: 'art/bz_bgw.webp', big: 'BLAZE!', runner: 'art/bz_guitar.webp', scat: 'fireballs', rows: 3,
+    img: { GUITAR: 'bz_guitar', BOOTS: 'bz_boots', CHILI: 'bz_chili', CACTUS: 'bz_cactus', WILD: 'bz_wild', COIN: 'bz_coin', A: 'bzL_A', K: 'bzL_K', Q: 'bzL_Q', J: 'bzL_J', T: 'bzL_T' },
+    names: { GUITAR: 'Fire Guitar', BOOTS: 'Boots', CHILI: 'Chili', CACTUS: 'Cactus' }, all: ['GUITAR', 'BOOTS', 'CHILI', 'CACTUS', 'A', 'K', 'Q', 'J', 'T'],
+    blurb: 'Stacked fire guitars on 50 lines. 6 fireballs start the Fireball Hold & Spin, and the board grows up to 7 rows as fireballs pile up.',
+    help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Fire Guitar 50 / 200 / 1,000, Boots 30 / 100 / 400, Chili 25 / 80 / 300, Cactus 20 / 60 / 200, A K 10 / 30 / 100, Q J 8 / 25 / 80, 10 6 / 20 / 60. Pays grow with the casino payout setting.</li><li><b>Fire Guitars land stacked</b> — a whole reel of guitars.</li><li><b>Blazing sun WILD</b> (middle reels) stands in for any symbol but the fireball.</li><li><b>6 or more fireballs</b> start the <b>FIREBALL HOLD &amp; SPIN</b>: fireballs stay put, you get 3 spins and every new fireball resets them to 3. The board starts with the 3 reel rows; <b>4 more rows unlock</b> above them at 8, 12, 16 and 20 fireballs, giving new spots to land. Fireballs pay 1x to 25x your bet or a <b>MINI, MINOR or MAJOR</b> Rio Link jackpot. Fill all 35 spots for the <b>GRAND</b>.</li>' };
 GAMES.dragon = { id: 'dragon', hold: true, title: 'DRAGON OF THE RIO', short: 'DRAGON', sub: '50 LINES · FIREBALL HOLD & SPIN · MOVE THE WHEEL', bg: 'art/d_bg.webp', big: 'DRAGON FIRE!', runner: 'art/d_dragon.webp', scat: 'fireballs', rows: 3,
     img: { DRAGON: 'd_dragon', KOI: 'd_koi', LANTERN: 'd_lantern', INGOT: 'd_ingot', TURTLE: 'd_turtle', WILD: 'd_wild', COIN: 'd_fire', A: 'dL_A', K: 'dL_K', Q: 'dL_Q', J: 'dL_J'},
     names: { DRAGON: 'Dragon', KOI: 'Koi', LANTERN: 'Lantern', INGOT: 'Gold', TURTLE: 'Jade Turtle' }, all: ['DRAGON', 'KOI', 'LANTERN', 'INGOT', 'TURTLE', 'A', 'K', 'Q', 'J'],
@@ -250,21 +255,25 @@ function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.
 function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
   if (sy && v.col != null && CFG.fire) sy.style.backgroundImage = `url(art/fk_coin${'pbrg'[v.col]}.webp)`; // colored firecracker coin = its string
   if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
-async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), N = NC * NR;
+async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), GR = h.grow, N = GR ? NC * h.maxRows : NC * NR, TOPN = GR ? NC * (h.maxRows - NR) : 0; // GR: Rio Blaze Fireball's growing board
   if (h.zones) await fireIntro(h); else await fireball(N);
   cab.classList.add('hold'); peeks(null); tallWilds([]); clearMarks();
-  R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: N }, (_, i) => `<div class="hc" style="grid-column:${Math.floor(i / NR) + 1};grid-row:${i % NR + 1}"></div>`).join('')}</div>`);
+  if (GR) { document.body.classList.add('growing'); R.insertAdjacentHTML('beforebegin', `<div id="hgt">${Array.from({ length: h.maxRows - NR }, (_, r) => `<div class="lkr" data-r="${r}">${Array.from({ length: NC }, () => '<div class="hc"></div>').join('')}<i class="lkl"></i></div>`).join('')}</div>`);
+    R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: NC * NR }, (_, i) => `<div class="hc" style="grid-column:${i % NC + 1};grid-row:${Math.floor(i / NC) + 1}"></div>`).join('')}</div>`); }
+  else R.insertAdjacentHTML('beforeend', `<div id="hg">${Array.from({ length: N }, (_, i) => `<div class="hc" style="grid-column:${Math.floor(i / NR) + 1};grid-row:${i % NR + 1}"></div>`).join('')}</div>`);
   cab.insertAdjacentHTML('beforeend', '<div id="hbar"><span id="hcol"></span><span id="hleft"></span></div>'); fitApp();
-  const hcs = [...$('hg').children]; if (h.zones) zoneize(h, hcs);
+  const hcs = GR ? [...document.querySelectorAll('#hgt .hc'), ...$('hg').children] : [...$('hg').children]; if (h.zones) zoneize(h, hcs);
+  const locks = stp => { if (!GR) return; const have = stp.cells.filter(Boolean).length; document.querySelectorAll('#hgt .lkr').forEach(e => { const r = +e.dataset.r, open = r >= h.maxRows - stp.rows;
+      if (open && e.classList.contains('lk')) { e.classList.remove('lk'); e.classList.add('opening'); tone(660, 0.2, 'triangle', 0.07); tone(990, 0.3, 'triangle', 0.06); } else if (!open) { e.classList.add('lk'); e.querySelector('.lkl').innerHTML = `<b>${Math.max(1, h.need[h.maxRows - NR - 1 - r] - have)}</b> MORE TO UNLOCK`; } }); };
   const paint = (stp, fresh) => { stp.cells.forEach((c, i) => { const e = hcs[i];
       if (c) { if (fresh.has(i) || !e.classList.contains('on')) { e.innerHTML = orb(c, bet, k); e.className = 'hc on' + (fresh.has(i) ? ' pop' : '') + (e.dataset.z || ''); } }
-      else { const m = stp.marks[i]; e.className = 'hc' + (m > 1 ? ' mk' : '') + (e.dataset.z || ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
-    const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b><small>COLLECTED</small>`; $('hleft').innerHTML = `<b>${stp.left}</b> FREE SPIN${stp.left === 1 ? '' : 'S'} REMAINING`; };
+      else { const m = (stp.marks || [])[i]; e.className = 'hc' + (m > 1 ? ' mk' : '') + (e.dataset.z || ''); e.innerHTML = m > 1 ? `<u>${m}x</u>` : ''; } });
+    locks(stp); const n = stp.cells.filter(Boolean).length; $('hcol').innerHTML = `<b>${n}</b><small>COLLECTED</small>`; $('hleft').innerHTML = `<b>${stp.left}</b> FREE SPIN${stp.left === 1 ? '' : 'S'} REMAINING`; };
   const fill = () => Array.from({ length: NC }, () => Array.from({ length: NR }, () => { let x; do x = rnd(); while (x === 'COIN'); return x; }));
   paint(h.steps[0], new Set(h.steps[0].add)); h.steps[0].add.forEach((_, j) => setTimeout(() => tone(700 + j * 120, 0.18, 'sine', 0.06), j * 140)); await sleep(1300);
   for (let si = 1; si < h.steps.length; si++) { const stp = h.steps[si];
     await pressSpin(h.steps[si - 1].left); $('hleft').innerHTML = 'GOOD LUCK!'; await spinTo(fill(), null, true);
-    paint(stp, new Set(stp.add)); stp.add.forEach((_, j) => setTimeout(() => { tone(880 + j * 90, 0.2, 'sine', 0.07); tone(1320 + j * 90, 0.12, 'triangle', 0.03); }, j * 120));
+    const opened = GR && stp.unlocked > 0; paint(stp, new Set(stp.add)); if (opened) await banner('ROW UNLOCKED!', `${stp.rows} rows open`, 'fire', 1200); stp.add.forEach((_, j) => setTimeout(() => { tone(880 + j * 90, 0.2, 'sine', 0.07); tone(1320 + j * 90, 0.12, 'triangle', 0.03); }, j * 120));
     if (stp.add.length) { $('hleft').classList.remove('rs'); void $('hleft').offsetWidth; $('hleft').classList.add('rs'); }
     if (stp.extra >= 0) { const e = hcs[stp.extra]; e.className = 'hc xs pop'; e.innerHTML = '<div class="xsp"><b>+1</b><i>SPIN</i></div>'; tone(990, 0.15, 'square', 0.04); tone(1480, 0.25, 'sine', 0.05); await sleep(1100); paint(stp, new Set()); }
     await sleep(stp.add.length ? 1000 : 520); }
@@ -275,7 +284,7 @@ async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'
   if (h.full) { await stampede(h.grandAmt || Math.round(1000 * bet * k), 'GRAND JACKPOT!'); }
   run = h.total; $('win').textContent = fmt(before + run); await sleep(500);
   if (h.total < bet * 15) await banner('COIN ROUNDUP WON', fmt(h.total), 'fire', 2000);
-  $('hg').remove(); $('hbar').remove(); cab.classList.remove('hold'); $('spin').classList.remove('free'); $('spin').innerHTML = 'SPIN'; fitApp(); return h.total; }
+  $('hg').remove(); $('hbar').remove(); if ($('hgt')) $('hgt').remove(); document.body.classList.remove('growing'); cab.classList.remove('hold'); $('spin').classList.remove('free'); $('spin').innerHTML = 'SPIN'; fitApp(); return h.total; }
 // press SPIN (or tap the reels) for each bonus spin, like a real cabinet; AUTO keeps it going on its own
 function pressSpin(left) { return new Promise(res => { const b = $('spin'); b.classList.remove('on'); b.classList.add('free'); b.innerHTML = `${left}<small>FREE SPIN${left === 1 ? '' : 'S'}</small>`;
   msg('Press <b>SPIN</b> or tap the reels for your next free spin'); const go = () => { st.holdWait = null; $('cab').onclick = null; b.classList.add('on'); msg('&nbsp;'); tone(520, 0.06, 'square', 0.03); res(); };
@@ -431,7 +440,7 @@ async function showShare() { const r = await api('/casino/ref', { t: st.t }); if
 // ---------- lobby ----------
 function lobbyCards() { $('cards').innerHTML = Object.values(GAMES).map(g => `<a class="gcard" href="play.html?g=${g.id}" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(${g.bg})">
     <div class="gsyms">${Object.values(g.img).slice(0, 5).map(i => `<span style="background-image:url(${asrc(i)})"></span>`).join('')}</div><h3>${g.title}</h3><p>${g.blurb}</p><b>PLAY</b></a>`).join('')
-  + `<a class="gcard" href="roulette.html" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(art/rb_bg.webp)"><div class="gsyms"><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span></div><h3>RIO BLAZE FIREBALL</h3><p>Roulette with bonus numbers, BLAZE boosters up to 20x and the FIREBALL hold &amp; spin. Rio Link jackpots.</p><b>PLAY</b></a>`; } // Rio Blaze Fireball roulette (Dec 11 2026)
+  + `<a class="gcard" href="roulette.html" style="background-image:linear-gradient(rgba(0,0,0,.05),rgba(10,4,0,.85)),url(art/rb_bg.webp)"><div class="gsyms"><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span><span style="background-image:url(art/rb_ball.webp)"></span></div><h3>RIO FIREBALL</h3><p>Roulette with bonus numbers, FIREBALL boosters up to 20x and the Bonus Grid up to 2,500x. Rio Link jackpots.</p><b>PLAY</b></a>`; } // Rio Fireball roulette (Dec 11 2026)
 function wireAccount() { const sb = $('setBtn'); if (sb) sb.onclick = showSettings; $('acct').onclick = () => st.player ? showCash() : showJoin(); $('buyBtn').onclick = () => st.player ? showBuy('') : showJoin(); }
 const JOIN = new URLSearchParams(location.search).get('join'); if (JOIN) localStorage.setItem('sg-join', JOIN.toUpperCase().slice(0, 6));
 { const R = new URLSearchParams(location.search).get('ref'); if (R) localStorage.setItem('sg-ref', R.toUpperCase().slice(0, 6)); }
@@ -478,8 +487,8 @@ addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout
 // dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
 // Dec 11 2026 (Steve: "The dragon is the best cleanest. Use canva to clean up the others."): every slot game now uses the Dragon's clean cabinet
 // (jackpot strip in the cabinet, logo, line markers, one control bar), each in its own colors (body.g-<id>.dcab vars in play.html) with a Canva logo.
-const LOGO = { dragon: 'art/logo_dragon.webp', fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
-const MARK = { dragon: '5<br>0', fire: '5<br>0', reef: '5' };
+const LOGO = { blaze: 'art/logo_blaze.webp', dragon: 'art/logo_dragon.webp', fire: 'art/logo_fire.webp', stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
+const MARK = { blaze: '5<br>0', dragon: '5<br>0', fire: '5<br>0', reef: '5' };
 if (!LOBBY) { document.body.classList.add('dcab');
   const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
   $('gtitle').style.display = 'none'; $('gsub').style.display = 'none';

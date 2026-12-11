@@ -1,4 +1,4 @@
-// Rio Blaze Fireball (Dec 11 2026). Roulette by the rules page Steve sent + the fireball hold & spin from his two videos.
+// Rio Fireball (Dec 11 2026). Roulette by the rules page Steve sent, with that page's bonus grid. (The fireball hold & spin from his videos is the Rio Blaze Fireball slot.)
 // Spins run on the games server (/casino/roulette); this page only draws them. Same account, balance and cash mode as the slots.
 'use strict';
 const API = location.hostname === 'localhost' || location.hostname.endsWith('.local') ? (window.__API || '') : 'https://games-server-g12o.onrender.com';
@@ -44,7 +44,7 @@ function buildTable() { const T = $('tbl'); let h = `<div class="num g z" data-n
   $('outs').innerHTML = [['low', '1-18'], ['even', 'EVEN'], ['red', 'RED', 'red'], ['black', 'BLACK', 'blk'], ['odd', 'ODD'], ['high', '19-36']].map(([k, l, c]) => `<div class="ob ${c || ''}" data-k="${k}">${l}</div>`).join('');
   document.querySelectorAll('#tbl .num').forEach(e => e.onclick = () => tapNum(+e.dataset.n));
   document.querySelectorAll('.ob[data-k]').forEach(e => e.onclick = () => place(e.dataset.k)); }
-const HINT = { n: 'Tap a number. Straight-up on a BONUS NUMBER can start the FIREBALL bonus.', sp: 'Split: tap two numbers side by side (pays 17 to 1).', st: 'Street: tap any number for its row of 3 (pays 11 to 1).', co: 'Corner: tap the top-left of 4 numbers (pays 8 to 1).', ln: 'Line: tap a number for its row and the next row, 6 numbers (pays 5 to 1).' };
+const HINT = { n: 'Tap a number. Straight-up on a BONUS NUMBER can start the BONUS GRID.', sp: 'Split: tap two numbers side by side (pays 17 to 1).', st: 'Street: tap any number for its row of 3 (pays 11 to 1).', co: 'Corner: tap the top-left of 4 numbers (pays 8 to 1).', ln: 'Line: tap a number for its row and the next row, 6 numbers (pays 5 to 1).' };
 document.querySelectorAll('#modes button').forEach(b => b.onclick = () => { st.mode2 = b.dataset.m; st.pickA = null; document.querySelectorAll('#modes button').forEach(x => x.classList.toggle('on', x === b)); $('hint').textContent = HINT[st.mode2]; paintPick(); });
 const row = n => Math.ceil(n / 3);
 function tapNum(n) { const m = st.mode2; if (m === 'n') return place('n-' + n);
@@ -117,16 +117,17 @@ $('spin').onclick = async () => { ac(); if (!MUSIC) music(true); if (st.busy) re
   if (!total()) return hint('Put chips on the table first.');
   st.busy = true; $('spin').disabled = true; $('win').textContent = ''; const bets = Object.assign({}, st.bets);
   const r = await api('/casino/roulette', { t: st.t, bets }); if (r.error) { st.busy = false; $('spin').disabled = false; hint(r.error === 'network' ? 'No connection. Try again.' : r.error); return; }
-  st.last = bets; const FT = r.fire ? r.fire.total : 0; st.shown = r.player.balance - FT; setBal(st.shown); /* the bet is off; the bonus shows when it plays */ view('wv'); $('wmsg').innerHTML = 'Bets closed'; $('bons').innerHTML = ''; markBonus([]); $('mv').className = '';
-  // bonus numbers light up one by one, some with a BLAZE booster
+  st.last = bets; const FT = (r.fire ? r.fire.total : 0) + (r.link ? r.link.amount : 0); st.shown = r.player.balance - FT; setBal(st.shown); /* the bet is off; the bonus shows when it plays */ view('wv'); $('wmsg').innerHTML = 'Bets closed'; $('bons').innerHTML = ''; markBonus([]); $('mv').className = '';
+  // bonus numbers light up one by one, some with a FIREBALL booster
   await sleep(500); $('wmsg').innerHTML = 'BONUS NUMBERS'; for (const b of r.bonus) { sWhoosh(); const e = document.createElement('div'); e.className = 'bn ' + col(b.n); e.innerHTML = `${b.n}${b.x > 1 ? `<i>${b.x}x</i>` : ''}`; $('bons').appendChild(e); markBonus(r.bonus.slice(0, $('bons').children.length)); if (b.x > 1) { const q = e.getBoundingClientRect(); burst(q.left + 20, q.top + 20, 24, true); sBoom(); } await sleep(b.x > 1 ? 650 : 380); }
-  const mine = r.bonus.filter(b => bets['n-' + b.n]); $('wmsg').innerHTML = mine.length ? `You're on ${mine.map(b => b.n).join(', ')} — hit it for the FIREBALL BONUS!` : 'No straight-up chip on a bonus number this time';
+  const mine = r.bonus.filter(b => bets['n-' + b.n]); $('wmsg').innerHTML = mine.length ? `You're on ${mine.map(b => b.n).join(', ')} — hit it for the BONUS GRID!` : 'No straight-up chip on a bonus number this time';
   await sleep(700); $('wmsg').innerHTML = 'No more bets'; sWhoosh();
   const stop = r.skill ? r.skill.short : r.idx; await spinTo(stop, 5200);
   let won = 0;
   if (r.skill) { won = await moveRound(r); }
   else { $('wmsg').innerHTML = `<span style="color:${r.n === 0 ? '#5f5' : RED.has(r.n) ? '#f66' : '#ddd'}">${r.n}</span> ${r.n === 0 ? 'GREEN' : RED.has(r.n) ? 'RED' : 'BLACK'}`; await sleep(900); }
-  if (r.fire) { await sleep(500); const ft = await holdShow(r.fire); won += ft; st.shown += ft; setBal(st.shown); }
+  if (r.fire) { await sleep(500); const ft = await gridShow(r.fire); won += ft; st.shown += ft; setBal(st.shown); }
+  if (r.link) { sWin(true); await banner(`RIO LINK ${r.link.pot.toUpperCase()}!`, fmt(r.link.amount), 2400); won += r.link.amount; st.shown += r.link.amount; setBal(st.shown); }
   st.player.balance = st.shown;
   if (won > 0) { $('win').textContent = fmt(won); fit($('win')); sWin(won >= total() * 10); if (won >= total() * 20) await banner('BIG WIN!', fmt(won), 2200); }
   await sleep(won ? 1400 : 900); jps();
@@ -140,34 +141,31 @@ function moveRound(r) { return new Promise(async res => { const B = r.skill, bas
     else if (j.over) { done = true; clearInterval(tm); $('mv').className = ''; $('wmsg').innerHTML = 'Time ran out. No move, no win.'; await sleep(1000); res(0); }
     else { tone(160, 0.2, 'sawtooth', 0.05); await nudge(dir); await nudge(dir === 'up' ? 'down' : 'up'); } }; // wrong way springs back; try again
   $('mvL').onclick = () => go('down'); $('mvR').onclick = () => go('up'); }); }
-// ---------- FIREBALL HOLD & SPIN (from Steve's videos): 3 rows open, 4 more unlock as fireballs pile up ----------
-async function holdShow(F) { view('hv'); await banner('FIREBALL BONUS!', F.boost > 1 ? `BLAZE ${F.boost}x on your number` : '3 spins · every fireball resets them', 2000);
-  const s = F.stake, G2 = $('hgrid'); $('hstake').textContent = `${fmtS(s)} chip on the winning number`; $('hboost').textContent = F.boost > 1 ? `BLAZE ${F.boost}x` : '';
-  const rowsOpen = (rows, have) => { let h = ''; for (let rr = 0; rr < 7; rr++) { const openRow = rr >= 7 - rows; if (!openRow) { const more = Math.max(1, F.need[3 - rr] - have); h += `<div class="lockrow" data-r="${rr}"><img src="art/rb_ball.webp" alt="">${more} MORE TO UNLOCK</div>`; continue; }
-      for (let c = 0; c < 5; c++) h += `<div class="hc" data-i="${rr * 5 + c}"></div>`; } G2.innerHTML = h; };
-  const paint = (cells, fresh) => { cells.forEach((v, i) => { const e = G2.querySelector(`.hc[data-i="${i}"]`); if (!e) return; if (!v) { e.innerHTML = ''; return; } if (e.firstChild && !fresh.includes(i)) return;
-      e.innerHTML = `<div class="fb ${v.kind === 'jack' ? v.tag : ''}"><b>${v.kind === 'jack' ? v.tag.toUpperCase() : fmtS(Math.round(v.v * s))}</b></div>`; }); };
-  const cnt = c => c.filter(Boolean).length; let rows = 3; rowsOpen(rows, cnt(F.steps[0].cells)); const st0 = F.steps[0]; paint(st0.cells, st0.cells.map((v, i) => v ? i : -1).filter(i => i >= 0)); sBoom(); { const q = G2.getBoundingClientRect(); burst(q.left + q.width / 2, q.bottom - 60, 40, true); }
-  $('hspins').textContent = '3 SPINS'; await sleep(1200);
-  for (let k = 1; k < F.steps.length; k++) { const S = F.steps[k]; $('hspins').textContent = 'SPINNING…'; for (let i = 0; i < 6; i++) { sTick(); await sleep(70); }
-    if (S.add.length) { for (const i of S.add) { const e = G2.querySelector(`.hc[data-i="${i}"]`); if (e) { const q = e.getBoundingClientRect(); await fireTrail(innerWidth / 2, innerHeight + 20, q.left + q.width / 2, q.top + q.height / 2, 320); } paint(S.cells, [i]); sBoom(); } }
-    else await sleep(500);
-    if (S.rows > rows) { rows = S.rows; const snap = S.cells; rowsOpen(rows, cnt(snap)); paint(snap, snap.map((v, i) => v ? i : -1).filter(i => i >= 0)); G2.querySelectorAll('.hc').forEach(e => { if (+e.dataset.i < (7 - rows + (S.rows - rows)) * 5) e.classList.add('new'); }); sWin(false); await banner('ROW UNLOCKED!', `${rows} rows open`, 1100); }
-    else G2.querySelectorAll('.lockrow').forEach(e => { const rr = +e.dataset.r; e.innerHTML = `<img src="art/rb_ball.webp" alt="">${Math.max(1, F.need[3 - rr] - cnt(S.cells))} MORE TO UNLOCK`; });
-    $('hspins').textContent = S.left === 3 && S.add.length ? 'RESET TO 3 SPINS' : S.left === 1 ? 'LAST SPIN!' : `${S.left} SPINS LEFT`; await sleep(650); }
-  // tally: cash fireballs, BLAZE booster, then jackpots
-  const cash = Math.round(F.cash * s); await banner('FIREBALLS', fmt(cash), 1500);
-  if (F.boost > 1) { sBoom(); await banner(`BLAZE ${F.boost}x!`, fmt(F.cashAmt), 1800); }
-  for (const c of F.steps[F.steps.length - 1].cells) if (c && c.kind === 'jack') { sWin(true); await banner(`${c.tag.toUpperCase()} JACKPOT!`, fmt(c.pv || Math.round(c.v * s)), 1800); }
-  if (F.full) { sWin(true); await banner('GRAND JACKPOT!', fmt(F.grandAmt || 0), 2600); }
-  await banner('FIREBALL BONUS WIN', fmt(F.total), 1800); return F.total; }
+// ---------- BONUS GRID (the rules page): 149 pockets of 30x-500x the chip, DOUBLE pockets double the board and drop the ball again ----------
+async function gridShow(F) { view('hv'); await banner('BONUS GRID!', F.boost > 1 ? `FIREBALL ${F.boost}x on your number` : `${fmtS(F.stake)} chip goes to the grid`, 2000);
+  const s = F.stake, G2 = $('hgrid'); $('hstake').textContent = `${fmtS(s)} chip on the winning number`; $('hboost').textContent = F.boost > 1 ? `FIREBALL ${F.boost}x` : '';
+  G2.innerHTML = F.board.map((v, i) => `<div class="gp${v === 'D' ? ' d' : v >= 200 ? ' top' : v >= 75 ? ' hi' : ''}" data-i="${i}">${v === 'D' ? '2X' : v + 'x'}</div>`).join('');
+  $('hspins').textContent = 'Each pocket pays its prize x your chip. 2X doubles them all and drops again.'; await sleep(1400);
+  const ballE = $('gball'), cellAt = i => G2.children[i];
+  const put = i => { const hv = $('hv').getBoundingClientRect(), q = cellAt(i).getBoundingClientRect(); ballE.style.left = (q.left - hv.left + q.width / 2 - 15) + 'px'; ballE.style.top = (q.top - hv.top + q.height / 2 - 15) + 'px'; };
+  for (const d of F.drops) { $('hspins').textContent = 'DROPPING THE FIREBALL…'; ballE.style.display = 'block'; ballE.style.transition = 'left .12s, top .12s';
+    for (let h = 0; h < 14; h++) { put(Math.floor(Math.random() * F.board.length)); sTick(); await sleep(90 + h * 12); }
+    put(d.i); await sleep(300); sBoom(); const c = cellAt(d.i); c.classList.add('land'); { const q = c.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + q.height / 2, 30, true); }
+    if (d.double) { await banner('DOUBLE!', 'every value doubles', 1300);
+      [...G2.children].forEach((e, i) => { if (F.board[i] !== 'D') { e.textContent = Math.min(2500, F.board[i] * d.m) + 'x'; e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); } }); sWin(false); await sleep(900); c.classList.remove('land'); }
+    else await sleep(700); }
+  ballE.style.display = 'none'; const x = F.x;
+  await banner(`${x}x YOUR CHIP`, fmt(Math.round(x * s)), 1700);
+  if (F.boost > 1) { sBoom(); await banner(`FIREBALL ${F.boost}x!`, `${F.xTotal}x = ${fmt(F.total)}`, 1900); }
+  await banner('BONUS GRID WIN', fmt(F.total), 1800); return F.total; }
 // ---------- menu / help / sign in ----------
-function showSignIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Rio Blaze Fireball uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
+function showSignIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Rio Fireball uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
 function showHelp() { modal(`<h2>How it pays</h2><table>
   <tr><td>Straight up (1 number)</td><td>25 to 1</td></tr><tr><td>Split (2)</td><td>17 to 1</td></tr><tr><td>Street (3)</td><td>11 to 1</td></tr><tr><td>Corner (4)</td><td>8 to 1</td></tr><tr><td>Line (6)</td><td>5 to 1</td></tr><tr><td>Dozen or column (12)</td><td>2 to 1</td></tr><tr><td>Red, black, odd, even, 1-18, 19-36</td><td>1 to 1</td></tr></table>
-  <ul><li><b>Bonus numbers:</b> after bets close, 3 to 7 numbers light up. Some get a <b>BLAZE</b> booster from 2x to 20x.</li>
-  <li><b>Fireball bonus:</b> a <b>straight-up</b> chip on the winning number, when it's a bonus number, starts the FIREBALL HOLD &amp; SPIN. 3 rows are open with fireballs worth 1x to 25x your chip. You get 3 spins; every new fireball resets them to 3. Collect fireballs to unlock up to 4 more rows (${'10, 14, 18 and 22'} fireballs). MINI, MINOR and MAJOR fireballs pay the shared Rio Link jackpots. Fill every spot for the GRAND. The BLAZE booster multiplies the fireball cash (top prize 2,500x your chip).</li>
-  <li><b>Skill:</b> a regular win stops the ball one pocket short. The lit arrow shows the way: move the ball ahead or back within 30 seconds to collect. A wrong move springs back. No move, no win. The fireball bonus pays without a move.</li>
+  <ul><li><b>Bonus numbers:</b> after bets close, 3 to 7 numbers light up. Some get a <b>FIREBALL</b> booster from 2x to 20x.</li>
+  <li><b>Bonus grid:</b> a <b>straight-up</b> chip on the winning number, when it's a bonus number, goes to the BONUS GRID: 149 prize pockets (each shows its prize as x your chip) plus a few 2X DOUBLE pockets. A fireball drops in. DOUBLE doubles every value and drops again; any other pocket pays its value. The FIREBALL booster multiplies the prize. Top prize 2,500x your chip.</li>
+  <li><b>Rio Link jackpots:</b> any round can win a shared MINI, MINOR, MAJOR or GRAND, same as every Frontier Casino game.</li>
+  <li><b>Skill:</b> a regular win stops the ball one pocket short. The lit arrow shows the way: move the ball ahead or back within 30 seconds to collect. A wrong move springs back. No move, no win. The bonus grid and jackpots pay without a move.</li>
   <li>Chips $0.25 to $5 a tap, up to $25 a spin.</li></ul><button class="gbtn" id="cx">Got it</button>`); $('cx').onclick = close; }
 function showMenu() { const it = (id, l) => `<button class="mni" data-m="${id}">${l}</button>`;
   modal(`<h2>Menu</h2><div class="mnu">${it('lobby', '&#9664; Lobby')}${it('buy', st.mode === 'cash' ? 'Add money' : 'Buy in / account')}${it('help', 'How it pays')}${it('snd', 'Sound: ' + (PREF.snd ? 'ON' : 'OFF'))}${it('mus', 'Music: ' + (PREF.mus ? 'ON' : 'OFF'))}${it('ref', 'Refresh')}</div><button class="gbtn" id="cx">Close</button>`);

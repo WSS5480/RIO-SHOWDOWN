@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Rio Blaze Fireball</title>
+<title>Rio Fireball</title>
 <meta name="theme-color" content="#1a0306"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  /* Rio Blaze Fireball (Dec 11 2026): roulette by the page Steve sent + the fireball hold & spin from his two videos. Own name and Canva art. */
+  /* Rio Fireball (Dec 11 2026): roulette by the rules page Steve sent, with that page's bonus grid. Own name and Canva art. (His videos' fireball hold & spin is the Rio Blaze Fireball slot.) */
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: #12020a url(art/rb_bg.webp) center/cover fixed; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; user-select: none; }
   @media (min-aspect-ratio: 1/1) { html, body { background-image: url(art/rb_bgw.webp); } }
@@ -52,14 +52,19 @@
   /* fireball hold & spin */
   #hv { padding: 6px; gap: 4px; }
   #htop { display: flex; justify-content: space-between; align-items: center; font: 900 13px system-ui; color: #ffe9a0; }
-  #hgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(7, 1fr); gap: 3px; }
+  #hgrid { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2px; }
+  .gp { min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: linear-gradient(#3a0a14, #1a0308); border: 1px solid #7a3a10; font: 900 clamp(8px, 2.5vw, 12px) system-ui; color: #ffe9a0; transition: transform .2s; }
+  .gp.hi { color: #fff; background: linear-gradient(#a8120a, #5a0604); } .gp.top { color: #2a1600; background: linear-gradient(#fff38a, #ffd21a 45%, #c88a00); }
+  .gp.d { color: #fff; background: linear-gradient(#ff7a1a, #a82a05); border-color: #ffe8c0; font-size: clamp(7px, 2.2vw, 10px); }
+  .gp.bump { animation: gbump .5s; } @keyframes gbump { 50% { transform: scale(1.35); color: #fff; } }
+  .gp.land { outline: 3px solid #fff; outline-offset: -1px; box-shadow: 0 0 18px #ffcf4a; z-index: 2; transform: scale(1.25); }
+  #gball { position: absolute; width: 30px; height: 30px; left: 0; top: 0; z-index: 5; pointer-events: none; display: none; filter: drop-shadow(0 0 8px #ff7a00); }
   .hc { position: relative; border-radius: 6px; background: url(art/rb_cell.webp) center/100% 100%; display: flex; align-items: center; justify-content: center; }
   .hc.lock { background: linear-gradient(#2a0a14, #12020a); border: 1px solid #5a2a10; opacity: .8; }
   .lockrow { grid-column: 1 / 6; display: flex; align-items: center; justify-content: center; gap: 6px; font: 900 11px system-ui; color: #ffcf8a; border-radius: 6px; background: linear-gradient(#2a0a14, #12020a); border: 1px solid #6a3a10; }
   .lockrow img { width: 18px; } .lockrow.open { animation: unl .6s ease-out; } @keyframes unl { 0% { background: #fff6b0; } 100% { } }
   .fb { position: absolute; inset: 2%; background: url(art/rb_ball.webp) center/contain no-repeat; display: flex; align-items: center; justify-content: center; animation: fbin .35s ease-out both; }
   .fb b { font: 900 clamp(10px, 3.2vw, 15px) system-ui; color: #fff; text-shadow: 0 0 3px #000, 0 2px 0 #6a1a00; background: rgba(90,10,0,.6); padding: 0 4px; border-radius: 6px; }
-  .fb.mini b { background: #1a7a2a; } .fb.minor b { background: #1a5aa8; } .fb.major b { background: #b07a00; }
   @keyframes fbin { from { transform: scale(2.2); opacity: 0; filter: brightness(3); } to { transform: none; opacity: 1; } }
   #hspins { text-align: center; font: 900 15px system-ui; color: #fff; text-shadow: 0 0 8px #ff7a00; }
   /* shared cabinet panel (same template as every Frontier Casino game) */
@@ -89,18 +94,18 @@
 </style></head>
 <body>
 <div id="app">
-  <div id="logo"><img src="art/logo_blaze.webp" alt="Rio Blaze Fireball"></div>
+  <div id="logo"><img src="art/logo_rfire.webp" alt="Rio Fireball"></div>
   <div id="jpl">RIO LINK JACKPOTS · SHARED BY EVERY GAME</div>
   <div id="jp"><div class="grand"><small>GRAND</small><b id="j-grand">$1,000</b></div><div class="major"><small>MAJOR</small><b id="j-major">$100</b></div><div class="minor"><small>MINOR</small><b id="j-minor">$25</b></div><div class="mini"><small>MINI</small><b id="j-mini">$10</b></div></div>
   <div id="stage"><div id="inner">
     <div class="view on" id="tv">
       <div id="modes"><button data-m="n" class="on">NUMBER</button><button data-m="sp">SPLIT</button><button data-m="st">STREET</button><button data-m="co">CORNER</button><button data-m="ln">LINE</button></div>
-      <div id="hint">Tap a number. Straight-up on a BONUS NUMBER can start the FIREBALL bonus.</div>
+      <div id="hint">Tap a number. Straight-up on a BONUS NUMBER can start the BONUS GRID.</div>
       <div id="tbl"></div>
       <div id="outs"></div>
     </div>
     <div class="view" id="wv"><div id="bons"></div><svg id="wheel" viewBox="-160 -160 320 320"></svg><div id="wmsg">&nbsp;</div><div id="mv"><button id="mvL" data-d="down">&#8634;<small>BACK</small></button><button id="mvR" data-d="up">&#8635;<small>AHEAD</small></button></div></div>
-    <div class="view" id="hv"><div id="htop"><span id="hstake"></span><span id="hboost"></span></div><div id="hgrid"></div><div id="hspins"></div></div>
+    <div class="view" id="hv"><div id="htop"><span id="hstake"></span><span id="hboost"></span></div><div id="hgrid"></div><div id="hspins"></div><img id="gball" src="art/rb_ball.webp" alt=""></div>
   </div></div>
   <div id="dbar"><div class="vrow"><button class="vbtn" id="vmenu">MENU</button><div class="vm"><small id="vclab">CREDIT</small><b id="bal">$0.00</b></div><div class="vm"><small>WIN</small><b id="win"></b></div><div class="vm"><small>BET</small><b id="bet">$0.00</b></div><button class="vbtn vden" id="vchip"><b id="chipv">$1</b><i>CHIP</i></button></div>
     <div class="dspin"><button id="undo">UNDO</button><button id="clear">CLEAR</button><button id="spin">SPIN</button></div></div>
