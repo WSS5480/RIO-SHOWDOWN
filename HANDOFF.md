@@ -4,6 +4,19 @@ Written Dec 5 2026 by the session that built Oddable's Head-to-Head and The Bett
 Build 1 (bot play, one phone, no server) exists. This file is the approved spec and the rules for building it.
 Keep this file in the repo root and update it in the same commit as every change.
 
+
+## Standards for every game build (Steve, Dec 11 2026: "Remember all of this for future game builds")
+1. Each game has its own look: colors, cabinet, layout, logo. Never "too alike".
+2. Canva art: themed main symbols, themed card letters (never plain text), real-looking objects, a phone background plus a wide one for computers.
+3. Vegas-quality bonuses (fiery hold & spin, wheels, big-win stages) with real animation (lines that move, fish that swim).
+4. Its own matching music and sound effects (THEMES in slots.js), with music / sound-effects on-off in Settings.
+5. Shared Rio Link progressive jackpots in every slot game (GRAND/MAJOR/MINOR/MINI), several ways to win incl. the Jackpot Wheel.
+6. Skill rule: every regular win needs a reel move; name the exact reel and show the winning direction; bonuses pay without a move.
+7. Phone + PIN login for using one account on several devices.
+8. Free credits and share & earn bonuses kept apart from winnings (credited, never won).
+9. Use the whole phone: full width (a hair off the sides) and the full height (fitApp roomy + --rh + gaps); nothing cramped at the top.
+10. Explain the payouts in every game. Always ship updates once checks pass.
+
 ## 1. Start here: how Steve works
 
 - Steve (owner) is terse and usually dictates by voice on his phone. Keep replies phone-length, answer first.
@@ -18,6 +31,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 2:35 PM CT — Steve: "Need sounds and music to match the games. All the same." Every game now has its own music + effects (THEMES in slots.js, Web Audio instruments I.pluck/steel/marimba/harp/harmonica/epiano/gong/drum, master bus with a light echo): Stampede western banjo + hoof drum, Mustang harmonica waltz, Ridge desert guitar with echo, Dragon zither + taiko + gong, Reef steel drum calypso with water plops and splashes, Lobby lounge piano. sThud/sWin/sTick/sRumble route to the theme (SFX). Music pauses when the app is hidden. Offline-rendered levels checked (no clipping).
 - Dec 11 2026 2:25 PM CT — Steve: "make it the whole width of the phone, maybe just a hair off the side for maximum size." On phones (max-width 600px) #app side padding is 3px, the cabinet padding 5px (Dragon 6px/22px for its 50 markers), reel gaps 3px, and the reef win-line overlay #wl follows the new padding. All 5 slot games.
 - Dec 11 2026 2:15 PM CT — Steve: "All look good except the reef. Change didn't land." The reef page was too tall for the roomy / bigger-reels step to kick in because of its 2-row pay table. The pay table now folds behind a "PAYS & JACKPOTS" button (#ptBtn, body.ptopen shows #pt; fitApp re-runs on toggle), so the reef reels grow like the other games.
 - Dec 11 2026 2:05 PM CT — Steve: "Fishing bonus not real enough. Lines need to move and fish swim." / "Only the lobby changed" (game pages looked the same on his phone). (1) Cast the Lines rewritten as one requestAnimationFrame loop: lines are curved SVG paths that sway and sag, hooks bob; fish swim a wavy path with a tail wiggle (CSS fwig); a hooked fish bites, fights on a tight yellow line (fast wiggle, jerks) then is reeled up to the boat with the line following its mouth. (2) Reels now grow into spare screen height: reel/cell heights use var(--rh, old min()) and fitApp sets --rh (75% of the spare, capped near square so symbols do not stretch) before spreading the rest as gaps. (3) sw.js cache renamed frontier-v2 so phones drop the old cached pages.

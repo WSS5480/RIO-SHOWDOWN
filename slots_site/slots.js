@@ -46,20 +46,83 @@ const PREF = { music: localStorage.getItem('sg-music') !== '0', sfx: localStorag
 function tone(f, d, type, vol, when) { if (!PREF.sfx) return; try { const a = ac(), o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (when || 0); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0); g.gain.setValueAtTime(vol || 0.06, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + d + 0.02); } catch (e) {} }
 function noise(d, vol, lp) { if (!PREF.sfx) return; try { const a = ac(), n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); f.type = 'lowpass'; f.frequency.value = lp || 400; g.gain.value = vol || 0.2; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(); } catch (e) {} }
-// background music: a soft looping tune per game (pentatonic, made in the browser; nothing to download)
-const TUNES = { stampede: [196, 220, 262, 294, 330, 392], mustang: [165, 196, 220, 247, 294, 330], ridge: [174, 196, 233, 262, 311, 349], reef: [262, 294, 330, 392, 440, 523], lobby: [147, 175, 196, 220, 262, 294] };
-let mIv = null, mStep = 0;
-function music(on) { clearInterval(mIv); mIv = null; if (!on || !PREF.music) return; const sc = TUNES[LOBBY ? 'lobby' : CFG.id] || TUNES.lobby, pat = [0, 2, 4, 2, 3, 1, 5, 4, 2, 0, 1, 3];
-  mIv = setInterval(() => { try { const a = ac(), t0 = a.currentTime, f = sc[pat[mStep % pat.length]], o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.028, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + 0.6);
-    if (mStep % 4 === 0) { const b = a.createOscillator(), bg = a.createGain(); b.type = 'sine'; b.frequency.value = sc[0] / 2; bg.gain.setValueAtTime(0.03, t0); bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1); b.connect(bg).connect(a.destination); b.start(t0); b.stop(t0 + 1.2); } mStep++; } catch (e) {} }, 320); }
+// ---------- THEMED SOUND (Dec 11 2026, Steve: "Need sounds and music to match the games. All the same.") ----------
+// Every game has its own music and effects, all made in the browser (nothing to download):
+//   Stampede Gold  — western: banjo picking, hoof-beat drum; wooden clop stops, guitar-strum wins, whip crack on big wins
+//   Mustang Wilds  — country waltz: harmonica over a strummed 3/4; horseshoe clinks, harmonica wins
+//   Sunset Ridge   — slow desert guitar with echo; soft thumps, wind chimes
+//   Dragon of Rio  — pentatonic zither, taiko drums, gongs; wood-block stops, gong wins
+//   Padre Reef     — island steel drum + marimba; water plops, bubbles, steel-drum wins, splashes
+//   Lobby          — easy casino lounge (electric piano + bass)
+let MG = null; function out() { const a = ac(); if (!MG) { MG = a.createGain(); MG.gain.value = 0.9; const dl = a.createDelay(), fb = a.createGain(), wet = a.createGain(); dl.delayTime.value = 0.28; fb.gain.value = 0.28; wet.gain.value = 0.22;
+    MG.connect(a.destination); MG.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(a.destination); } return MG; }
+const I = { // instruments: (frequency, start time, volume)
+  pluck(f, t, v = 0.05, d = 0.6, br = 3500) { const a = ac(), o = a.createOscillator(), fl = a.createBiquadFilter(), g = a.createGain(); o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(br, t); fl.frequency.exponentialRampToValueAtTime(300, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(fl).connect(g).connect(out()); o.start(t); o.stop(t + d + 0.05); },
+  sine(f, t, v = 0.05, d = 0.5, type = 'sine', att = 0.005) { const a = ac(), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(out()); o.start(t); o.stop(t + d + 0.05); },
+  steel(f, t, v = 0.05) { I.sine(f, t, v, 0.7); I.sine(f * 2.01, t, v * 0.5, 0.35, 'triangle'); I.sine(f * 3.98, t, v * 0.15, 0.15); },
+  marimba(f, t, v = 0.05) { I.sine(f, t, v, 0.35); I.sine(f * 4, t, v * 0.25, 0.06); },
+  harp(f, t, v = 0.045) { I.pluck(f, t, v, 0.9, 5000); I.sine(f * 2, t, v * 0.3, 0.5); },
+  harmonica(f, t, v = 0.03, d = 0.5) { const a = ac(), o = a.createOscillator(), l = a.createOscillator(), lg = a.createGain(), fl = a.createBiquadFilter(), g = a.createGain(); o.type = 'square'; o.frequency.value = f; l.frequency.value = 5.5; lg.gain.value = f * 0.012; l.connect(lg).connect(o.frequency);
+    fl.type = 'lowpass'; fl.frequency.value = 1700; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.06); g.gain.setValueAtTime(v, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(fl).connect(g).connect(out()); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05); },
+  epiano(f, t, v = 0.035) { I.sine(f, t, v, 0.9); I.sine(f * 2, t, v * 0.25, 0.4); I.sine(f * 7.1, t, v * 0.05, 0.08); },
+  gong(f, t, v = 0.05, d = 2.6) { [1, 1.48, 2.11, 2.83, 3.6].forEach((m, i) => I.sine(f * m, t, v / (i + 1), d / (1 + i * 0.3), 'sine', 0.01)); },
+  drum(t, v = 0.12, f0 = 140, f1 = 45, d = 0.35) { const a = ac(), o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d * 0.8); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(out()); o.start(t); o.stop(t + d + 0.05); },
+  hiss(t, v = 0.04, d = 0.05, hp = 6000, bp) { const a = ac(), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const sr = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(); fl.type = bp ? 'bandpass' : 'highpass'; fl.frequency.value = bp || hp; g.gain.value = v; sr.buffer = b; sr.connect(fl).connect(g).connect(out()); sr.start(t); },
+  sweep(f0, f1, t, v = 0.05, d = 0.12, type = 'sine') { const a = ac(), o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(out()); o.start(t); o.stop(t + d + 0.05); } };
+const N = m => 440 * Math.pow(2, (m - 69) / 12); // MIDI note -> Hz
+// each theme: music step length (s), steps per loop, step(i, t), and effects
+const THEMES = {
+  stampede: { dt: 0.16, n: 32, // G major western: banjo rolls over a galloping drum
+    mel: [67, 71, 74, 71, 67, 71, 74, 76, 74, 71, 67, 64, 62, 66, 69, 66, 67, 71, 74, 71, 76, 74, 71, 69, 67, 64, 62, 64, 67, 67, 62, 59], bass: [43, 43, 38, 38, 40, 40, 38, 38],
+    step(i, t) { I.pluck(N(this.mel[i]), t, 0.035, 0.35, 4200); if (i % 4 === 0) I.pluck(N(this.bass[(i / 4) % 8]), t, 0.05, 0.6, 900); if (i % 4 === 0 || i % 4 === 3) I.drum(t, 0.07, 110, 50, 0.18); if (i % 4 === 2) I.hiss(t, 0.02, 0.04, 3000); },
+    stop(t) { I.drum(t, 0.08, 600, 200, 0.06); I.hiss(t, 0.05, 0.04, 0, 1800); }, tick(t) { I.hiss(t, 0.012, 0.02, 0, 2500); },
+    win(big, t) { [55, 59, 62, 67, 71].forEach((m, i) => I.pluck(N(m), t + i * 0.025, 0.05, 1.2, 3000)); if (big) { I.hiss(t + 0.3, 0.25, 0.08, 1500); [67, 71, 74, 79].forEach((m, i) => I.pluck(N(m), t + 0.5 + i * 0.14, 0.05, 0.8, 5000)); } },
+    big(t) { I.hiss(t, 0.3, 0.07, 2000); I.drum(t, 0.2, 80, 30, 1.4); } },
+  mustang: { dt: 0.24, n: 24, // D major country waltz: harmonica melody, oom-pah-pah strum
+    mel: [62, null, 66, 69, null, 66, 71, null, 69, 66, null, 64, 62, null, 66, 69, null, 74, 73, null, 71, 69, null, null], chords: [[50, 57, 62, 66], [55, 59, 62, 67], [57, 61, 64, 69], [50, 57, 62, 66]],
+    step(i, t) { const m = this.mel[i]; if (m) I.harmonica(N(m), t, 0.024, 0.55); const c = this.chords[Math.floor(i / 6) % 4];
+      if (i % 3 === 0) I.pluck(N(c[0] - 12), t, 0.05, 0.5, 800); else c.slice(1).forEach((x, k) => I.pluck(N(x), t + k * 0.012, 0.016, 0.25, 2500)); },
+    stop(t) { I.sine(2400, t, 0.03, 0.12); I.sine(3700, t, 0.018, 0.08); I.drum(t, 0.05, 300, 120, 0.05); }, tick(t) { I.sine(3000, t, 0.008, 0.02); },
+    win(big, t) { [62, 66, 69, 74].forEach((m, i) => I.harmonica(N(m), t + i * 0.12, 0.03, 0.35)); if (big) { I.sweep(700, 1400, t + 0.6, 0.04, 0.3, 'square'); I.sweep(1400, 900, t + 0.9, 0.04, 0.4, 'square'); } },
+    big(t) { for (let k = 0; k < 8; k++) I.drum(t + k * 0.11, 0.08, 120, 50, 0.12); } },
+  ridge: { dt: 0.3, n: 16, // A minor desert guitar with echo
+    mel: [57, 60, 64, 69, 67, 64, 62, 64, 57, 60, 64, 67, 65, 64, 60, 59],
+    step(i, t) { I.pluck(N(this.mel[i]), t, 0.03, 1.1, 2600); if (i % 8 === 0) I.pluck(N(45), t, 0.05, 2, 700); if (i % 8 === 4) I.pluck(N(41), t, 0.045, 2, 700); if (i % 4 === 2) I.hiss(t, 0.008, 0.3, 2000); },
+    stop(t) { I.drum(t, 0.07, 160, 70, 0.12); }, tick(t) { I.sine(1900, t, 0.007, 0.03); },
+    win(big, t) { [81, 84, 88, 93, 88].forEach((m, i) => I.sine(N(m), t + i * 0.09, 0.03, 0.9)); if (big) [69, 72, 76, 81].forEach((m, i) => I.pluck(N(m), t + 0.5 + i * 0.1, 0.05, 1.4, 3500)); },
+    big(t) { I.drum(t, 0.15, 70, 35, 1.6); I.hiss(t, 0.06, 1.5, 0, 500); } },
+  dragon: { dt: 0.2, n: 32, // pentatonic zither + taiko + gong
+    mel: [69, 72, 74, 76, 79, 76, 74, 72, 69, 67, 69, 72, 74, 72, 69, 67, 64, 67, 69, 72, 74, 76, 74, 72, 74, 76, 79, 81, 79, 76, 74, 72],
+    step(i, t) { if (i % 2 === 0 || i % 8 === 7) I.harp(N(this.mel[i]), t, 0.03); if (i % 8 === 0) I.drum(t, 0.14, 90, 40, 0.5); if (i % 8 === 6) I.drum(t, 0.07, 120, 60, 0.2); if (i === 0) I.gong(N(45), t, 0.03, 3); if (i % 4 === 2) I.hiss(t, 0.015, 0.03, 7000); },
+    stop(t) { I.sine(1100, t, 0.05, 0.06); I.sine(1650, t, 0.02, 0.04); }, tick(t) { I.sine(2200, t, 0.008, 0.02); },
+    win(big, t) { I.gong(N(57), t, 0.05, 2.5); [76, 79, 81, 84, 88].forEach((m, i) => I.harp(N(m), t + 0.1 + i * 0.07, 0.035)); if (big) { I.gong(N(45), t + 0.5, 0.08, 4); for (let k = 0; k < 6; k++) I.drum(t + 0.5 + k * 0.12, 0.12, 100, 40, 0.3); } },
+    big(t) { I.gong(N(40), t, 0.1, 4); I.sweep(200, 1200, t, 0.05, 0.6, 'sawtooth'); } },
+  reef: { dt: 0.18, n: 32, // C major calypso: steel drum melody, marimba bass, shaker
+    mel: [72, null, 76, 79, null, 76, 77, 76, 74, null, 72, 74, 76, null, 72, null, 67, null, 72, 76, null, 79, 81, 79, 77, null, 76, 74, 72, null, null, null], bass: [48, 48, 53, 55],
+    step(i, t) { const m = this.mel[i]; if (m) I.steel(N(m), t, 0.035); if (i % 4 === 0) I.marimba(N(this.bass[Math.floor(i / 8) % 4]), t, 0.06); if (i % 4 === 3) I.marimba(N(this.bass[Math.floor(i / 8) % 4] + 7), t, 0.04); I.hiss(t, i % 2 ? 0.006 : 0.012, 0.04, 7000); },
+    stop(t) { I.sweep(260, 900, t, 0.05, 0.09); }, tick(t) { I.sweep(900, 1500, t, 0.008, 0.03); },
+    win(big, t) { [72, 76, 79, 84, 79, 84].forEach((m, i) => I.steel(N(m), t + i * 0.08, 0.045)); if (big) for (let k = 0; k < 10; k++) I.sweep(300 + Math.random() * 400, 900 + Math.random() * 900, t + 0.4 + k * 0.07, 0.03, 0.08); },
+    big(t) { I.hiss(t, 0.2, 0.6, 0, 700); for (let k = 0; k < 8; k++) I.sweep(250, 1200, t + k * 0.09, 0.035, 0.1); },
+    splash(t) { I.hiss(t, 0.2, 0.35, 0, 900); I.sweep(400, 120, t, 0.06, 0.25); } },
+  lobby: { dt: 0.26, n: 16, // lounge: electric piano chords + walking bass
+    ch: [[60, 64, 67, 71], [57, 60, 64, 67], [62, 65, 69, 72], [55, 59, 62, 65]], bass: [36, 40, 43, 45, 33, 36, 40, 43, 38, 41, 45, 48, 31, 35, 38, 41],
+    step(i, t) { if (i % 4 === 0) this.ch[i / 4].forEach((m, k) => I.epiano(N(m), t + k * 0.01, 0.032)); I.pluck(N(this.bass[i]), t, 0.06, 0.4, 600); if (i % 2) I.hiss(t, 0.008, 0.03, 8000); },
+    stop(t) { I.drum(t, 0.05, 300, 120, 0.05); }, tick(t) { I.sine(1500, t, 0.008, 0.02); }, win(big, t) { [72, 76, 79, 84].forEach((m, i) => I.epiano(N(m), t + i * 0.08, 0.04)); }, big(t) {} } };
+const TH = () => THEMES[LOBBY ? 'lobby' : CFG.id] || THEMES.stampede;
+const SFX = (name, ...x) => { if (!PREF.sfx) return; try { const th = TH(), f = th[name] || THEMES.stampede[name]; if (f) f.call(th, ...x, ac().currentTime + 0.01); } catch (e) {} };
+let mIv = null, mStep = 0, mNext = 0;
+function music(on) { clearInterval(mIv); mIv = null; if (!on || !PREF.music) return; try { mNext = ac().currentTime + 0.1; } catch (e) { return; }
+  mIv = setInterval(() => { try { const a = ac(), th = TH(); while (mNext < a.currentTime + 0.25) { th.step(mStep % th.n, mNext); mStep++; mNext += th.dt; } } catch (e) {} }, 90); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) music(false); else if (mStarted) music(true); });
 let mStarted = false; addEventListener('pointerdown', () => { if (!mStarted) { mStarted = true; music(true); } }, { passive: true });
 function showSettings() { const row = (k, l) => `<label class="tg"><span>${l}</span><input type="checkbox" data-k="${k}" ${PREF[k] ? 'checked' : ''}><i></i></label>`;
   modal(`<h2>Settings</h2>${row('music', 'Music')}${row('sfx', 'Sound effects')}<p class="small">Saved on this phone. Applies to every casino game.</p><button class="gbtn" id="cx">Done</button>`);
   $('modal').querySelectorAll('[data-k]').forEach(i => i.onchange = () => { PREF[i.dataset.k] = i.checked; localStorage.setItem('sg-' + i.dataset.k, i.checked ? '1' : '0'); if (i.dataset.k === 'music') music(i.checked); else if (i.checked) tone(880, 0.1, 'triangle'); }); $('cx').onclick = close; }
-const sThud = () => { tone(90, 0.12, 'square', 0.05); noise(0.08, 0.12, 900); };
-const sWin = (big) => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.06, i * 0.09)); if (big) [1047, 1319, 1568].forEach((f, i) => tone(f, 0.4, 'triangle', 0.06, 0.4 + i * 0.12)); };
-const sRumble = () => { noise(2.2, 0.35, 180); tone(55, 1.8, 'sawtooth', 0.04); };
-const sTick = () => tone(1400 + Math.random() * 200, 0.03, 'square', 0.015);
+const sThud = () => SFX('stop');
+const sWin = (big) => SFX('win', !!big);
+const sRumble = () => SFX('big');
+const sTick = () => SFX('tick');
 
 // ---------- symbol tiles ----------
 const asrc = i => 'art/' + (i.includes('.') ? i : i + '.webp');
@@ -458,7 +521,7 @@ async function fishShow(fb, bet) { await banner('CAST THE LINES!', 'Hook the fis
         if (o.st === 'fight') { const k = t - o.t1; o.x = FX[o.f.lane] / 100 * w - fwp * 0.07 + Math.sin(k / 45) * 10 + Math.sin(k / 23) * 4; o.y = baseY + Math.sin(k / 37) * 7;
           if (k > 950) { o.st = 'reel'; o.t1 = t; o.x0 = o.x; o.y0 = o.y; } }
         if (o.st === 'reel') { const k = Math.min(1, (t - o.t1) / 1300), e2 = k * k * (3 - 2 * k), tx = ROD.x / 100 * w - fwp * 0.07, ty = ROD.y / 100 * h - fwp * 0.33;
-          o.x = o.x0 + (tx - o.x0) * e2 + Math.sin(k * 20) * 6 * (1 - k); o.y = o.y0 + (ty - o.y0) * e2; o.sc = 1 - 0.6 * e2; if (k >= 1) { o.st = 'gone'; L.fish = null; finish(o); } }
+          o.x = o.x0 + (tx - o.x0) * e2 + Math.sin(k * 20) * 6 * (1 - k); o.y = o.y0 + (ty - o.y0) * e2; o.sc = 1 - 0.6 * e2; if (k >= 1) { o.st = 'gone'; L.fish = null; SFX('splash'); finish(o); } }
         if (o.st !== 'gone' && o.st !== 'wait') o.e.style.transform = `translate(${o.x}px, ${o.y}px) scale(${o.sc || 1})`; }
       FX.forEach((x, l) => { const L = lane[l], P = $('fl' + l), hk = $('fh' + l); let ex, ey, sag;
         if (L.fish) { const m = mouth(L.fish); ex = m.x; ey = m.y; sag = L.fish.st === 'fight' ? 0 : 1.5; P.classList.add('tug'); }
