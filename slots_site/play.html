@@ -314,6 +314,15 @@
   #fsh .cfish b { margin-top: -6px; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.7); border: 2px solid #8bff9b; color: #fff; font: 900 13px system-ui; text-align: center; line-height: 1.1; }
   #fsh .cfish.gold b { border-color: #ffe14a; color: #ffe14a; } #fsh .cfish.gold i { filter: drop-shadow(0 0 10px #ffd000); }
   #fsh .cfish.hooked i { animation: hit .12s infinite alternate; }
+
+  /* Tall phones (Dec 11 2026, Steve: "Can you expand? Top too condensed"): spread the page over the whole screen instead of
+     packing it at the top with one big gap above the SPIN row, and give the jackpots, title and pay table more room */
+  #app { justify-content: space-evenly; } #ctrl { margin-top: 0; } body.dcab #dbar { margin-top: 0; }
+
+  body.roomy .jpm { padding: 8px 6px 7px; } body.roomy.jp4 .jpm b { font-size: clamp(15px, 4.4vw, 21px); } body.roomy .jpm small { font-size: 11px; } body.roomy .jplab { font-size: 10px; margin-bottom: 1px; }
+  body.roomy #top .chip, body.roomy #buyBtn, body.roomy #acct { padding-top: 11px; padding-bottom: 11px; } body.roomy #logo { padding-top: 24px; } body.roomy #gsub { display: block; margin-top: 5px; }
+  body.roomy #pt { gap: 8px 5px; padding: 8px; } body.roomy .pti span, body.roomy .pti span .sym { height: 42px; } body.roomy .pti b { display: block; margin-top: 2px; font-size: 12px; }
+  body.roomy.dcab #cab .jpm { padding: 6px 2px; } body.roomy.dcab #cab .jpm b { font-size: clamp(14px, 4vw, 18px); }
 </style></head>
 <body>
 <div id="app">

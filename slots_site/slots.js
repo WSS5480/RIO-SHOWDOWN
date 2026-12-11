@@ -24,7 +24,7 @@ GAMES.dragon = { id: 'dragon', hold: true, title: 'DRAGON OF THE RIO', short: 'D
     names: { DRAGON: 'Dragon', KOI: 'Koi', LANTERN: 'Lantern', INGOT: 'Gold', TURTLE: 'Jade Turtle' }, all: ['DRAGON', 'KOI', 'LANTERN', 'INGOT', 'TURTLE', 'A', 'K', 'Q', 'J'],
     blurb: 'Stacked fire dragons on 50 lines. 6 fireballs start the Hold & Spin for Mini, Minor, Major and the Grand.',
     help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Dragon 50 / 200 / 1,000, Koi 30 / 100 / 400, Lantern 25 / 80 / 300, Gold 20 / 60 / 200, Jade Turtle 15 / 50 / 150, A K 10 / 30 / 100, Q J 8 / 25 / 80.</li><li><b>Dragons land stacked</b> — a whole reel of dragons.</li><li><b>Dragon pearl WILD</b> (middle reels) stands in for everything except fireballs.</li><li><b>6+ fireballs</b> start the <b>HOLD &amp; SPIN</b>: fireballs lock, 3 spins, every new fireball resets to 3. Fireballs show cash or <b>MINI</b> (10x) / <b>MINOR</b> (25x); a <b>MAJOR</b> (100x) can land in the bonus; fill all 15 spots for the <b>GRAND</b> (1,000x).</li>' };
-GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '3 REELS · 5 LINES · PROGRESSIVE JACKPOTS', bg: 'art/f_bg2.webp', bgw: 'art/f_bgw.webp', big: 'BIG CATCH!', runner: 'art/x_mahi.webp', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 100, SQUID: 50, SHRIMP: 25, POPPER: 15, WORM: 10, STAR: 5, SHELL: 3, BAR: 2 },
+GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '5 LINES · RIO LINK JACKPOTS', bg: 'art/f_bg2.webp', bgw: 'art/f_bgw.webp', big: 'BIG CATCH!', runner: 'art/x_mahi.webp', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 100, SQUID: 50, SHRIMP: 25, POPPER: 15, WORM: 10, STAR: 5, SHELL: 3, BAR: 2 },
     img: { BOAT: 'f_boat', REEL: 'f_reel', SONAR: 'f_sonar', CAP: 'f_cap', SQUID: 'f_squid', SHRIMP: 'f_shrimp', POPPER: 'f_popper', WORM: 'f_worm', STAR: 'f_star', SHELL: 'f_shell' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
     all: ['BOAT', 'REEL', 'SONAR', 'CAP', 'SQUID', 'SHRIMP', 'POPPER', 'WORM', 'STAR', 'SHELL', 'BAR', 'BAR', 'STAR', 'SHELL', 'WORM'], noExtra: true,
@@ -384,7 +384,13 @@ buildReels(); drawBet(); loadMe(); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
 
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
-function fitApp() { if (LOBBY) return; const a = $('app'); a.style.transform = ''; a.style.height = 'auto'; const h = a.scrollHeight, s = Math.min(1, innerHeight / h); a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
+// fit to the screen; on a tall screen with room to spare, use it (Dec 11 2026, Steve: "Can you expand? Top too condensed" / "All games"):
+// first try the roomy size (bigger jackpot meters, title and pay table), keep it only if it still fits, then spread what's left as gaps
+function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body; a.style.transform = ''; a.style.gap = ''; a.style.height = 'auto';
+  B.classList.add('roomy'); if (a.scrollHeight > innerHeight) B.classList.remove('roomy');
+  const h = a.scrollHeight, s = Math.min(1, innerHeight / h), spare = innerHeight - h, n = a.children.length;
+  if (spare > 0) a.style.gap = Math.min(26, 8 + spare * 0.6 / Math.max(1, n - 1)) + 'px';
+  a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
 // ---------- Dragon of the Rio: its own cabinet (Dec 11 2026, Steve: "still looks too much like the rest") ----------
 // Video-style layout: jackpot strip built into the cabinet top, logo plate, 50-line markers on both sides, navy reels with gold
