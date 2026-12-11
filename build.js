@@ -19,6 +19,7 @@ for (const f of fs.readdirSync('pwa')) fs.copyFileSync('pwa/' + f, 'dist/' + f);
 fs.cpSync('fort_site', 'dist/fort', { recursive: true });
 if (fs.existsSync('golf_site')) fs.cpSync('golf_site', 'dist/golf', { recursive: true });
 if (fs.existsSync('bees_site')) fs.cpSync('bees_site', 'dist/bees', { recursive: true }); // Buzz Bites (Dec 10 2026)
+if (fs.existsSync('slots_site')) fs.cpSync('slots_site', 'dist/slots', { recursive: true }); // Stampede Gold (Dec 10 2026)
 console.log('dist/index.html', Math.round(h.length / 1024) + ' KB');
 
 // ---- /next: Phaser battle vertical slice (next/ -> dist/next/). Phaser ships as a local file, no CDN. ----
