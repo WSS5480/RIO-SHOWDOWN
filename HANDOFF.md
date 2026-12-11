@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 10 2026 9:30 PM — Base game more dynamic (Steve picked option 1): coins that land in a regular spin burst into a spinning ring of fire with a whoosh; when 2 coins are showing, the remaining reels glow with flames, rumble and spin 1.9 s longer; 3+ coins flare before the Coin Roundup fireball.
 - Dec 10 2026 9:35 PM — Coin Roundup upgraded from Steve's video of a social-casino hold & spin: flaming COIN ROUNDUP fireball intro (fireball()), player presses SPIN (green "3 FREE SPINS") or taps the reels for each respin (pressSpin(); AUTO continues on its own), gold coins in a spinning ring of fire, "N FREE SPINS REMAINING" plaque + COLLECTED badge, and GRAND/MAJOR/MINOR/MINI meters (1000/100/25/10x bet) on the 3 buffalo-style games.
 - Dec 10 2026 9:00 PM — Lobby: wide screens (landscape phone, iPad, desktop) get a wider page with game cards 2 across (3 on very wide) and More Games 4 across. Steve sent a landscape screenshot where the lobby was a thin column pushed far down.
 - Dec 10 2026 9:00 PM — Fix: fitApp() skipped on the lobby (it was shrinking the lobby to half size; Steve: "lobby sizing is odd"). Game pages still shrink to fit.

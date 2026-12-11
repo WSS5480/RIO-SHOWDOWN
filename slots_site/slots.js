@@ -74,10 +74,10 @@ function spinTo(grid, mult, fast) { // returns a promise when every reel has sto
       strip.style.transform = `translateY(${-(n + NR) * H}px)`; void strip.offsetHeight; });
     let tick = setInterval(sTick, 70);
     reels.forEach((strip, c) => { const coinsBefore = grid.slice(0, c).reduce((a, col) => a + col.filter(x => x === 'COIN').length, 0); const tease = !fast && c >= 2 && coinsBefore >= 2;
-      const dur = (fast ? 0.45 : 0.75) + c * (fast ? 0.14 : 0.22) + (tease ? 1.1 : 0);
-      if (tease) setTimeout(() => strip.parentElement.classList.add('tease'), (dur - 1.1) * 1000);
+      const TZ = 1.9; const dur = (fast ? 0.45 : 0.75) + c * (fast ? 0.14 : 0.22) + (tease ? TZ : 0);
+      if (tease) setTimeout(() => { strip.parentElement.classList.add('tease'); sRumble(); for (let i = 0; i < 6; i++) setTimeout(() => tone(70, 0.12, 'sine', 0.09), i * 300); }, (dur - TZ) * 1000);
       requestAnimationFrame(() => { strip.style.transition = `transform ${dur}s cubic-bezier(.15,.85,.25,1.04)`; strip.style.transform = 'translateY(0)'; });
-      setTimeout(() => { strip.parentElement.classList.remove('tease'); while (strip.children.length > NR) strip.lastChild.remove(); sThud(); if (grid[c].includes('COIN')) tone(1200, 0.2, 'sine', 0.05);
+      setTimeout(() => { strip.parentElement.classList.remove('tease'); while (strip.children.length > NR) strip.lastChild.remove(); sThud(); if (grid[c].includes('COIN')) { tone(1200, 0.2, 'sine', 0.05); if (!fast) { noise(0.5, 0.18, 1600); tone(1800, 0.3, 'triangle', 0.04); grid[c].forEach((x, r) => { if (x === 'COIN') { const e = strip.children[r]; if (e) e.classList.add('fire'); } }); } }
         if (++stopped === NC) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
 const cellEl = (c, r) => reels[c].children[r];
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
@@ -196,7 +196,7 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else msg('Connection trouble: ' + r.error); return; }
   peeks(null); tallWilds([]); await spinTo(r.base.grid, null, false); coinLabels(r.base, bet, 1); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
-  if (r.hold) { await sleep(800); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
+  if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.base.fg; await banner(`${awarded} FREE GAMES`, 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
     peeks(null); for (let i = 0; i < r.free.length; i++) { const f = r.free[i]; tallWilds(f.expanded, true); $('fgc').textContent = `FREE GAME ${i + 1} OF ${awarded}`; clearMarks(); await spinTo(f.grid, f.mult, true); await tallWilds(f.expanded);
       if (f.total > 0) { await showWins(f); ft += f.total; sWin(false); await rollTo($('win'), total + ft - f.total, total + ft, 600); }
