@@ -317,7 +317,11 @@ function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt =
   $('modal').querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { cpy(x.dataset.cp); x.textContent = 'Copied'; });
   // exactly like the karaoke tip button (works on Steve's iPhone, Dec 10 2026): tap -> server call -> location.href = cash.app/$tag/amount.
   // No clipboard copy and no delay in between: either one can make iPhone open the Cash App home screen without the amount.
-  if ($('oca')) $('oca').onclick = async () => { $('oca').textContent = 'Opening Cash App…'; try { await fetch(API + '/casino/config'); } catch (e) {} location.href = r.link; };
+  // In the installed home-screen app (or inside the lobby frame) a page change stays inside our app window and Cash App opens blank,
+  // so there we hand the link to Safari/the phone with window.open; in plain Safari we do exactly what the karaoke app does.
+  const inApp = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.top !== window;
+  if ($('oca')) $('oca').onclick = inApp ? () => { $('oca').textContent = 'Opening Cash App…'; const w = window.open(r.link, '_blank'); if (!w) location.href = r.link; }
+    : async () => { $('oca').textContent = 'Opening Cash App…'; try { await fetch(API + '/casino/config'); } catch (e) {} location.href = r.link; };
   $('cx').onclick = close; }
 function showPayout() { const p = st.player;
   modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>
