@@ -296,21 +296,24 @@ function showCashJoin(signin) { const A = st.cfg.minAge || 21, code = localStora
     const r = await api(signin ? '/casino/cash/login' : '/casino/cash/signup', who); if (r.error) { if (r.status === 409) return showCashJoin(true); return alert(r.error); }
     localStorage.setItem('sg-tc', r.t); setMode('cash'); if (r.row) setTimeout(() => sendScreen(r, true), 400); }; }
 async function showCashAcct() { const p = st.player; const m = await api('/casino/cash/mine', { t: st.t }); const rows = m.rows || [];
-  const li = rows.map(x => `<tr><td>${x.kind === 'payout' ? 'Payout' : x.kind === 'first-deposit' ? 'First deposit' : 'Add'} <small>${x.code}</small></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status}</td></tr>`).join('');
+  const li = rows.map((x, i) => `<tr ${x.status === 'pending' && x.kind !== 'payout' ? `data-pi="${i}" style="cursor:pointer"` : ''}><td>${x.kind === 'payout' ? 'Payout' : x.kind === 'first-deposit' ? 'First deposit' : 'Add'} <small>${x.code}</small></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status === 'pending' && x.kind !== 'payout' ? 'send now &rsaquo;' : x.status}</td></tr>`).join('');
   modal(`<h2>${p.name} · cash</h2><table><tr><td>Cash balance</td><td><b>${fmt(p.balance)}</b></td></tr><tr><td>Payout $cashtag</td><td>${p.cashtag ? '$' + p.cashtag : '—'}</td></tr></table>
     <button class="gbtn share" id="shr">&#127873; Share &amp; earn</button><button class="gbtn cashb" id="dep">Add cash</button><button class="gbtn" id="pay" ${p.balance >= (st.cfg.cashMin || 500) ? '' : 'disabled'}>Cash out to Cash App</button>
     ${li ? `<table class="clog">${li}</table>` : ''}<button class="xbtn" id="toplay">Switch to play money</button> <button class="xbtn" id="help">How to play</button><button class="xbtn" id="cx">Close</button>`);
+  $('modal').querySelectorAll('[data-pi]').forEach(tr => tr.onclick = () => { const x = rows[+tr.dataset.pi], ot = st.cfg.ownerTag; sendScreen({ row: x, ownerTag: ot, link: ot ? `https://cash.app/$${ot}/${x.amount / 100}` : null }, x.kind === 'first-deposit'); });
   $('shr').onclick = showShare; $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
 function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
   modal(`<h2>Add cash</h2><p>${why || ''} Pick an amount. You'll pay it in Cash App with a code in the note; your balance goes up as soon as the casino confirms it.</p><div class="buys">${qs.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div><button class="xbtn" id="cx">Close</button>`);
   $('cx').onclick = close; $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const r = await api('/casino/cash/deposit', { t: st.t, amount: +b.dataset.a }); if (r.error) return alert(r.error);
     sendScreen(r); }); }
-function sendScreen(r, first) { const me = st.player && st.player.cashtag;
-  modal(`<h2>${first ? 'Open your account: ' : ''}send ${fmt(r.row.amount)}</h2><p>In Cash App${me ? ` (from <b>$${me}</b>)` : ''}, pay <b>$${r.ownerTag || 'the casino'}</b> exactly <b>${fmt(r.row.amount)}</b> and put this code in the note:</p><div class="code">${r.row.code}</div>
-    ${r.link ? `<a class="gbtn cashb" id="oca" href="${r.link}" target="_top">Copy code &amp; open Cash App</a>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}<button class="xbtn" id="cp">Copy code</button> <button class="xbtn" id="ctag">Copy $${r.ownerTag || ''}</button>
-    <p class="small">Cash App opens to <b>$${r.ownerTag || ''}</b> with <b>${fmt(r.row.amount)}</b> filled in. Paste the code in the "For" note, then tap Pay.</p><p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Payouts only go back to this same Cash App.</p><button class="xbtn" id="cx">Done</button>`);
+function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt = fmt(r.row.amount), dollars = (r.row.amount / 100).toFixed(2);
+  const row = (k, label, val, copyVal) => `<div class="payrow"><small>${k}. ${label}</small><b>${val}</b><button class="xbtn" data-cp="${copyVal}">Copy</button></div>`;
+  modal(`<h2>${first ? 'Open your account: ' : ''}send ${amt}</h2><p>In Cash App${me ? ` (your <b>$${me}</b>)` : ''} tap <b>$</b>, then:</p>
+    ${row(1, 'Type the amount', amt, dollars)}${row(2, 'Tap Pay, send to', '$' + (r.ownerTag || '?'), '$' + (r.ownerTag || ''))}${row(3, 'Put this in the "For" note', r.row.code, r.row.code)}
+    ${r.link ? `<a class="gbtn cashb" id="oca" href="${r.link}" target="_top">Copy code &amp; open Cash App</a>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}
+    <p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Send exactly ${amt} from this same Cash App. Payouts only go back to it.</p><button class="xbtn" id="cx">Done</button>`);
   const cpy = t => { try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {} };
-  $('cp').onclick = () => { cpy(r.row.code); $('cp').textContent = 'Code copied'; }; $('ctag').onclick = () => { cpy('$' + (r.ownerTag || '')); $('ctag').textContent = 'Copied'; };
+  $('modal').querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { cpy(x.dataset.cp); x.textContent = 'Copied'; });
   if ($('oca')) $('oca').onclick = () => cpy(r.row.code); $('cx').onclick = close; }
 function showPayout() { const p = st.player;
   modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>
