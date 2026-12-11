@@ -316,7 +316,8 @@ function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt =
   $('modal').querySelectorAll('[data-cp]').forEach(x => x.onclick = () => { cpy(x.dataset.cp); x.textContent = 'Copied'; });
   // same as the karaoke app (which works): go to cash.app/$tag/amount with location.href AFTER a server round trip. Done that way, the phone shows
   // Cash App's pay page with the amount filled in; a direct link tap hands straight to the Cash App home screen and drops the amount.
-  if ($('oca')) $('oca').onclick = async () => { cpy(r.row.code); $('oca').textContent = 'Opening Cash App…'; try { await api('/casino/config'); } catch (e) {} (window.top || window).location.href = r.link; };
+  // the tap's "user gesture" must expire first (about 1 s on iPhone): then Safari loads Cash App's pay page with the amount instead of jumping to the app home
+  if ($('oca')) $('oca').onclick = async () => { cpy(r.row.code); $('oca').textContent = 'Opening Cash App…'; try { await api('/casino/config'); } catch (e) {} await sleep(1600); (window.top || window).location.href = r.link; };
   $('cx').onclick = close; }
 function showPayout() { const p = st.player;
   modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>

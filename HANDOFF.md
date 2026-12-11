@@ -18,6 +18,7 @@ Keep this file in the repo root and update it in the same commit as every change
 
 ## 2. What Steve decided (date, decision, reason)
 
+- Dec 11 2026 12:25 AM — Still opened the Cash App home on her iPhone. The Cash App navigation now waits 1.6 s after the tap (so the tap gesture has expired) before location.href, aiming for Safari to load the cash.app pay page with the amount instead of handing off to the app.
 - Dec 11 2026 12:15 AM — Cash App deposit button now copies the code, waits for a server round trip, then sets location.href = cash.app/$tag/amount — the same way the karaoke move-up/tip buttons do it (Steve: "we nailed it before" in WSS5480/Karaoke index.html send()). A direct <a> tap opened the Cash App home screen without the amount.
 - Dec 11 2026 12:05 AM — Steve: tapping Open Cash App on a player phone opened Cash App to its normal home screen (Cash App does not always honor the amount in the link). Deposit screen now lists the 3 steps with Copy buttons: amount, casino $cashtag, DP- code for the note; the button stays. Pending deposits in the player cash menu reopen this screen ("send now").
 - Dec 10 2026 11:55 PM — Fix: cash sign-up checkboxes were 100% wide (the #modal input rule), pushing "I am 21 or older" / "I live in Texas" text outside the box on iPhone. .ck checkbox is now 24px with the text in a span beside it.
