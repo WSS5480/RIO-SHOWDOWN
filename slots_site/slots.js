@@ -230,6 +230,7 @@ function wheelShow(w, bet) { return new Promise(res => { const n = WSEG.length, 
       if (sg.t === 'minor' || sg.t === 'major') await stampede(sg.x * bet, sg.t.toUpperCase() + ' JACKPOT!');
       res(sg.t === 'fg' ? 0 : sg.x * bet); }, 5400); };
   d.onclick = go; if (st.auto > 0) setTimeout(go, 900); else setTimeout(go, 6000); }); }
+
 // ---------- server ----------
 // cash mode: every cash request carries the phone's GPS position (the server only allows Texas)
 function getGeo(force) { return new Promise(res => { if (!force && st.geo && Date.now() - st.geo.at < 5 * 60000) return res(st.geo);
@@ -380,3 +381,17 @@ window.__sg = { st, spinTo, stampede, banner, CFG };
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
 function fitApp() { if (LOBBY) return; const a = $('app'); a.style.transform = ''; a.style.height = 'auto'; const h = a.scrollHeight, s = Math.min(1, innerHeight / h); a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
+// ---------- Dragon of the Rio: its own cabinet (Dec 11 2026, Steve: "still looks too much like the rest") ----------
+// Video-style layout: jackpot strip built into the cabinet top, logo plate, 50-line markers on both sides, navy reels with gold
+// dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
+if (CFG.id === 'dragon') { document.body.classList.add('dcab');
+  const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
+  $('gtitle').style.display = 'none'; $('gsub').style.display = 'none'; $('logo').insertAdjacentHTML('beforeend', `<div class="dplate"><b>DRAGON</b><i>of the</i><b class="rio">RIO</b></div>`);
+  $('reels').insertAdjacentHTML('beforebegin', '<div class="dlines l">5<br>0</div><div class="dlines r">5<br>0</div>');
+  const bar = document.createElement('div'); bar.id = 'dbar';
+  bar.innerHTML = `<div class="dbet"><button class="rb" id="minus2">&minus;</button><div><small>TOTAL BET</small><b id="bet2">$1.00</b></div><button class="rb" id="plus2">+</button></div>
+    <div class="dwin"><small>TOTAL WIN</small><b id="win2">$0.00</b></div><div class="dspin"></div>`;
+  $('ctrl').parentNode.insertBefore(bar, $('ctrl')); bar.querySelector('.dspin').appendChild($('spin')); bar.querySelector('.dspin').appendChild($('auto'));
+  $('minus2').onclick = () => $('minus').click(); $('plus2').onclick = () => $('plus').click();
+  const mirror = (a, b) => new MutationObserver(() => { $(b).textContent = $(a).textContent; }).observe($(a), { childList: true, characterData: true, subtree: true });
+  mirror('bet', 'bet2'); mirror('win', 'win2'); setTimeout(() => { $('bet2').textContent = $('bet').textContent; }, 300); }

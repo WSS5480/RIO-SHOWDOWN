@@ -266,6 +266,33 @@
   body.g-dragon #spin { background: radial-gradient(circle at 40% 30%, #ffd86a, #e0300a 55%, #6a0602); }
   .reel.stack { box-shadow: 0 0 0 3px #ffd24a, 0 0 26px #ff5a00, inset 0 0 26px rgba(255,140,0,.6); animation: tease .4s 3 alternate; }
   body.g-dragon .sym.img { background-size: cover; border-radius: 8px; }
+
+  /* Dragon of the Rio cabinet */
+  body.dcab #meters, body.dcab #ctrl { display: none; }
+  body.dcab #logo { padding-top: 20px; }
+  body.dcab .dplate { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 22px 8px; border-radius: 14px; background: linear-gradient(#a8120a, #5a0604); border: 3px solid #ffcf4a; box-shadow: 0 0 0 2px #3a0402, 0 0 26px rgba(255,90,20,.7), inset 0 2px 0 #ff7a5a; }
+  body.dcab .dplate b { font: 900 clamp(30px, 9vw, 46px) Georgia, serif; letter-spacing: 3px; background: linear-gradient(#fffbe0, #ffd24a 45%, #e07a00 60%, #fff0a0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #3a0402); }
+  body.dcab .dplate i { font: italic 700 14px Georgia, serif; color: #ffe2a0; }
+  body.dcab #cab { position: relative; padding: 8px 30px 12px; border-radius: 10px; background: linear-gradient(90deg, #7a5a10, #ffe48a 8%, #c89018 20%, #8a5a08 50%, #c89018 80%, #ffe48a 92%, #7a5a10); }
+  body.dcab #cab .jp { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 0 0 8px; border: 2px solid #3a0402; border-radius: 8px; overflow: hidden; }
+  body.dcab #cab .jpm { border: 0; border-radius: 0; border-right: 1px solid #3a0402; background: linear-gradient(#2a0302, #120101); padding: 3px 2px; }
+  body.dcab #cab .jpm small { font: 900 italic 10px Georgia, serif; letter-spacing: 1px; } body.dcab #cab .jpm.grand small { color: #ff6a4a; } body.dcab #cab .jpm.major small { color: #ffd24a; } body.dcab #cab .jpm.minor small { color: #6ac8ff; } body.dcab #cab .jpm.mini small { color: #8aff8a; }
+  body.dcab #cab .jpm b { color: #ffe9a0; font: 900 clamp(12px, 3.6vw, 16px) system-ui; text-shadow: 0 0 8px #ff8a00; }
+  body.dcab #reels { gap: 2px; padding: 2px; background: #c89018; border-radius: 4px; box-shadow: 0 0 0 2px #3a0402; }
+  body.dcab .reel { border-radius: 0; background: linear-gradient(#0a1a4a, #050c26) !important; }
+  body.dcab .cell { padding: 3px; } body.dcab .sym.img { border-radius: 4px !important; box-shadow: none; }
+  body.dcab .dlines { position: absolute; top: 50%; transform: translateY(-20%); width: 22px; padding: 6px 0; text-align: center; font: 900 13px system-ui; line-height: 1.1; color: #ffe9a0; background: linear-gradient(#a8120a, #5a0604); border: 2px solid #ffcf4a; border-radius: 6px; }
+  body.dcab .dlines.l { left: 4px; } body.dcab .dlines.r { right: 4px; }
+  body.dcab #dbar { width: 100%; display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 6px; align-items: stretch; margin-top: auto; padding: 6px; border-radius: 12px; background: linear-gradient(#7a0a06, #2a0302); border: 2px solid #ffcf4a; box-shadow: 0 0 18px rgba(255,90,20,.5); }
+  body.dcab #dbar small { display: block; font: 800 9px system-ui; letter-spacing: 1px; color: #ffcf8a; }
+  body.dcab #dbar b { font: 900 18px system-ui; color: #fff; }
+  body.dcab .dbet { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: #1a0201; border-radius: 8px; padding: 4px; text-align: center; }
+  body.dcab .dbet .rb { width: 32px; height: 32px; font-size: 20px; }
+  body.dcab .dwin { background: #1a0201; border-radius: 8px; padding: 6px; text-align: center; } body.dcab .dwin b { color: #ffd24a; font-size: 20px; }
+  body.dcab .dspin { display: flex; flex-direction: column; gap: 4px; }
+  body.dcab #spin { width: 100%; height: 58px; border-radius: 10px; font: 900 26px system-ui; letter-spacing: 1px; background: linear-gradient(#8dff6a, #2fb81a 55%, #0d6a05); border: 2px solid #e8ffd0; color: #fff; text-shadow: 0 2px 0 #0a4004; box-shadow: 0 4px 0 #0a4004; }
+  body.dcab #spin.on { filter: grayscale(.5) brightness(.8); }
+  body.dcab #auto { width: 100%; padding: 4px; font-size: 11px; border-radius: 8px; justify-self: stretch; }
 </style></head>
 <body>
 <div id="app">
