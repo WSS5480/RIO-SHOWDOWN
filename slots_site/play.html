@@ -327,6 +327,10 @@
   /* Padre Reef pay table folds away behind a button so the reels get the room (Dec 11 2026, Steve: reef "change didn't land") */
   #ptBtn { display: none; } body.lines #ptBtn { display: block; width: 100%; padding: 7px; border-radius: 12px; border: 2px solid #7fd4ff; background: rgba(6,32,74,.8); color: #ffe14a; font: 900 12px system-ui; letter-spacing: 1px; }
   body.lines #pt { display: none; } body.lines.ptopen #pt { display: grid; }
+  /* Full phone width (Dec 11 2026, Steve: "make it the whole width of the phone, maybe just a hair off the side") */
+  @media (max-width: 600px) { #app { padding-left: 3px; padding-right: 3px; } #cab { padding: 5px; border-radius: 14px; } #reels { gap: 3px; padding: 3px; }
+    body.dcab #cab { padding: 6px 22px 10px; } body.dcab .dlines { width: 18px; } body.dcab .dlines.l { left: 2px; } body.dcab .dlines.r { right: 2px; }
+    #wl { left: 5px; right: 5px; width: calc(100% - 10px); } }
 </style></head>
 <body>
 <div id="app">
