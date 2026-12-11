@@ -331,6 +331,23 @@
   @media (max-width: 600px) { #app { padding-left: 3px; padding-right: 3px; } #cab { padding: 5px; border-radius: 14px; } #reels { gap: 3px; padding: 3px; }
     body.dcab #cab { padding: 6px 22px 10px; } body.dcab .dlines { width: 18px; } body.dcab .dlines.l { left: 2px; } body.dcab .dlines.r { right: 2px; }
     #wl { left: 5px; right: 5px; width: calc(100% - 10px); } }
+
+  /* Dragon-style cabinet for every game (Dec 11 2026): same build, each game's own colors */
+  body.dcab .dlogo { display: block; height: clamp(76px, 13vh, 130px); width: auto; max-width: 92%; object-fit: contain; margin: -4px auto -2px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+  body.dcab:not(.g-dragon) { --fa: #6a4a10; --fb: #ffe48a; --fc: #c89018; --fd: #8a5a08; --edge: #2a1603; --dark1: #2a1806; --dark2: #120a02; --bar1: #5a3410; --bar2: #2a1606; --line: #ffcf4a; --reel1: #2a160a; --reel2: #120802; --acc: #ffd24a; --spin1: #8dff6a; --spin2: #2fb81a; --spin3: #0d6a05; }
+  body.g-mustang.dcab { --fa: #3a5270; --fb: #eef5ff; --fc: #8aa6c8; --fd: #3a5270; --edge: #0a1a30; --dark1: #0c2238; --dark2: #050e1a; --bar1: #123a66; --bar2: #06162a; --line: #9fdcff; --reel1: #0e2440; --reel2: #050d1a; --acc: #9fdcff; --spin1: #9fdcff; --spin2: #2a8ae0; --spin3: #0a3a7a; }
+  body.g-ridge.dcab { --fa: #6a1a4a; --fb: #ffe0b0; --fc: #d07090; --fd: #6a1a4a; --edge: #2a0620; --dark1: #2a0a24; --dark2: #12030f; --bar1: #5a1440; --bar2: #1e0518; --line: #ffb0d8; --reel1: #3a0a3a; --reel2: #16031a; --acc: #ffb0d8; --spin1: #ffc0e0; --spin2: #d0408a; --spin3: #6a0a40; }
+  body.g-reef.dcab { --fa: #0a4a96; --fb: #8fe3ff; --fc: #2a8ad0; --fd: #0a4a96; --edge: #021a3a; --dark1: #04305e; --dark2: #021a36; --bar1: #0b4a8a; --bar2: #04203f; --line: #8fe3ff; --reel1: #0d4fa0; --reel2: #062a66; --acc: #8fe3ff; --spin1: #ffb36b; --spin2: #f06a10; --spin3: #8a3000; }
+  body.dcab:not(.g-dragon) #cab { background: linear-gradient(90deg, var(--fa), var(--fb) 8%, var(--fc) 20%, var(--fd) 50%, var(--fc) 80%, var(--fb) 92%, var(--fa)); box-shadow: 0 0 0 2px var(--edge), 0 12px 30px rgba(0,0,0,.6); }
+  body.dcab:not(.g-dragon) #cab .jp { border-color: var(--edge); } body.dcab:not(.g-dragon) #cab .jpm { background: linear-gradient(var(--dark1), var(--dark2)); border-right-color: var(--edge); }
+  body.dcab:not(.g-dragon) #cab .jplab { background: var(--dark1); border-bottom-color: var(--edge); } body.dcab:not(.g-dragon) #cab .jpm b { color: #fff; text-shadow: 0 0 8px var(--acc); }
+  body.dcab:not(.g-dragon) #reels { background: var(--fc); box-shadow: 0 0 0 2px var(--edge); } body.dcab:not(.g-dragon) .reel { background: linear-gradient(var(--reel1), var(--reel2)) !important; }
+  body.dcab:not(.g-dragon) .dlines { background: linear-gradient(var(--bar1), var(--bar2)); border-color: var(--line); }
+  body.dcab:not(.g-dragon) #dbar { background: linear-gradient(var(--bar1), var(--bar2)); border-color: var(--line); box-shadow: 0 0 18px rgba(0,0,0,.45); }
+  body.dcab:not(.g-dragon) .dbet, body.dcab:not(.g-dragon) .dwin { background: var(--dark2); } body.dcab:not(.g-dragon) #dbar small { color: var(--acc); } body.dcab:not(.g-dragon) .dwin b { color: var(--acc); }
+  body.dcab:not(.g-dragon) #spin { background: linear-gradient(var(--spin1), var(--spin2) 55%, var(--spin3)); box-shadow: 0 4px 0 var(--spin3); text-shadow: 0 2px 0 var(--spin3); }
+  body.g-stampede.dcab #cab, body.g-mustang.dcab #cab, body.g-ridge.dcab #cab { padding: 6px 6px 10px; }
+  body.dcab #ptBtn { border-color: var(--line, #7fd4ff); background: var(--dark2, rgba(6,32,74,.8)); color: var(--acc, #ffe14a); }
 </style></head>
 <body>
 <div id="app">

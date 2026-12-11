@@ -455,16 +455,24 @@ function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body, R 
   let spare = innerHeight - a.scrollHeight; if (spare > 12 && R) { const rh = R.offsetHeight, rw = R.offsetWidth, cap = Math.min(rw * (B.classList.contains('lines') ? 1.08 : 0.95), 560);
     const nh = Math.min(cap, rh + spare * 0.75); if (nh > rh + 4) { B.style.setProperty('--rh', Math.floor(nh) + 'px'); if (a.scrollHeight > innerHeight) B.style.removeProperty('--rh'); } }
   const h = a.scrollHeight, s = Math.min(1, innerHeight / h), n = a.children.length; spare = innerHeight - h;
-  if (spare > 0) a.style.gap = Math.min(26, 8 + spare * 0.6 / Math.max(1, n - 1)) + 'px';
+  if (spare > 0) a.style.gap = Math.min(26, 8 + spare * 0.6 / Math.max(1, n - 1)) + 'px'; if (typeof placeWL === 'function') setTimeout(placeWL, 0);
   a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
+// reef win lines sit exactly over the reels whatever the cabinet looks like (the jackpot strip moved into the cabinet, Dec 11 2026)
+function placeWL() { const w = $('wl'), r = $('reels'); if (!w || !r) return; Object.assign(w.style, { top: r.offsetTop + 'px', left: r.offsetLeft + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px', right: 'auto' }); }
+addEventListener('resize', () => setTimeout(placeWL, 60)); setTimeout(placeWL, 120); setTimeout(placeWL, 700);
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
 // ---------- Dragon of the Rio: its own cabinet (Dec 11 2026, Steve: "still looks too much like the rest") ----------
 // Video-style layout: jackpot strip built into the cabinet top, logo plate, 50-line markers on both sides, navy reels with gold
 // dividers, and one bottom control bar: BET -/+ | TOTAL WIN | big rectangular SPIN.
-if (CFG.id === 'dragon') { document.body.classList.add('dcab');
+// Dec 11 2026 (Steve: "The dragon is the best cleanest. Use canva to clean up the others."): every slot game now uses the Dragon's clean cabinet
+// (jackpot strip in the cabinet, logo, line markers, one control bar), each in its own colors (body.g-<id>.dcab vars in play.html) with a Canva logo.
+const LOGO = { stampede: 'art/logo_stampede.webp', mustang: 'art/logo_mustang.webp', ridge: 'art/logo_ridge.webp', reef: 'art/logo_reef.webp' };
+const MARK = { dragon: '5<br>0', reef: '5' };
+if (!LOBBY) { document.body.classList.add('dcab');
   const cab = $('cab'), jp = $('jp'); cab.insertBefore(jp, cab.firstChild);
-  $('gtitle').style.display = 'none'; $('gsub').style.display = 'none'; $('logo').insertAdjacentHTML('beforeend', `<div class="dplate"><b>DRAGON</b><i>of the</i><b class="rio">RIO</b></div>`);
-  $('reels').insertAdjacentHTML('beforebegin', '<div class="dlines l">5<br>0</div><div class="dlines r">5<br>0</div>');
+  $('gtitle').style.display = 'none'; $('gsub').style.display = 'none';
+  $('logo').insertAdjacentHTML('beforeend', LOGO[CFG.id] ? `<img class="dlogo" src="${LOGO[CFG.id]}" alt="${CFG.title}">` : `<div class="dplate"><b>DRAGON</b><i>of the</i><b class="rio">RIO</b></div>`);
+  if (MARK[CFG.id]) $('reels').insertAdjacentHTML('beforebegin', `<div class="dlines l">${MARK[CFG.id]}</div><div class="dlines r">${MARK[CFG.id]}</div>`);
   const bar = document.createElement('div'); bar.id = 'dbar';
   bar.innerHTML = `<div class="dbet"><button class="rb" id="minus2">&minus;</button><div><small>TOTAL BET</small><b id="bet2">$1.00</b></div><button class="rb" id="plus2">+</button></div>
     <div class="dwin"><small>TOTAL WIN</small><b id="win2">$0.00</b></div><div class="dspin"></div>`;
