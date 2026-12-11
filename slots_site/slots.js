@@ -290,8 +290,11 @@ function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
     sendScreen(r); }); }
 function sendScreen(r, first) { const me = st.player && st.player.cashtag;
   modal(`<h2>${first ? 'Open your account: ' : ''}send ${fmt(r.row.amount)}</h2><p>In Cash App${me ? ` (from <b>$${me}</b>)` : ''}, pay <b>$${r.ownerTag || 'the casino'}</b> exactly <b>${fmt(r.row.amount)}</b> and put this code in the note:</p><div class="code">${r.row.code}</div>
-    <button class="xbtn" id="cp">Copy code</button>${r.link ? `<a class="gbtn cashb" href="${r.link}" target="_blank" rel="noopener">Open Cash App</a>` : ''}<p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Payouts only go back to this same Cash App.</p><button class="xbtn" id="cx">Done</button>`);
-  $('cp').onclick = () => navigator.clipboard && navigator.clipboard.writeText(r.row.code); $('cx').onclick = close; }
+    ${r.link ? `<a class="gbtn cashb" id="oca" href="${r.link}" target="_top">Copy code &amp; open Cash App</a>` : `<p><b>The casino hasn't set its Cash App yet.</b></p>`}<button class="xbtn" id="cp">Copy code</button> <button class="xbtn" id="ctag">Copy $${r.ownerTag || ''}</button>
+    <p class="small">Cash App opens to <b>$${r.ownerTag || ''}</b> with <b>${fmt(r.row.amount)}</b> filled in. Paste the code in the "For" note, then tap Pay.</p><p class="small">${first ? 'Your account opens and your cash shows up' : 'Your cash shows up'} after the casino confirms the payment. Payouts only go back to this same Cash App.</p><button class="xbtn" id="cx">Done</button>`);
+  const cpy = t => { try { navigator.clipboard && navigator.clipboard.writeText(t); } catch (e) {} };
+  $('cp').onclick = () => { cpy(r.row.code); $('cp').textContent = 'Code copied'; }; $('ctag').onclick = () => { cpy('$' + (r.ownerTag || '')); $('ctag').textContent = 'Copied'; };
+  if ($('oca')) $('oca').onclick = () => cpy(r.row.code); $('cx').onclick = close; }
 function showPayout() { const p = st.player;
   modal(`<h2>Cash out</h2><p>Up to ${fmt(p.balance)}. It's sent to your Cash App; your payout code shows in the payment note.</p><div class="own"><span>$</span><input id="pa" inputmode="decimal" placeholder="${(p.balance / 100).toFixed(2)}"></div>
     <p>Paid to your account's Cash App: <b>$${p.cashtag || ''}</b></p><button class="gbtn cashb" id="go">Request payout</button><button class="xbtn" id="cx">Cancel</button>`);
