@@ -68,6 +68,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - 7:05 PM CT, Steve: "Nothing is burnt." The fire now burns DOWN each string from the medallion: crackers it has passed are charred (dark, split, glowing orange embers), crackers below are still new in the string color, flames sit at the burn line (fkSVG data-front / data-vh; fireLoop places flames there). Full string = all burnt with embers + ACTIVE sparks. Resets after the bonus.
 
+- 7:10 PM CT, Steve: "The firecracker start from the bottom to the top. Once all burnt to the top starts the bonus." Strings burn from the BOTTOM up; a string burnt to the top starts the Firecracker Hold & Spin (server change in LONE-STAR-LINKS, FULL 120, banner "BURNT TO THE TOP!"). Flames fixed for scaled pages (fireLoop maps screen rects by the #fstr scale). Help text updated.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
