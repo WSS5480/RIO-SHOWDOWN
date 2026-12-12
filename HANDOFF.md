@@ -346,3 +346,8 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Steve's tablet screenshot: bottom row cut off, a 5th row peeking. Cause: fl cells used a different height formula than the forced #reels height (69px rows in a 323px window).
 - Fix: flFit() sets --rh on #reels from its real height; `body.fl .cell` = (--rh − 4px)/4; cellH() for fl uses the real cell height so spins stop on whole rows.
 - Checked at 1146×808, 820×1180, 393×852: exactly 4 rows, no peek; bonus test passes, no page errors.
+
+## 2026-12-11 6:45 PM CT — Row counts checked + Rio Firecrackers restyled to Steve's video
+- Steve: "Why only 4 rows?" / "Some three some 4 and 5. Look them up." Checked the real games each one follows: the buffalo-style games and the fire-link style are 5x4 (Fire Link bonus grows 4 -> 8 rows); dragon, Poseidon-style and firecracker-style games are 5x3. Ours already match: Stampede/Mustang/Ridge 5x4, Rio Blaze Fireball 5x4 (bonus to 8), Dragon / Lord of the Gulf / Firecrackers 5x3, Reef 3x3. No row changes.
+- Steve: "Firecrackers nothing like what I sent you." Rebuilt the look from his video (ScreenRecording_12-11-2026_14-53-44): red cabinet and page, big GRAND and MAJOR plaques across the top (MINOR + MINI under), small logo, four tall firecracker strings (about 28% of the screen) with big dragon heads and oval TRIPLE / BOOST / DOUBLE / EXTRA medallions, crackers in their string color (12 per string, full width), full strings glow white-hot, reels on red with a gold frame. CSS block "Rio Firecrackers looks like Steve's video" in play.html; crackerSVG fire options in slots.js.
+- Still to do: Firecrackers symbols still sit on purple tiles (old art); new red-tile symbols need Canva credits.

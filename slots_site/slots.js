@@ -623,11 +623,11 @@ function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.
 function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = crackerSVG(x[2], f, i); }); }
 // a sharp firecracker string drawn in vector (Dec 11 2026, Steve: "Need better view of firecrackers and fire"): pairs of red-paper crackers
 // on a gold cord; the lit part (from the bottom up) glows in the string's color, the rest is dark; a full string throws sparks and flame
-function crackerSVG(col, f, n) { const N = 9, lit = Math.round(f * N), g = 'g' + n; let r = '';
-  for (let i = 0; i < N; i++) { const y = 30 + i * 20, on = i >= N - lit, fill = on ? `url(#${g}b)` : `url(#${g}d)`, cap = on ? '#ffe28a' : '#6a5a3a';
+function crackerSVG(col, f, n) { const N = CFG.fire ? 12 : 9, lit = Math.round(f * N), g = 'g' + n; let r = '';
+  for (let i = 0; i < N; i++) { const y = 30 + i * (CFG.fire ? 15 : 20), on = i >= N - lit, fill = on ? `url(#${g}b)` : `url(#${g}d)`, cap = on ? '#ffe28a' : '#6a5a3a';
     for (const [x, a] of [[25, -26], [55, 26]]) r += `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-15" y="-6.5" width="30" height="13" rx="3.5" fill="${fill}" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><rect x="${a < 0 ? -15 : 11}" y="-6.5" width="4" height="13" rx="1" fill="${cap}"/><rect x="-13" y="-3.5" width="24" height="2" rx="1" fill="rgba(255,255,255,${on ? 0.5 : 0.12})"/></g>`; }
-  return `<svg viewBox="0 0 80 218" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col}"/><stop offset="1" stop-color="#3a0010"/></linearGradient>
-    <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6a78"/><stop offset=".35" stop-color="#3a2a40"/><stop offset="1" stop-color="#15101a"/></linearGradient></defs>
+  return `<svg viewBox="0 0 80 218" preserveAspectRatio="${CFG.fire ? 'none' : 'xMidYMid meet'}"><defs><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col}"/><stop offset="1" stop-color="#3a0010"/></linearGradient>
+    <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CFG.fire ? col : '#7a6a78'}"/><stop offset=".5" stop-color="${CFG.fire ? col : '#3a2a40'}" stop-opacity="${CFG.fire ? 0.8 : 1}"/><stop offset="1" stop-color="${CFG.fire ? '#2a0008' : '#15101a'}"/></linearGradient></defs>
     <line x1="40" y1="16" x2="40" y2="212" stroke="#e8b44a" stroke-width="3"/>${r}<circle cx="40" cy="13" r="9" fill="#ffcf4a" stroke="#8a5a08" stroke-width="2"/><circle cx="40" cy="13" r="4" fill="${col}"/></svg>`; }
 // a firework flies from each coin that launched to its string
 async function fireShots(fi) { FFULL = fi.full || FFULL; if (!fi.shots || !fi.shots.length) { FFILL = fi.fill.slice(); paintStrings(); return; }
