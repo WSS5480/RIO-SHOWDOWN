@@ -633,13 +633,19 @@ function crackerSVG(col, f, n) { const N = CFG.fire ? 12 : 9, lit = Math.round(f
 // glossy cracker tubes with gold caps hanging from the medallion, always in the string's color; as the string fills, glitter sparks
 // light up the crackers from the TOP down; full = white-hot sparks down both sides (ACTIVE). No fire climbing the string.
 function fkSVG(col, f, n) { const N = 15, lit = Math.round(f * N), act = f >= 1, g = 'k' + n; let r = '', sp = '';
-  const tube = (x, y, a, i) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-19" y="-7" width="38" height="14" rx="4" fill="url(#${g}t)" stroke="rgba(0,0,0,.5)" stroke-width=".7"/><rect x="${a > 0 ? 14 : -19}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)"/><rect x="${a > 0 ? -19 : 14}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)" opacity=".85"/><rect x="-13" y="-5" width="26" height="2.6" rx="1.3" fill="rgba(255,255,255,.6)"/></g>`;
-  for (let i = 0; i < N; i++) { const y = 12 + i * 13.5, w = 1 - i * 0.014;
-    r += tube(50 - 19 * w, y, 28, i) + tube(50 + 19 * w, y + 6.5, -28, i);
-    if (i < lit) { const big = act ? 1.5 : 1; for (const [x, yy] of [[50 - 38 * w, y + 9], [50 + 38 * w, y + 15.5]]) sp += `<g class="fkspk" style="animation-delay:-${((i * 7 + x) % 9) / 10}s" transform="translate(${x} ${yy}) scale(${big})"><path d="M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><circle r="2.4" fill="#fff6c0"/></g>`; } }
-  const yb = 12 + N * 13.5; r += `<g transform="translate(43 ${yb})"><rect x="-5.6" y="-4" width="11.2" height="30" rx="3" fill="url(#${g}v)"/><rect x="-5.6" y="22" width="11.2" height="4" fill="url(#${g}c)"/></g><g transform="translate(57 ${yb + 4})"><rect x="-5.6" y="-4" width="11.2" height="30" rx="3" fill="url(#${g}v)"/><rect x="-5.6" y="22" width="11.2" height="4" fill="url(#${g}c)"/></g>`;
-  return `<svg viewBox="0 0 100 ${yb + 34}" preserveAspectRatio="xMidYMin meet"><defs>
+  // Dec 11 2026 (Steve: "Nothing is burnt"): the fire burns DOWN the string from the medallion; every cracker it has passed is burnt
+  // (charred, split, glowing embers), the crackers below it are still new in the string's color. Fire sits at the burn line.
+  const tube = (x, y, a, burnt, i) => burnt
+    ? `<g transform="translate(${x} ${y}) rotate(${a + (i % 2 ? 6 : -5)})"><rect x="-18" y="-6" width="36" height="12" rx="4" fill="url(#${g}b)" stroke="#000" stroke-width=".8"/><path d="M${a > 0 ? -6 : -10} -6l3 6-3 6M${a > 0 ? 8 : 4} -6l-2 5 2 7" stroke="#ff7a1a" stroke-width="1.2" fill="none" opacity="${act ? 0.95 : 0.7}" class="fkemb"/><rect x="${a > 0 ? 14 : -18}" y="-6" width="4" height="12" rx="1.5" fill="#3a3430"/></g>`
+    : `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-19" y="-7" width="38" height="14" rx="4" fill="url(#${g}t)" stroke="rgba(0,0,0,.5)" stroke-width=".7"/><rect x="${a > 0 ? 14 : -19}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)"/><rect x="${a > 0 ? -19 : 14}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)" opacity=".85"/><rect x="-13" y="-5" width="26" height="2.6" rx="1.3" fill="rgba(255,255,255,.6)"/></g>`;
+  for (let i = 0; i < N; i++) { const y = 12 + i * 13.5, w = 1 - i * 0.014, burnt = i < lit;
+    r += tube(50 - 19 * w, y, 28, burnt, i) + tube(50 + 19 * w, y + 6.5, -28, burnt, i);
+    if (burnt && (act || i >= lit - 2)) for (const [x, yy] of [[50 - 38 * w, y + 9], [50 + 38 * w, y + 15.5]]) sp += `<g class="fkspk" style="animation-delay:-${((i * 7 + x) % 9) / 10}s" transform="translate(${x} ${yy}) scale(${act ? 1.3 : 1})"><path d="M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><circle r="2.4" fill="#fff6c0"/></g>`; }
+  const yb = 12 + N * 13.5, bt = act, tail = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-5.6" y="-4" width="11.2" height="30" rx="3" fill="url(#${g}${bt ? 'b' : 'v'})"/><rect x="-5.6" y="22" width="11.2" height="4" fill="${bt ? '#3a3430' : `url(#${g}c)`}"/></g>`;
+  r += tail(43, yb) + tail(57, yb + 4);
+  return `<svg viewBox="0 0 100 ${yb + 34}" preserveAspectRatio="xMidYMin meet" data-front="${lit ? 12 + lit * 13.5 : 0}" data-vh="${yb + 34}"><defs>
     <linearGradient id="${g}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".18" stop-color="${col}"/><stop offset=".6" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5a50"/><stop offset=".35" stop-color="#2a221e"/><stop offset=".75" stop-color="#120c0a"/><stop offset="1" stop-color="${col}" stop-opacity=".55"/></linearGradient>
     <linearGradient id="${g}v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".3" stop-color="${col}"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".65" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
     <linearGradient id="${g}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a020"/><stop offset="1" stop-color="#7a4a00"/></linearGradient></defs>
     <path d="M50 0V${yb}" stroke="#ffd76a" stroke-width="1.6"/>${r}${sp}</svg>`; }
@@ -704,8 +710,8 @@ function fireLoop() { if (FLOOP) return; const cv = $('fcv'); if (!cv) return; c
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const t = e.querySelector('.fst'), br = box.getBoundingClientRect(), r = t.getBoundingClientRect();
-      const sv = CFG.fire && e.querySelector('.fsv svg'), rb = sv ? sv.getBoundingClientRect() : r, cx = r.left - br.left + r.width / 2, bottom = rb.bottom - br.top - (sv ? 4 : 0), top = r.top - br.top + 14, f = Math.min(1, FFILL[i] / FFULL), act = f >= 1, flare = FLARE[i];
-      const n = Math.round((act ? 5 : 1 + f * 2.5) + flare * 6);
+      const sv = CFG.fire && e.querySelector('.fsv svg'), rb = sv ? sv.getBoundingClientRect() : r, sc = sv ? Math.min(rb.width / 100, rb.height / (+sv.dataset.vh || 1)) : 1, cx = r.left - br.left + r.width / 2, bottom = sv ? rb.top - br.top + (+sv.dataset.front || 0) * sc : r.bottom - br.top, top = r.top - br.top + 14, f = Math.min(1, FFILL[i] / FFULL), act = f >= 1, flare = FLARE[i];
+      const n = CFG.fire && !(+(sv && sv.dataset.front)) ? Math.round(flare * 6) : Math.round((act ? 5 : 1 + f * 2.5) + flare * 6);
       for (let k = 0; k < n; k++) { const up = !CFG.fire && Math.random() < 0.35 + flare * 0.4 ? Math.random() : 0, y = bottom - up * (bottom - top) * Math.max(f, flare * 0.6);
         FPART.push({ x: cx + (Math.random() - 0.5) * r.width * (up ? 0.55 : CFG.fire ? 0.55 : 0.8), y, vx: (Math.random() - 0.5) * 0.4, vy: -(0.7 + Math.random() * (act ? 1.8 : 1.1)) * (CFG.fire ? 0.8 : 1), life: 1, dec: 0.022 + Math.random() * 0.03, s: (act ? 9 : 6) + Math.random() * 6 + flare * 4, hue: x[2] }); }
       FLARE[i] = Math.max(0, flare - 0.025); });

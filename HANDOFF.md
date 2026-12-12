@@ -66,6 +66,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
   His last screenshot (IMG_7940, tablet) showed strings shrunk during the skill round; head/medallion now scale by vh too. Re-check on a tablet during a skill move.
 - Live commits: site 3a22f6d, games server 5d5df58.
 
+- 7:05 PM CT, Steve: "Nothing is burnt." The fire now burns DOWN each string from the medallion: crackers it has passed are charred (dark, split, glowing orange embers), crackers below are still new in the string color, flames sit at the burn line (fkSVG data-front / data-vh; fireLoop places flames there). Full string = all burnt with embers + ACTIVE sparks. Resets after the bonus.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
