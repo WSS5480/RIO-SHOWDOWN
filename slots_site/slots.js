@@ -195,7 +195,12 @@ function setBal(v) { st.shown = v; $('bal').textContent = fmt(v); }
 function rollTo(el, from, to, ms) { return new Promise(r => { const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms); el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); }); }
 function drawBet() { $('bet').textContent = fmt(st.bets[st.bi]); drawJP(); drawPaytable(); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-function msg(t) { $('msg').innerHTML = t; }
+// Dec 12 2026 (Steve: "Payout details pop up behind the bottom console on the games"): the cabinet games' strip under the reels only fits one line,
+// so a multi-line win breakdown shows as a card over the bottom of the reels instead (gone on the next message or after 6 s); the strip keeps line 1.
+let WDT = 0; function msg(t) { t = String(t || ''); const cab = $('cab'), many = document.body.classList.contains('dcab') && cab && t.split('<br>').length > 1;
+  let w = $('wdet'); if (!w && cab) { cab.insertAdjacentHTML('beforeend', '<div id="wdet"></div>'); w = $('wdet'); } clearTimeout(WDT);
+  if (many) { const L = t.split('<br>'); w.innerHTML = L.map(x => `<div>${x}</div>`).join(''); w.className = 'show'; $('msg').innerHTML = L[0]; WDT = setTimeout(() => { w.className = ''; }, 6000); }
+  else { if (w) w.className = ''; $('msg').innerHTML = t; } }
 
 // ---------- show wins ----------
 // Padre Reef Reels extras: paytable strip with prices at the current bet, and win lines drawn over the reels
@@ -268,21 +273,6 @@ function orb(c, bet, k) { if (c.kind === 'jack') return `<div class="orb jk ${c.
 function coinLabels(res, bet, k) { if (!res.cv) return; res.cv.forEach((col, c) => col.forEach((v, r) => { if (!v) return; const e = cellEl(c, r); if (!e) return; const sy = e.querySelector('.sym');
   if (sy && v.col != null && CFG.fire) sy.style.backgroundImage = `url(art/fk_coin${'pbrg'[v.col]}.webp)`; // colored firecracker coin = its string
   if (sy) sy.insertAdjacentHTML('beforeend', `<b class="cvl ${v.tag || ''}">${v.kind === 'jack' ? v.tag.toUpperCase() : cash(v.v, bet, k)}</b>`); })); }
-// Dec 11 2026, Steve: "In the firecracker bonus ... Nothing rolls through the empty spots. Just blank." Like the real hold & spin,
-// every open spot is its own little reel: coins and blanks roll through it, spots stop reel by reel, a new coin lands as its spot stops.
-async function cellSpin(hcs, prev, stp, bet, k) { const emp = [];
-  prev.cells.forEach((c, i) => { if (!c && hcs[i]) emp.push(i); });
-  const vals = [1, 2, 3, 5, 8, 10, 15, 25];
-  const face = () => Math.random() < 0.65 ? (Math.random() < 0.06 ? orb({ kind: 'jack', tag: Math.random() < 0.7 ? 'mini' : 'minor' }, bet, k) : orb({ kind: 'cash', v: vals[Math.floor(Math.random() * vals.length)] }, bet, k)) : '';
-  emp.forEach(i => { const e = hcs[i], f = Array.from({ length: 6 }, () => `<div class="rf">${face()}</div>`).join('');
-    e.style.setProperty('--ch', e.clientHeight + 'px'); e.classList.add('rolling'); e.classList.remove('mk');
-    e.innerHTML = `<div class="rstrip" style="animation-duration:${(0.42 + Math.random() * 0.12).toFixed(2)}s">${f}${f}</div>`; });
-  tone(180, 0.5, 'sawtooth', 0.015);
-  const stops = emp.map(i => ({ i, t: 650 + Math.floor(i / NR) * 170 + (i % NR) * 45 })).sort((a, b) => a.t - b.t); let t0 = 0;
-  for (const s of stops) { await sleep(s.t - t0); t0 = s.t; const e = hcs[s.i], c = stp.cells[s.i]; e.classList.remove('rolling');
-    if (c) { e.innerHTML = orb(c, bet, k); e.className = 'hc on pop' + (e.dataset.z || ''); } else e.innerHTML = '';
-    tone(c ? 520 : 240, 0.05, 'square', c ? 0.05 : 0.025); }
-  await sleep(120); }
 async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'), GR = h.grow, N = GR ? NC * h.maxRows : NC * NR, TOPN = GR ? NC * (h.maxRows - NR) : 0; // GR: Rio Blaze Fireball's growing board
   if (h.zones) await fireIntro(h); else await fireball(N);
   cab.classList.add('hold'); peeks(null); tallWilds([]); clearMarks();
@@ -302,7 +292,7 @@ async function holdShow(h, bet, k, before) { const cab = $('cab'), R = $('reels'
   const fill = () => Array.from({ length: NC }, () => Array.from({ length: NR }, () => { let x; do x = rnd(); while (x === 'COIN'); return x; }));
   paint(h.steps[0], new Set(h.steps[0].add)); h.steps[0].add.forEach((_, j) => setTimeout(() => tone(700 + j * 120, 0.18, 'sine', 0.06), j * 140)); await sleep(1300);
   for (let si = 1; si < h.steps.length; si++) { const stp = h.steps[si];
-    await pressSpin(h.steps[si - 1].left); $('hleft').innerHTML = 'GOOD LUCK!'; if (GR) await spinTo(fill(), null, true); else await cellSpin(hcs, h.steps[si - 1], stp, bet, k);
+    await pressSpin(h.steps[si - 1].left); $('hleft').innerHTML = 'GOOD LUCK!'; await spinTo(fill(), null, true);
     const opened = GR && stp.unlocked > 0; paint(stp, new Set(stp.add)); if (opened) await banner('ROW UNLOCKED!', `${stp.rows} rows open`, 'fire', 1200); stp.add.forEach((_, j) => setTimeout(() => { tone(880 + j * 90, 0.2, 'sine', 0.07); tone(1320 + j * 90, 0.12, 'triangle', 0.03); }, j * 120));
     if (stp.add.length) { $('hleft').classList.remove('rs'); void $('hleft').offsetWidth; $('hleft').classList.add('rs'); }
     if (stp.extra >= 0) { const e = hcs[stp.extra]; e.className = 'hc xs pop'; e.innerHTML = '<div class="xsp"><b>+1</b><i>SPIN</i></div>'; tone(990, 0.15, 'square', 0.04); tone(1480, 0.25, 'sine', 0.05); await sleep(1100); paint(stp, new Set()); }

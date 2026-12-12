@@ -62,6 +62,9 @@
   #meters { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   #msg { width: 100%; min-height: 38px; text-align: center; font: 700 14px system-ui, sans-serif; color: #ffe9a8; text-shadow: 0 1px 2px #000; }
   #msg b { color: #fff; }
+  #wdet { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 6; max-width: 92%; padding: 6px 12px; border-radius: 10px; background: rgba(10,4,0,.82); border: 2px solid #ffcf4a; box-shadow: 0 4px 14px rgba(0,0,0,.6); font: 700 13px system-ui, sans-serif; color: #ffe9a8; text-align: center; line-height: 1.35; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  #wdet.show { opacity: 1; } #wdet b { color: #fff; } #cab { position: relative; }
+  body.dcab #msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #ctrl { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: auto; }
   .betbox { display: flex; align-items: center; justify-content: center; gap: 6px; }
   .rb { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #d9a441; background: linear-gradient(#5a2f14, #2b1407); color: #f6d27a; font: 900 24px system-ui; box-shadow: 0 3px 0 #120802; }
@@ -537,11 +540,6 @@
   #flwin.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   #flwin b { display: block; font: 900 clamp(40px, 13vw, 72px) Georgia, serif; background: linear-gradient(#fffbe0, #ffd24a 45%, #e07a00 60%, #fff0a0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #5a0a00) drop-shadow(0 0 14px #ff6a00); }
   #flwinv { margin-top: 2px; padding: 6px 26px; border-radius: 12px; font: 900 clamp(28px, 9vw, 48px) Georgia, serif; color: #fff; background: linear-gradient(#5a0a04, #1a0200); border: 3px solid #ffd76a; box-shadow: 0 0 26px #ff6a00; }
-  .hc.rolling { overflow: hidden; background-color: rgba(10,2,8,.55); }
-  .hc.rolling .rstrip { position: absolute; left: 0; top: 0; width: 100%; animation: rroll .45s linear infinite; filter: blur(.7px); }
-  .hc.rolling .rf { height: var(--ch, 60px); display: flex; align-items: center; justify-content: center; }
-  .hc.rolling .rf .orb { transform: scale(.86); }
-  @keyframes rroll { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 </style></head>
 <body>
 <div id="app">
