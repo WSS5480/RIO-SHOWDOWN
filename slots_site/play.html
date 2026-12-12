@@ -473,6 +473,7 @@
   body.fl #cab::before { content: ''; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(rgba(40,8,30,.35), rgba(40,8,30,.55)); pointer-events: none; }
   body.fl #reels { position: relative; background: transparent !important; box-shadow: none !important; gap: 0 !important; height: var(--rh, min(68vw, 40vh, 360px)) !important; }
   body.fl .sym.wild i { display: none; }
+  body.fl .cell { height: calc((var(--rh, min(68vw, 40vh, 360px)) - 4px) / 4) !important; }
   body.dcab.fl .reel, body.dcab.fl #reels { background: transparent !important; box-shadow: none !important; }
   body.dcab.fl .orb:not(.jk) { background: url(art/rb_ball.webp) center/112% no-repeat !important; box-shadow: none !important; animation: florb 1.1s ease-in-out infinite alternate; }
   @keyframes florb { to { filter: brightness(1.18) drop-shadow(0 0 8px #ff7a00); } }

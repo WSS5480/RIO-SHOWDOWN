@@ -164,7 +164,7 @@ const rnd = () => ALL[Math.floor(Math.random() * (CFG.noExtra ? ALL.length : ALL
 const reels = [];
 function buildReels() { const R = $('reels'); R.innerHTML = ''; for (let c = 0; c < NC; c++) { const col = document.createElement('div'); col.className = 'reel'; const strip = document.createElement('div'); strip.className = 'strip'; col.appendChild(strip); R.appendChild(col); reels.push(strip);
     strip.innerHTML = Array.from({ length: NR }, () => 0).map(() => `<div class="cell">${tile(rnd())}</div>`).join(''); } }
-function cellH() { return reels[0].parentElement.clientHeight / NR; }
+function cellH() { if (CFG.fl) { const c = reels[0].querySelector('.cell'); if (c && c.offsetHeight) return c.getBoundingClientRect().height; } return reels[0].parentElement.clientHeight / NR; }
 function spinTo(grid, mult, fast) { // returns a promise when every reel has stopped
   return new Promise(done => { const H = cellH(); let stopped = 0; const coinsSoFar = [];
     reels.forEach((strip, c) => { const n = (fast ? 10 : 16) + c * (fast ? 3 : 5); const extra = []; for (let i = 0; i < n; i++) extra.push(rnd());
@@ -496,6 +496,9 @@ function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body, R 
 // reef win lines sit exactly over the reels whatever the cabinet looks like (the jackpot strip moved into the cabinet, Dec 11 2026)
 function placeWL() { const w = $('wl'), r = $('reels'); if (!w || !r) return; Object.assign(w.style, { top: r.offsetTop + 'px', left: r.offsetLeft + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px', right: 'auto' }); }
 addEventListener('resize', () => setTimeout(placeWL, 60)); setTimeout(placeWL, 120); setTimeout(placeWL, 700);
+// Rio Blaze Fireball (Dec 11 2026, Steve circled a cut-off bottom row on his tablet): rows are sized from the real reel window, so exactly 4 rows fill it on every screen
+function flFit() { if (!CFG.fl) return; const R = $('reels'); if (!R) return; R.style.removeProperty('--rh'); const h = R.clientHeight; if (h) R.style.setProperty('--rh', h + 'px'); }
+addEventListener('resize', () => setTimeout(flFit, 30)); setTimeout(flFit, 60); setTimeout(flFit, 700);
 addEventListener('resize', fitApp); addEventListener('load', fitApp); setTimeout(fitApp, 50); setTimeout(fitApp, 600);
 // ---------- Dragon of the Rio: its own cabinet (Dec 11 2026, Steve: "still looks too much like the rest") ----------
 // Video-style layout: jackpot strip built into the cabinet top, logo plate, 50-line markers on both sides, navy reels with gold
