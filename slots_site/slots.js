@@ -699,15 +699,15 @@ async function showDownload() { if (DLP) { DLP.prompt(); try { await DLP.userCho
 // ---------- burning firecracker strings (Dec 11 2026, Steve: "the fire crackers are on fire as they get sent coins of their color") ----------
 // particle fire on a canvas behind the strings: every string burns at its base, more as it fills, roaring when ACTIVE; each coin that
 // reaches a string makes it flare up the lit crackers. Plain additive particles (looks like real flame, unlike CSS shapes).
-function fireLoop() { if (FLOOP || CFG.fire) return; const cv = $('fcv'); if (!cv) return; const g = cv.getContext('2d');
+function fireLoop() { if (FLOOP) return; const cv = $('fcv'); if (!cv) return; const g = cv.getContext('2d');
   const tick = () => { FLOOP = requestAnimationFrame(tick); if (document.hidden) return; const box = $('fstr'); if (!box) return; const W = box.clientWidth, H = box.clientHeight + 30, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const t = e.querySelector('.fst'), br = box.getBoundingClientRect(), r = t.getBoundingClientRect();
-      const cx = r.left - br.left + r.width / 2, bottom = r.bottom - br.top, top = r.top - br.top + 14, f = Math.min(1, FFILL[i] / FFULL), act = f >= 1, flare = FLARE[i];
+      const sv = CFG.fire && e.querySelector('.fsv svg'), rb = sv ? sv.getBoundingClientRect() : r, cx = r.left - br.left + r.width / 2, bottom = rb.bottom - br.top - (sv ? 4 : 0), top = r.top - br.top + 14, f = Math.min(1, FFILL[i] / FFULL), act = f >= 1, flare = FLARE[i];
       const n = Math.round((act ? 5 : 1 + f * 2.5) + flare * 6);
-      for (let k = 0; k < n; k++) { const up = Math.random() < 0.35 + flare * 0.4 ? Math.random() : 0, y = bottom - up * (bottom - top) * Math.max(f, flare * 0.6);
-        FPART.push({ x: cx + (Math.random() - 0.5) * r.width * (up ? 0.55 : 0.8), y, vx: (Math.random() - 0.5) * 0.4, vy: -(0.7 + Math.random() * (act ? 1.8 : 1.1)), life: 1, dec: 0.022 + Math.random() * 0.03, s: (act ? 9 : 6) + Math.random() * 6 + flare * 4, hue: x[2] }); }
+      for (let k = 0; k < n; k++) { const up = !CFG.fire && Math.random() < 0.35 + flare * 0.4 ? Math.random() : 0, y = bottom - up * (bottom - top) * Math.max(f, flare * 0.6);
+        FPART.push({ x: cx + (Math.random() - 0.5) * r.width * (up ? 0.55 : CFG.fire ? 0.55 : 0.8), y, vx: (Math.random() - 0.5) * 0.4, vy: -(0.7 + Math.random() * (act ? 1.8 : 1.1)) * (CFG.fire ? 0.8 : 1), life: 1, dec: 0.022 + Math.random() * 0.03, s: (act ? 9 : 6) + Math.random() * 6 + flare * 4, hue: x[2] }); }
       FLARE[i] = Math.max(0, flare - 0.025); });
     FPART = FPART.filter(p => p.life > 0); if (FPART.length > 900) FPART.splice(0, FPART.length - 900);
     for (const p of FPART) { p.x += p.vx; p.y += p.vy; p.vy *= 0.985; p.life -= p.dec; const L = Math.max(0, p.life), rad = p.s * (0.4 + L * 0.8);

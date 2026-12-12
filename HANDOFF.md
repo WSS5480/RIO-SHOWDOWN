@@ -356,3 +356,7 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Matched his video's strings (frames ~10-90 s of ScreenRecording_12-11-2026_14-53-44): new fkSVG() in slots.js draws a dense braid of glossy cracker tubes (gold caps both ends, white highlight) hanging from a round medallion, always in the string's color, with two tubes hanging at the bottom. A colored light beam sits behind each string (.fs::before).
 - Fill now shows as glitter sparks lighting the crackers from the TOP down; a full string = sparks down both sides + white glow, medallion says ACTIVE. The particle fire that climbed the strings is off for this game (fireLoop skips CFG.fire, #fcv hidden).
 - Medallions: round gold-ringed discs with the name, dragon head on top (our art, our names TRIPLE / BOOST / DOUBLE / EXTRA).
+
+## 2026-12-11 7:00 PM CT — Firecrackers fire back, at the fuse end only (Steve: "Now just no fire")
+- fireLoop runs again for Rio Firecrackers, but every flame starts at the bottom of its string (the .fsv svg bottom) and only licks up a little; more flame as the string fills, roaring when ACTIVE. Fire never climbs the string (his earlier complaint).
+- Head + medallion now also scale by screen height (--hd / --md use min(vw, vh)) so strings keep their length on tablets; medallion text sized from the medallion (no overflow).
