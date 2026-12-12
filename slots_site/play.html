@@ -88,6 +88,7 @@
   #stampede.show { display: block; }
   .runner { position: absolute; left: -30%; width: calc(120px * var(--s)); height: calc(120px * var(--s)); border-radius: 50%; background: url(art/bison.webp) center/cover; box-shadow: 0 0 0 3px #ffd24a, 0 8px 18px rgba(0,0,0,.6); animation: run 2s linear forwards; }
   @keyframes run { 0% { left: -30%; transform: translateY(0); } 25% { transform: translateY(-14px); } 50% { transform: translateY(0); } 75% { transform: translateY(-14px); } 100% { left: 120%; transform: translateY(0); } }
+  body.g-reef .runner { scale: -1 1; } /* Dec 12 2026 (Steve: "the fish bubbles go left to right. So the fish are going backwards"): the mahi art faces left, so flip it to swim the way it moves */
   .gold { position: absolute; top: -40px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3a0, #f5b800 60%, #a06a00); animation: fall 2.2s linear infinite; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
   .bigwin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }

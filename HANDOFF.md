@@ -79,6 +79,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 12 2026 4:36 PM CT: Steve's Padre Reef BIG WIN screenshot showed the win-lines card (#wdet) bleeding through the BIG WIN screen under "tap to skip". winStages() now hides #wdet when it starts.
 
+- Dec 12 2026 4:40 PM CT, Steve: "In the bigwins the fish bubbles go left to right. So the fish are going backwards." The mahi runner art faces left; body.g-reef .runner now uses `scale: -1 1` (separate from the run animation's transform) so the fish swim head first.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
