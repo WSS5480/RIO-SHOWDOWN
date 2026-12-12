@@ -537,6 +537,11 @@
   #flwin.on { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   #flwin b { display: block; font: 900 clamp(40px, 13vw, 72px) Georgia, serif; background: linear-gradient(#fffbe0, #ffd24a 45%, #e07a00 60%, #fff0a0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #5a0a00) drop-shadow(0 0 14px #ff6a00); }
   #flwinv { margin-top: 2px; padding: 6px 26px; border-radius: 12px; font: 900 clamp(28px, 9vw, 48px) Georgia, serif; color: #fff; background: linear-gradient(#5a0a04, #1a0200); border: 3px solid #ffd76a; box-shadow: 0 0 26px #ff6a00; }
+  .hc.rolling { overflow: hidden; background-color: rgba(10,2,8,.55); }
+  .hc.rolling .rstrip { position: absolute; left: 0; top: 0; width: 100%; animation: rroll .45s linear infinite; filter: blur(.7px); }
+  .hc.rolling .rf { height: var(--ch, 60px); display: flex; align-items: center; justify-content: center; }
+  .hc.rolling .rf .orb { transform: scale(.86); }
+  @keyframes rroll { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 </style></head>
 <body>
 <div id="app">
