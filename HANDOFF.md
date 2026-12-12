@@ -77,6 +77,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 12 2026 4:35 PM CT, Steve (Padre Reef screenshot): "Will it move to win." It would have (the hidden BAR made a diagonal), but the 22px peek row only showed the empty top of the BAR tile, so it looked blank. During the skill round (#cab.nudge) the peek rows now open to 46px so the symbol a move brings in is visible; normal 22px otherwise.
 
+- Dec 12 2026 4:36 PM CT: Steve's Padre Reef BIG WIN screenshot showed the win-lines card (#wdet) bleeding through the BIG WIN screen under "tap to skip". winStages() now hides #wdet when it starts.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.

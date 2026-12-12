@@ -227,6 +227,7 @@ async function stampede(amount, title) { const s = $('stampede'); s.innerHTML = 
 // The counter climbs and the title steps up as it passes 10x, 25x and 50x the bet; coins pour harder at each stage. Tap to skip.
 const STAGES = [[10, 'BIG WIN', 'st1'], [25, 'MEGA WIN', 'st2'], [50, 'EPIC WIN', 'st3']];
 function winStages(amount, bet) { return new Promise(res => { const top = STAGES.filter(x => amount >= x[0] * bet); if (!top.length) return res();
+  { const w = $('wdet'); if (w) w.className = ''; } // Dec 12 2026: the win-lines card never shows through the BIG WIN screen (Steve's Padre Reef screenshot)
   const s = $('stampede'); s.innerHTML = ''; s.className = 'show stages'; sRumble();
   for (let i = 0; i < 8; i++) { const b = document.createElement('div'); b.className = 'runner'; b.style.backgroundImage = `url(${CFG.runner})`; b.style.top = (20 + Math.random() * 60) + '%'; b.style.animationDelay = (Math.random() * 2) + 's'; b.style.animationDuration = (1.8 + Math.random()) + 's'; b.style.setProperty('--s', 0.5 + Math.random() * 0.5); s.appendChild(b); }
   const h = document.createElement('div'); h.className = 'bigwin'; h.innerHTML = `<div class="rays"></div><h1 id="stT">${top[0][1]}</h1><b id="bigAmt">${fmt(0)}</b><small>tap to skip</small>`; s.appendChild(h);
