@@ -620,7 +620,7 @@ function fireStrings() { if (!CFG.fire || $('fstr')) return; const d = document.
   d.insertAdjacentHTML('afterbegin', '<canvas id="fcv"></canvas>'); // real particle fire under and on the strings
   const cab = $('cab'), R = $('reels'); cab.insertBefore(d, R.previousElementSibling && R.previousElementSibling.classList.contains('dlines') ? R.previousElementSibling.previousElementSibling : R);
   paintStrings(); fireLoop(); }
-function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = crackerSVG(x[2], f, i); }); }
+function paintStrings() { FSTR.forEach((x, i) => { const e = $('fs' + i); if (!e) return; const f = Math.min(1, FFILL[i] / FFULL); e.style.setProperty('--f', f); e.classList.toggle('act', f >= 1); e.querySelector('.fsv').innerHTML = CFG.fire ? fkSVG(x[2], f, i) : crackerSVG(x[2], f, i); }); }
 // a sharp firecracker string drawn in vector (Dec 11 2026, Steve: "Need better view of firecrackers and fire"): pairs of red-paper crackers
 // on a gold cord; the lit part (from the bottom up) glows in the string's color, the rest is dark; a full string throws sparks and flame
 function crackerSVG(col, f, n) { const N = CFG.fire ? 12 : 9, lit = Math.round(f * N), g = 'g' + n; let r = '';
@@ -629,6 +629,20 @@ function crackerSVG(col, f, n) { const N = CFG.fire ? 12 : 9, lit = Math.round(f
   return `<svg viewBox="0 0 80 218" preserveAspectRatio="${CFG.fire ? 'none' : 'xMidYMid meet'}"><defs><linearGradient id="${g}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col}"/><stop offset="1" stop-color="#3a0010"/></linearGradient>
     <linearGradient id="${g}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${CFG.fire ? col : '#7a6a78'}"/><stop offset=".5" stop-color="${CFG.fire ? col : '#3a2a40'}" stop-opacity="${CFG.fire ? 0.8 : 1}"/><stop offset="1" stop-color="${CFG.fire ? '#2a0008' : '#15101a'}"/></linearGradient></defs>
     <line x1="40" y1="16" x2="40" y2="212" stroke="#e8b44a" stroke-width="3"/>${r}<circle cx="40" cy="13" r="9" fill="#ffcf4a" stroke="#8a5a08" stroke-width="2"/><circle cx="40" cy="13" r="4" fill="${col}"/></svg>`; }
+// Rio Firecrackers strings (Dec 11 2026, Steve: "still super fake and it starts and burns upward"): like his video — a dense braid of
+// glossy cracker tubes with gold caps hanging from the medallion, always in the string's color; as the string fills, glitter sparks
+// light up the crackers from the TOP down; full = white-hot sparks down both sides (ACTIVE). No fire climbing the string.
+function fkSVG(col, f, n) { const N = 15, lit = Math.round(f * N), act = f >= 1, g = 'k' + n; let r = '', sp = '';
+  const tube = (x, y, a, i) => `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-19" y="-7" width="38" height="14" rx="4" fill="url(#${g}t)" stroke="rgba(0,0,0,.5)" stroke-width=".7"/><rect x="${a > 0 ? 14 : -19}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)"/><rect x="${a > 0 ? -19 : 14}" y="-7" width="5" height="14" rx="1.5" fill="url(#${g}c)" opacity=".85"/><rect x="-13" y="-5" width="26" height="2.6" rx="1.3" fill="rgba(255,255,255,.6)"/></g>`;
+  for (let i = 0; i < N; i++) { const y = 12 + i * 13.5, w = 1 - i * 0.014;
+    r += tube(50 - 19 * w, y, 28, i) + tube(50 + 19 * w, y + 6.5, -28, i);
+    if (i < lit) { const big = act ? 1.5 : 1; for (const [x, yy] of [[50 - 38 * w, y + 9], [50 + 38 * w, y + 15.5]]) sp += `<g class="fkspk" style="animation-delay:-${((i * 7 + x) % 9) / 10}s" transform="translate(${x} ${yy}) scale(${big})"><path d="M0-7L1.6-1.6 7 0 1.6 1.6 0 7-1.6 1.6-7 0-1.6-1.6Z" fill="#fff"/><circle r="2.4" fill="#fff6c0"/></g>`; } }
+  const yb = 12 + N * 13.5; r += `<g transform="translate(43 ${yb})"><rect x="-5.6" y="-4" width="11.2" height="30" rx="3" fill="url(#${g}v)"/><rect x="-5.6" y="22" width="11.2" height="4" fill="url(#${g}c)"/></g><g transform="translate(57 ${yb + 4})"><rect x="-5.6" y="-4" width="11.2" height="30" rx="3" fill="url(#${g}v)"/><rect x="-5.6" y="22" width="11.2" height="4" fill="url(#${g}c)"/></g>`;
+  return `<svg viewBox="0 0 100 ${yb + 34}" preserveAspectRatio="xMidYMin meet"><defs>
+    <linearGradient id="${g}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".18" stop-color="${col}"/><stop offset=".6" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="${g}v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset=".3" stop-color="${col}"/><stop offset=".45" stop-color="#fff" stop-opacity=".9"/><stop offset=".65" stop-color="${col}"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="${g}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e0a020"/><stop offset="1" stop-color="#7a4a00"/></linearGradient></defs>
+    <path d="M50 0V${yb}" stroke="#ffd76a" stroke-width="1.6"/>${r}${sp}</svg>`; }
 // a firework flies from each coin that launched to its string
 async function fireShots(fi) { FFULL = fi.full || FFULL; if (!fi.shots || !fi.shots.length) { FFILL = fi.fill.slice(); paintStrings(); return; }
   const start = FFILL.slice(); fi.shots.forEach(sh => { start[sh.to] = Math.max(0, start[sh.to] - 0); });
@@ -685,7 +699,7 @@ async function showDownload() { if (DLP) { DLP.prompt(); try { await DLP.userCho
 // ---------- burning firecracker strings (Dec 11 2026, Steve: "the fire crackers are on fire as they get sent coins of their color") ----------
 // particle fire on a canvas behind the strings: every string burns at its base, more as it fills, roaring when ACTIVE; each coin that
 // reaches a string makes it flare up the lit crackers. Plain additive particles (looks like real flame, unlike CSS shapes).
-function fireLoop() { if (FLOOP) return; const cv = $('fcv'); if (!cv) return; const g = cv.getContext('2d');
+function fireLoop() { if (FLOOP || CFG.fire) return; const cv = $('fcv'); if (!cv) return; const g = cv.getContext('2d');
   const tick = () => { FLOOP = requestAnimationFrame(tick); if (document.hidden) return; const box = $('fstr'); if (!box) return; const W = box.clientWidth, H = box.clientHeight + 30, dpr = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';

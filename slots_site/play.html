@@ -424,17 +424,28 @@
   body.g-fire #jp .jpm.grand { grid-column: 1 / 3; } body.g-fire #jp .jpm.grand b { font-size: clamp(22px, 7vw, 36px) !important; }
   body.g-fire #jp .jpm.major { grid-column: 1 / 3; width: 84%; justify-self: center; background: linear-gradient(#8a0a08, #3a0202) !important; }
   body.g-fire #jp .jpm.minor, body.g-fire #jp .jpm.mini { background: linear-gradient(#7a0a08, #320202) !important; } body.g-fire #jp .jpm.minor b, body.g-fire #jp .jpm.mini b { font-size: clamp(13px, 4vw, 19px) !important; }
-  body.g-fire #fstr { gap: 2px; margin: 4px 0 0; padding: 0 2px; background: radial-gradient(ellipse at 50% 100%, rgba(255,120,0,.35), transparent 70%); }
+  body.g-fire #fstr { --hd: clamp(46px, 12.5vw, 76px); --md: clamp(54px, 15vw, 88px); gap: 2px; margin: 4px 0 0; padding: 0 2px; background: none; }
+  body.g-fire #fcv { display: none; }
   body.g-fire .fs { position: relative; display: block; }
-  body.g-fire .fst { height: clamp(170px, 28vh, 330px) !important; margin: 0; display: flex; flex-direction: column; align-items: center; overflow: visible; background: none !important; }
-  body.g-fire .fdh { position: relative; left: auto; top: auto; transform: none; flex: none; width: clamp(56px, 16vw, 88px); height: clamp(56px, 16vw, 88px); z-index: 1; }
-  body.g-fire .fsv { position: relative; inset: auto; flex: 1; width: 100%; margin-top: 12px; min-height: 0; }
-  body.g-fire .fsv svg { width: 100%; height: 100%; }
-  body.g-fire .fsl { position: absolute; z-index: 3; top: calc(clamp(56px, 16vw, 88px) - 14px); left: 4%; width: 92%; margin: 0; padding: 4px 1px; border-radius: 50% / 45%; font: 900 italic clamp(10px, 3.1vw, 15px) Georgia, serif; border: 2px solid #ffe9a0; box-shadow: 0 0 10px var(--c); box-sizing: border-box; }
-  body.g-fire .fs::after { content: ''; position: absolute; left: 8%; right: 8%; bottom: -6px; height: 45%; z-index: 0; background: linear-gradient(transparent, var(--c)); opacity: .4; filter: blur(8px); pointer-events: none; }
-  body.g-fire .fs.act::after { opacity: .9; }
-  body.g-fire .fs.act .fsv svg { animation: fkact .22s infinite alternate; } @keyframes fkact { from { filter: brightness(1.5) saturate(.7) drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--c)); } to { filter: brightness(2.1) saturate(.5) drop-shadow(0 0 10px #fff) drop-shadow(0 0 20px var(--c)); } }
-  body.g-fire .fs.act .fsl { background: radial-gradient(circle at 50% 30%, #fff, var(--c) 70%); color: #fff; }
+  /* colored light beam behind each string, like the video */
+  body.g-fire .fs::before { content: ''; position: absolute; left: 6%; right: 6%; top: calc(var(--hd) * .9); bottom: -4px; z-index: 0; border-radius: 6px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c) 55%, transparent) 22%, color-mix(in srgb, var(--c) 35%, #fff) 50%, color-mix(in srgb, var(--c) 55%, transparent) 78%, transparent);
+    -webkit-mask: linear-gradient(transparent, #000 15%, #000 80%, transparent); mask: linear-gradient(transparent, #000 15%, #000 80%, transparent); opacity: .7; }
+  body.g-fire .fs::after { display: none; }
+  body.g-fire .fst { position: relative; z-index: 1; height: clamp(190px, 30vh, 350px) !important; margin: 0; display: flex; flex-direction: column; align-items: center; overflow: visible; background: none !important; }
+  body.g-fire .fdh { position: relative; left: auto; top: auto; transform: none; flex: none; width: var(--hd); height: var(--hd); z-index: 4; margin-bottom: 0; }
+  body.g-fire .fsl { position: absolute; z-index: 3; top: calc(var(--hd) * .55); left: 50%; transform: translateX(-50%); width: var(--md); height: var(--md); margin: 0; padding: calc(var(--md) * .3) 0 0; border-radius: 50%; box-sizing: border-box;
+    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 55%, #fff) 0, var(--c) 45%, color-mix(in srgb, var(--c) 45%, #000) 100%); border: 4px solid #f2c24a; box-shadow: 0 0 0 2px #7a4a00, 0 3px 8px rgba(0,0,0,.6);
+    font: 900 clamp(10px, 3vw, 16px) system-ui; letter-spacing: -.2px; color: #ffe14a; -webkit-text-stroke: .6px #7a2a00; text-shadow: 0 2px 0 #5a1a00; text-align: center; }
+  body.g-fire .fsl i { display: none; font: 900 clamp(7px, 2vw, 10px) system-ui; color: #fff; -webkit-text-stroke: 0; } body.g-fire .fs.act .fsl i { display: block; }
+  body.g-fire .fs.act .fsl { color: #fff; box-shadow: 0 0 0 2px #7a4a00, 0 0 18px #fff, 0 0 28px var(--c); }
+  body.g-fire .fsv { position: relative; inset: auto; flex: 1; width: 100%; margin-top: calc(var(--md) * .48); min-height: 0; z-index: 2; }
+  body.g-fire .fsv svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); animation: none !important; }
+  body.g-fire .fs.act .fsv svg { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px var(--c)); }
+  body.g-fire .fspk { display: none !important; }
+  .fkspk { animation: fktw .9s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes fktw { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  body.g-fire .fs.act .fkspk { animation-duration: .35s; }
   body.g-fire.dcab #jp { display: grid !important; grid-template-columns: 1fr 1fr !important; }
   body.g-fire.dcab #jp .jpm.grand, body.g-fire.dcab #jp .jpm.major { grid-column: 1 / -1 !important; }
   body.g-fire #reels { background: linear-gradient(#b0140e, #5a0604) !important; border: 3px solid #ffcf4a !important; border-radius: 6px; }
