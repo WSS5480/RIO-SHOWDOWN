@@ -259,6 +259,8 @@ function nudgeRound(base, secs, pick, want) { return new Promise(resolve => { le
     strip.style.transform = `translateY(${-H}px)`; void strip.offsetHeight; strip.style.transition = 'transform .28s cubic-bezier(.3,1.4,.5,1)'; strip.style.transform = `translateY(${dir === 'up' ? -2 * H : 0}px)`; tone(dir === 'up' ? 520 : 420, 0.08, 'triangle', 0.05);
     setTimeout(() => { if (!back) { res(); return; } strip.style.transition = 'transform .25s ease-in'; strip.style.transform = `translateY(${-H}px)`; setTimeout(res, 260); }, 300); }); }
   async function tryMove(c, dir) { if (done || busy) return; busy = true; clearMarks(); const r = await api('/casino/skill', { t: st.t, reel: c, dir });
+    // Dec 12 2026: if the server no longer has this round (it answered with an error), say so and close the round instead of buzzing "wrong way" forever
+    if (r.error && !r.hit) { busy = false; msg(r.status === 410 ? 'That win timed out on the server — spin again.' : 'Could not reach the casino — check your signal and spin again.'); return end({ hit: false, over: true, lost: true }); }
     if (r.hit) { await slide(c, dir, false); const strip = reels[c]; const col = dir === 'up' ? grid[c].slice(1).concat([base.below[c]]) : [base.above[c]].concat(grid[c].slice(0, -1));
       strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; strip.innerHTML = col.map((s, rr) => `<div class="cell" data-c="${c}" data-r="${rr}">${tile(s)}</div>`).join(''); grid[c] = col; return end(r); }
     await slide(c, dir, true); tone(150, 0.25, 'sawtooth', 0.05); const cd = $('cd'); if (cd) { cd.classList.remove('no'); void cd.offsetWidth; cd.classList.add('no'); } busy = false; if (r.over) end(r); }
@@ -365,6 +367,7 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   if (total >= bet * 10 && !(r.jackWins && r.jackWins.length)) await winStages(total, bet);
   if (r.skill) { await sleep(400); const s = await nudgeRound(r.base, r.skill.secs || 30, r.skill.reel == null ? 0 : r.skill.reel, r.skill.dir);
     if (s && s.hit) { await showWins({ wins: s.wins || [] }, `You moved the reel! You win <b>${fmt(s.win)}</b>`); sWin(s.win >= bet * 5); await rollTo($('win'), total, total + s.win, Math.min(1800, 400 + s.win / bet * 120)); total += s.win; setBal(st.shown + s.win); if (s.win >= bet * 10) await winStages(s.win, bet); }
+    else if (s && s.lost) { tone(200, 0.3, 'sawtooth', 0.04); }
     else if (s) { tone(200, 0.3, 'sawtooth', 0.04); msg(`Time's up. ${s.moves ? `Reel ${s.moves[0][0] + 1} ${s.moves[0][1]} was worth <b>${fmt(s.gain)}</b>` : ''}`); }
     if (s && s.player) r.player = s.player; }
   st.player = r.player; setBal(r.player.balance); st.busy = false; $('spin').classList.remove('on');

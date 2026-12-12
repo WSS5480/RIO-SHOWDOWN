@@ -73,6 +73,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 12 2026 4:20 PM CT, Steve: "Payout details pop up behind the bottom console on the games." The win breakdown (up to 3 lines) overflowed the one-line #msg strip under the reels into the MENU/CREDIT console. msg() now shows a multi-line breakdown as a card (#wdet) over the bottom of the reels on cabinet games (6 s, cleared by the next message); the strip keeps line 1 and never wraps.
 
+- Dec 12 2026 4:30 PM CT: Stampede Gold arrow "nothing worked" — a server restart lost his skill round (fixed on the server: rounds kept in Postgres). Site: tryMove() now closes the round with "That win timed out on the server — spin again." (or a no-signal message) when /casino/skill answers with an error, instead of buzzing wrong-way until the timer ran out.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
