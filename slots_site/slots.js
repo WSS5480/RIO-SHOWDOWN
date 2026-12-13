@@ -165,11 +165,11 @@ const rnd = () => ALL[Math.floor(Math.random() * (CFG.noExtra ? ALL.length : ALL
 const reels = [];
 function buildReels() { const R = $('reels'); R.innerHTML = ''; for (let c = 0; c < NC; c++) { const col = document.createElement('div'); col.className = 'reel'; const strip = document.createElement('div'); strip.className = 'strip'; col.appendChild(strip); R.appendChild(col); reels.push(strip);
     strip.innerHTML = Array.from({ length: NR }, () => 0).map(() => `<div class="cell">${tile(rnd())}</div>`).join(''); } }
-function cellH() { if (CFG.fl) { const c = reels[0].querySelector('.cell'); if (c && c.offsetHeight) return c.getBoundingClientRect().height; } return reels[0].parentElement.clientHeight / NR; }
+function cellH() { if (CFG.rise) return CH || reels[0].parentElement.clientHeight / NR; if (CFG.fl) { const c = reels[0].querySelector('.cell'); if (c && c.offsetHeight) return c.getBoundingClientRect().height; } return reels[0].parentElement.clientHeight / NR; }
 function spinTo(grid, mult, fast) { // returns a promise when every reel has stopped
   return new Promise(done => { const H = cellH(); let stopped = 0; const coinsSoFar = [];
     reels.forEach((strip, c) => { const n = (fast ? 10 : 16) + c * (fast ? 3 : 5); const extra = []; for (let i = 0; i < n; i++) extra.push(rnd());
-      const nr = grid[c].length, Hc = CFG.rise ? strip.parentElement.clientHeight / nr : H; if (CFG.rise) strip.parentElement.style.setProperty('--rows', nr);
+      const nr = grid[c].length, Hc = H;
       strip.style.transition = 'none'; strip.innerHTML = grid[c].map((s, r) => `<div class="cell" data-c="${c}" data-r="${r}">${tile(s, mult ? mult[c][r] : 1)}</div>`).join('') + extra.map(s => `<div class="cell blur">${tile(s)}</div>`).join('') + strip.innerHTML;
       strip.style.transform = `translateY(${-(n + nr) * Hc}px)`; void strip.offsetHeight; });
     let tick = setInterval(sTick, 70);
@@ -185,16 +185,29 @@ const cellEl = (c, r) => reels[c].children[r];
 // fly up to their reel's meter and the reel grows one row (its symbols shrink to fit). A reel at 8 starts the STAMPEDE RUN: every reel 8 high.
 let RH = [4, 4, 4, 4, 4];
 const waysOf = h => h.reduce((a, v) => a * v, 1);
+// Dec 13 2026, Steve: "Whole screen should grow up. Not just smaller" — the reel window gets TALLER as reels grow (every symbol stays the
+// same size; shorter reels show a dark cover on top), using the room on the screen first; symbols only shrink when the screen is out of room.
+let CH = 0, BASEH = 0;
+function riseLayout(remeasure) { if (!CFG.rise) return; const R = $('reels'), a = $('app'), B = document.body, mx = Math.max(...RH);
+  if (remeasure || !BASEH) { const t = R.style.transition; R.style.transition = 'none'; R.style.height = ''; B.classList.remove('tallr'); BASEH = R.clientHeight; R.style.transition = t; }
+  B.classList.add('nt'); B.classList.toggle('tallr', mx > 4); const cs = getComputedStyle(R), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), base = BASEH - pad;
+  let want = base / 4 * mx; const sc = a.style.transform; a.style.transform = ''; const ah = a.style.height; a.style.height = 'auto';
+  const prev = R.style.height; R.style.transition = 'none'; R.style.height = (want + pad) + 'px'; const scm = /scale\(([\d.]+)\)/.exec(sc || ''), over = a.scrollHeight - Math.max(innerHeight, innerHeight / (scm ? +scm[1] : 1)); if (over > 0) want = Math.max(base, want - over); // the game never gets smaller on screen than the 4-row game was
+  R.style.height = prev; void R.offsetHeight; a.style.transform = sc; a.style.height = ah; R.style.transition = ''; B.classList.remove('nt');
+  CH = want / mx; R.style.height = (want + pad) + 'px'; R.style.setProperty('--ch', CH + 'px');
+  reels.forEach((strip, c) => { const col = strip.parentElement; let lk = col.querySelector('.lock'); if (!lk) { lk = document.createElement('div'); lk.className = 'lock'; col.appendChild(lk); }
+    const lh = (mx - RH[c]) * CH; lk.style.height = lh + 'px'; strip.style.marginTop = lh + 'px'; }); }
+addEventListener('resize', () => setTimeout(() => riseLayout(true), 80));
 function riseMeter() { if (!CFG.rise) return; let m = $('rise'); if (!m) { $('reels').insertAdjacentHTML('beforebegin', '<div id="rise"></div><div id="ways"></div>'); m = $('rise'); }
   m.innerHTML = RH.map((h, c) => `<div class="rm${h >= 7 ? ' hot' : ''}" data-c="${c}">${Array.from({ length: 4 }, (_, i) => `<i class="${h - 4 > i ? 'on' : ''}"></i>`).join('')}<b>${h}</b></div>`).join('');
   $('ways').innerHTML = `<b>${waysOf(RH).toLocaleString()}</b> WAYS`; }
 async function regrow(cols) { // redraw reels at RH: keep the symbols that are there, add or drop rows at the top
   (cols || [0, 1, 2, 3, 4]).forEach(c => { const strip = reels[c], col = strip.parentElement, have = strip.children.length, want = RH[c];
-    col.style.setProperty('--rows', want); strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
     if (want > have) strip.insertAdjacentHTML('afterbegin', Array.from({ length: want - have }, () => `<div class="cell grow">${tile(rnd())}</div>`).join(''));
     else while (strip.children.length > want) strip.firstChild.remove(); });
-  await sleep(380); document.querySelectorAll('.cell.grow').forEach(e => e.classList.remove('grow')); }
-async function riseShow(R0, run) { if (!CFG.rise) return; const up = R0.arrows.map((a, c) => a ? c : -1).filter(c => c >= 0); if (!up.length) { RH = R0.grown.slice(); riseMeter(); return; }
+  riseLayout(); await sleep(450); document.querySelectorAll('.cell.grow').forEach(e => e.classList.remove('grow')); }
+async function riseShow(R0, run) { if (!CFG.rise) return; const up = R0.arrows.map((a, c) => a ? c : -1).filter(c => c >= 0); if (!up.length) { RH = R0.grown.slice(); riseMeter(); riseLayout(); return; }
   for (const c of up) { reels[c].querySelectorAll('.sym.arw').forEach(e => { const cell = e.parentElement; cell.classList.add('arwhit');
     const a = cell.getBoundingClientRect(), m = document.querySelector(`#rise .rm[data-c="${c}"]`), b = m ? m.getBoundingClientRect() : a, d = document.createElement('div'); d.className = 'arwfly'; d.innerHTML = tile('ARROW');
     Object.assign(d.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.appendChild(d);
@@ -281,7 +294,7 @@ function nudgeRound(base, secs, pick, want) { return new Promise(resolve => { le
     let y0 = null; col.ontouchstart = e => { y0 = e.touches[0].clientY; }; col.ontouchend = e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); };
     col.onpointerdown = e => { if (e.pointerType === 'touch') return; y0 = e.clientY; }; col.onpointerup = e => { if (e.pointerType === 'touch' || y0 == null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); }; }
   const iv = setInterval(() => { left--; const cd = $('cd'); if (cd) cd.textContent = Math.max(0, left); if (left <= 5) tone(880, 0.06, 'square', 0.03); if (left <= 0) end(null); }, 1000);
-  function slide(c, dir, back) { return new Promise(res => { const strip = reels[c]; const inS = dir === 'up' ? base.below[c] : base.above[c], H = CFG.rise ? strip.parentElement.clientHeight / grid[c].length : H0;
+  function slide(c, dir, back) { return new Promise(res => { const strip = reels[c]; const inS = dir === 'up' ? base.below[c] : base.above[c], H = H0;
     strip.style.transition = 'none'; strip.innerHTML = `<div class="cell">${tile(base.above[c])}</div>` + grid[c].map(s => `<div class="cell">${tile(s)}</div>`).join('') + `<div class="cell">${tile(base.below[c])}</div>`;
     strip.style.transform = `translateY(${-H}px)`; void strip.offsetHeight; strip.style.transition = 'transform .28s cubic-bezier(.3,1.4,.5,1)'; strip.style.transform = `translateY(${dir === 'up' ? -2 * H : 0}px)`; tone(dir === 'up' ? 520 : 420, 0.08, 'triangle', 0.05);
     setTimeout(() => { if (!back) { res(); return; } strip.style.transition = 'transform .25s ease-in'; strip.style.transform = `translateY(${-H}px)`; setTimeout(res, 260); }, 300); }); }
@@ -377,8 +390,8 @@ async function spin() { if (st.busy) return; try { await spinInner(); } catch (e
 async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) return showJoin(); if (st.player.balance < bet) return showBuy('Not enough money for that bet.');
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
-  const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
-  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); if (r.base.rise) await riseShow(r.base.rise, r.run); let total = 0;
+  const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { setBal(st.player.balance); return resumeRound(r.open, bet); } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
+  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); if (CFG.rise && r.base.grid.some((col, c) => col.length !== RH[c])) { RH = r.base.grid.map(col => col.length); riseMeter(); riseLayout(); } await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); if (r.base.rise) await riseShow(r.base.rise, r.run); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.wheel) { await sleep(700); const wv = await wheelShow(r.wheel, bet); if (wv) { await rollTo($('win'), total, total + wv, 1200); total += wv; setBal(st.shown + wv); } }
@@ -401,6 +414,20 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
     if (s && s.player) r.player = s.player; }
   st.player = r.player; setBal(r.player.balance); st.busy = false; $('spin').classList.remove('on');
   if (total === 0 && !r.skill) msg('&nbsp;'); if (st.auto > 0 && st.player.balance >= bet) { st.auto--; $('auto').textContent = st.auto ? 'AUTO ' + st.auto : 'AUTO'; setTimeout(spin, 500); } else { st.auto = 0; $('auto').textContent = 'AUTO'; } }
+
+// Dec 13 2026 (Steve: "Stuck saying finish move. Nothing to move"): the server still had an open win (the page was reloaded or left mid-round).
+// Put that round back on the reels so it can be collected; if it belongs to another game, close it so play goes on.
+async function resumeRound(o, bet) {
+  if (!o || o.game !== CFG.id || !o.base) { const g = await api('/casino/skill', { t: st.t, giveup: true }); if (g && g.player) { st.player = g.player; setBal(g.player.balance); }
+    st.busy = false; $('spin').classList.remove('on'); msg('Your last win timed out — spin again.'); return; }
+  const keep = RH.slice(); if (CFG.rise) { RH = o.base.grid.map(c => c.length); riseMeter(); riseLayout(); }
+  clearMarks(); await spinTo(o.base.grid, null, true); peeks(o.base); msg('You still have a win waiting — move the lit reel!'); await sleep(300);
+  const s = await nudgeRound(o.base, o.secs || 10, o.reel == null ? 0 : o.reel, o.dir); let total = 0;
+  if (s && s.hit) { await showWins({ wins: s.wins || [] }, `You moved the reel! You win <b>${fmt(s.win)}</b>`); sWin(s.win >= bet * 5); await rollTo($('win'), 0, s.win, Math.min(1800, 400 + s.win / bet * 120)); total = s.win; }
+  else if (s && !s.lost) msg(`Time's up. ${s.moves ? `Reel ${s.moves[0][0] + 1} ${s.moves[0][1]} was worth <b>${fmt(s.gain)}</b>` : ''}`);
+  if (s && s.player) { st.player = s.player; setBal(s.player.balance); } else if (total) setBal(st.shown + total);
+  if (CFG.rise) { RH = keep; riseMeter(); await riseLoad(); }
+  st.busy = false; $('spin').classList.remove('on'); }
 
 // ---------- join / buy-in / cash-out ----------
 function modal(html) { $('modal').innerHTML = `<div class="card">${html}</div>`; $('modal').className = 'show'; }
@@ -516,20 +543,20 @@ wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
 document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); document.body.classList.add('g-' + CFG.id); document.body.classList.add('hasjp', 'jp4'); drawJP(); { const pollJP = () => api('/casino/jackpots' + (st.mode === 'cash' ? '?mode=cash' : '')).then(j => j && j.jackpots && drawJP(j.jackpots)).catch(() => {}); pollJP(); setInterval(() => { if (!st.busy) pollJP(); }, 8000); }
 if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<button id="ptBtn">PAYS &amp; JACKPOTS &#9662;</button><div id="pt"></div>'); { const pb = $('ptBtn'); const setPT = open => { document.body.classList.toggle('ptopen', open); pb.innerHTML = open ? 'HIDE PAYS &#9652;' : 'PAYS &amp; JACKPOTS &#9662;'; fitApp(); }; pb.onclick = () => setPT(!document.body.classList.contains('ptopen')); } document.body.insertAdjacentHTML('afterbegin', '<div id="sea">' + [['red', 24, 26, 0], ['mahi', 52, 19, -7], ['trout', 70, 30, -15], ['red', 38, 34, -21], ['mahi', 84, 23, -4]].map(([k, top, dur, del], i) => `<i class="sfish" style="top:${top}%;animation-duration:${dur}s;animation-delay:${del}s;width:${[150, 190, 130, 110, 170][i]}px;background-image:url(art/x_${k}.webp)"></i>`).join('') + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
-buildReels(); drawBet(); riseMeter(); Promise.resolve(loadMe()).then(riseLoad); }
+buildReels(); drawBet(); riseMeter(); riseLayout(true); Promise.resolve(loadMe()).then(riseLoad); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
 
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)
 // fit to the screen; on a tall screen with room to spare, use it (Dec 11 2026, Steve: "Can you expand? Top too condensed" / "All games"):
 // first try the roomy size (bigger jackpot meters, title and pay table), keep it only if it still fits, then spread what's left as gaps
-function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body, R = $('reels'); a.style.transform = ''; a.style.gap = ''; a.style.height = 'auto'; B.style.removeProperty('--rh');
+function fitApp() { if (LOBBY) return; const a = $('app'), B = document.body, R = $('reels'); if (CFG.rise && R) { R.style.height = ''; B.classList.remove('tallr'); } a.style.transform = ''; a.style.gap = ''; a.style.height = 'auto'; B.style.removeProperty('--rh');
   B.classList.add('roomy'); if (a.scrollHeight > innerHeight) B.classList.remove('roomy');
   // grow the reels into most of the room that's left (cells get taller, capped so symbols don't stretch)
   let spare = innerHeight - a.scrollHeight; if (spare > 12 && R) { const rh = R.offsetHeight, rw = R.offsetWidth, cap = Math.min(rw * (B.classList.contains('lines') ? 1.08 : 0.95), 560);
     const nh = Math.min(cap, rh + spare * 0.75); if (nh > rh + 4) { B.style.setProperty('--rh', Math.floor(nh) + 'px'); if (a.scrollHeight > innerHeight) B.style.removeProperty('--rh'); } }
   const h = a.scrollHeight, s = Math.min(1, innerHeight / h), n = a.children.length; spare = innerHeight - h;
   if (spare > 0) a.style.gap = Math.min(26, 8 + spare * 0.6 / Math.max(1, n - 1)) + 'px'; if (typeof placeWL === 'function') setTimeout(placeWL, 0);
-  a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; }
+  a.style.height = s < 1 ? h + 'px' : ''; a.style.transform = s < 1 ? `scale(${s})` : ''; if (CFG.rise && typeof riseLayout === 'function') riseLayout(true); }
 // reef win lines sit exactly over the reels whatever the cabinet looks like (the jackpot strip moved into the cabinet, Dec 11 2026)
 function placeWL() { const w = $('wl'), r = $('reels'); if (!w || !r) return; Object.assign(w.style, { top: r.offsetTop + 'px', left: r.offsetLeft + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px', right: 'auto' }); }
 addEventListener('resize', () => setTimeout(placeWL, 60)); setTimeout(placeWL, 120); setTimeout(placeWL, 700);
