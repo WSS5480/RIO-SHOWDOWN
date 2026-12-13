@@ -465,14 +465,29 @@
   .sym.arw svg { width: 62%; height: 62%; filter: drop-shadow(0 0 6px #ffb020); } .sym.arw b { font: 900 clamp(7px, 2.2vw, 12px) system-ui; color: #ffe08a; letter-spacing: 1px; margin-top: -2px; }
   .cell.arwhit .sym.arw { animation: arwp .5s ease-in-out 2; } @keyframes arwp { 50% { transform: scale(1.18); filter: brightness(1.6); } }
   .arwfly { position: fixed; z-index: 60; pointer-events: none; transition: transform .6s cubic-bezier(.5,0,.6,1), opacity .6s; }
-  #rise { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 6px; margin: 2px 0 3px; }
-  #rise .rm { display: flex; align-items: center; justify-content: center; gap: 2px; height: 18px; border-radius: 6px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,200,80,.4); }
-  #rise .rm i { width: 7px; height: 9px; border-radius: 2px; background: rgba(255,255,255,.15); } #rise .rm i.on { background: linear-gradient(#fff3b0, #ffb020); box-shadow: 0 0 5px #ffb020; }
-  #rise .rm b { font: 900 11px system-ui; color: #ffe08a; margin-left: 3px; } #rise .rm.hot { border-color: #ff7a1a; box-shadow: 0 0 8px #ff7a1a; } #rise .rm.bump { animation: bump .6s; } @keyframes bump { 40% { transform: scale(1.15); background: rgba(255,180,40,.5); } }
+  #rise { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 4px; margin: 2px 0 3px; }
+  #rise .rm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 34px; padding: 2px 1px; border-radius: 7px; border: 2px solid #ffd24a;
+    background: linear-gradient(#7a2a08, #3a1003); box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.25); text-align: center; }
+  #rise .rm.off { visibility: hidden; } #rise .rm.fg { background: linear-gradient(#1f6b1a, #0b3208); } #rise .rm.big { background: linear-gradient(#8c0f1c, #3c0408); }
+  #rise .rm span { font: 900 clamp(8px, 2.5vw, 12px)/1 Georgia, serif; color: #ffe9a0; letter-spacing: .5px; text-shadow: 0 1px 0 #000; }
+  #rise .rm em { display: flex; gap: 2px; } #rise .rm i { width: 9px; height: 5px; border-radius: 2px; background: rgba(255,255,255,.18); } #rise .rm i.on { background: linear-gradient(#fff3b0, #ffb020); box-shadow: 0 0 5px #ffb020; }
+  #rise .rm.hot { animation: hotP .7s ease-in-out infinite alternate; } @keyframes hotP { to { box-shadow: 0 0 14px #ffb020, inset 0 1px 0 rgba(255,255,255,.3); } }
+  #rise .rm.won { animation: wonP .25s ease-in-out infinite alternate; } @keyframes wonP { to { transform: scale(1.12); filter: brightness(1.5); } }
+  #rise .rm.bump { animation: bump .6s; } @keyframes bump { 40% { transform: scale(1.15); filter: brightness(1.4); } }
   body.g-stampede .sym.img { background-size: contain !important; background-repeat: no-repeat; background-position: center; } /* tall reels: symbols keep their shape */
   body.g-stampede #reels { transition: height .45s ease; } body.g-stampede #reels .cell { height: var(--ch, calc((var(--rh, min(64vw, 46vh, 330px)) - 8px) / 4)) !important; }
-  body.g-stampede .reel .strip { transition-property: transform; } body.g-stampede .reel .lock { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 0; transition: height .45s ease; border-bottom: 2px solid rgba(255,200,80,.55);
-    background: repeating-linear-gradient(135deg, #1a0c04 0 8px, #241206 8px 16px); box-shadow: inset 0 -10px 14px rgba(0,0,0,.6); }
+  /* Dec 13 2026 3:15 PM (Steve: "This just expanded. Look at the real game. Make it right"): the 4-row window sits at the bottom; above it is
+     open sky with the logo, and the middle three reels grow UP into it toward their prize at the top line. Symbols never change size. */
+  body.g-stampede .reel .strip { transition-property: transform; background: linear-gradient(#2a1408, #160a03); border-radius: 6px 6px 0 0; box-shadow: 0 -2px 0 rgba(255,214,120,.8); }
+  body.g-stampede #reels { background: linear-gradient(rgba(255,214,120,.95), rgba(255,214,120,.95)) 0 calc(var(--sky, 0px) - 3px) / 100% 3px no-repeat,
+      linear-gradient(#120702, #120702) 0 var(--sky, 0px) / 100% 100% no-repeat, linear-gradient(rgba(25,9,3,.5), rgba(25,9,3,.5)) 0 0 / 100% var(--sky, 0px) no-repeat, url(art/logo_stampede.webp) center 4px / auto calc(var(--sky, 0px) - 10px) no-repeat,
+      linear-gradient(rgba(60,20,6,.55), rgba(20,8,3,.25)) 0 0 / 100% var(--sky, 0px) no-repeat !important; box-shadow: none !important; }
+  body.g-stampede .reel, body.g-stampede.dcab:not(.g-dragon) .reel { background: transparent !important; overflow: hidden; }
+  body.g-stampede .reel .lock { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 0; transition: height .45s ease; background: transparent; }
+  body.g-stampede .reel:nth-child(2) .lock, body.g-stampede .reel:nth-child(3) .lock, body.g-stampede .reel:nth-child(4) .lock { /* empty rows the reel can still grow into */
+    background: repeating-linear-gradient(to bottom, rgba(255,215,120,.07) 0 calc(var(--ch, 40px) - 4px), transparent calc(var(--ch, 40px) - 4px) var(--ch, 40px));
+    border-left: 1px dashed rgba(255,215,120,.35); border-right: 1px dashed rgba(255,215,120,.35); }
+  body.g-stampede .reel.topped { box-shadow: 0 0 0 3px #ffd24a, 0 0 22px #ffb020; animation: topGlow .5s ease-in-out infinite alternate; } @keyframes topGlow { to { box-shadow: 0 0 0 3px #fff3b0, 0 0 34px #ff9a1a; } }
   body.nt #logo { transition: none !important; } body.g-stampede #logo { transition: max-height .45s, opacity .35s, margin .45s; max-height: 260px; } body.g-stampede.tallr #logo { max-height: 0; opacity: 0; overflow: hidden; margin-top: -8px; margin-bottom: -8px; } /* the reel window grows up into the logo's space */ body.g-stampede.tallr #cab:not(.nudge) .peek { height: 0; overflow: hidden; margin: 0; } /* room for the taller reel window */
   #ways { text-align: center; font: 800 11px system-ui; color: #ffe9b0; letter-spacing: 1px; margin: -1px 0 2px; } #ways b { color: #fff; }
   /* ===== Shared cabinet panel template, every game (Dec 11 2026, from Steve's machine photo) ===== */

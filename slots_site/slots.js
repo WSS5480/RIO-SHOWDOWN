@@ -5,11 +5,11 @@ const API = location.hostname === 'localhost' || location.hostname.endsWith('.lo
 const $ = id => document.getElementById(id);
 // one script for the casino lobby (index.html) and every game (play.html?g=...)
 const GAMES = {
-  stampede: { id: 'stampede', hold: true, rise: true, title: 'STAMPEDE GOLD', sub: 'GROWING REELS · UP TO 32,768 WAYS', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
+  stampede: { id: 'stampede', hold: true, rise: true, title: 'STAMPEDE GOLD', sub: 'GROWING REELS · 3 PRIZES AT THE TOP', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
     img: { BISON: 'bison', EAGLE: 'eagle', COUGAR: 'cougar', WOLF: 'wolf', ELK: 'elk', WILD: 'wild', COIN: 'coin', A: 'sL_A', K: 'sL_K', Q: 'sL_Q', J: 'sL_J', T: 'sL_T', N: 'sL_N'},
     names: { BISON: 'Buffalo', EAGLE: 'Eagle', COUGAR: 'Cougar', WOLF: 'Wolf', ELK: 'Elk' }, all: ['BISON', 'EAGLE', 'COUGAR', 'WOLF', 'ELK', 'A', 'K', 'Q', 'J', 'T', 'N'],
-    blurb: 'Arrows grow the reels up to 8 high. A reel at the top starts the STAMPEDE RUN. 3 gold coins start the Coin Roundup.',
-    help: '<li><b>GROWING REELS:</b> every gold <b>ARROW</b> that lands makes its reel one row taller (4 up to 8 rows). Your reel heights stay with you from spin to spin. More rows = more ways to win, from 1,024 up to 32,768.</li><li><b>STAMPEDE RUN:</b> when a reel grows to 8, every reel goes 8 high for <b>5 free games</b> with 2x / 3x wild buffalo (+3 games for each extra reel that reached 8 on the same spin). Then the reels drop back to 4.</li><li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' },
+    blurb: 'Arrows grow the middle reels up to the top line. Reel 2 wins a STAMPEDE, reel 3 FREE GAMES, reel 4 a BIG STAMPEDE. 3 gold coins start the Coin Roundup.',
+    help: '<li><b>GROWING REELS:</b> gold <b>ARROWS</b> land on the middle three reels. Each arrow makes its reel one row taller, growing up from 4 rows to the top line (7). Your reel heights stay with you from spin to spin, and more rows = more ways to win (1,024 up to 5,488).</li><li><b>PRIZES AT THE TOP:</b> a reel that grows to the top wins the prize over it — reel 2 a <b>STAMPEDE</b> cash prize, reel 3 <b>8 FREE GAMES</b> played on the reels as tall as they are (wild buffalo pay 2x or 3x), reel 4 a <b>BIG STAMPEDE</b> cash prize. Then only that reel drops back to 4.</li><li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' },
   mustang: { id: 'mustang', title: 'MUSTANG WILDS', sub: 'EXPANDING WILDS · MOVE THE WHEEL', bg: 'art/m_bg.webp', big: 'WILD RUN!', runner: 'art/m_stallion.webp', scat: 'golden saddles', tall: 'art/m_wildtall.webp',
     img: { STALLION: 'm_stallion', PALOMINO: 'm_palomino', HAT: 'm_hat', BOOTS: 'm_boots', LASSO: 'm_lasso', WILD: 'm_wild', COIN: 'm_saddle', A: 'mL_A', K: 'mL_K', Q: 'mL_Q', J: 'mL_J', T: 'mL_T'},
     names: { STALLION: 'Stallion', PALOMINO: 'Palomino', HAT: 'Hat', BOOTS: 'Boots', LASSO: 'Lasso' }, all: ['STALLION', 'PALOMINO', 'HAT', 'BOOTS', 'LASSO', 'A', 'K', 'Q', 'J', 'T'],
@@ -182,24 +182,25 @@ function spinTo(grid, mult, fast) { // returns a promise when every reel has sto
 const cellEl = (c, r) => reels[c].children[r];
 // ---------- STAMPEDE GOLD GROWING REELS (Dec 13 2026, Steve: "A real Buffalo game. Look them up and build the best", picked growing reels) ----------
 // RH = this player's reel heights (4..8, kept by the server between spins). A meter over each reel shows its height; arrows that land flash,
-// fly up to their reel's meter and the reel grows one row (its symbols shrink to fit). A reel at 8 starts the STAMPEDE RUN: every reel 8 high.
+// fly up to their reel's prize plaque and the reel grows one row up into the open space above the 4-row window (middle three reels only).
 let RH = [4, 4, 4, 4, 4];
 const waysOf = h => h.reduce((a, v) => a * v, 1);
 // Dec 13 2026, Steve: "Whole screen should grow up. Not just smaller" — the reel window gets TALLER as reels grow (every symbol stays the
 // same size; shorter reels show a dark cover on top), using the room on the screen first; symbols only shrink when the screen is out of room.
-let CH = 0, BASEH = 0;
-function riseLayout(remeasure) { if (!CFG.rise) return; const R = $('reels'), a = $('app'), B = document.body, mx = Math.max(...RH);
+let CH = 0, BASEH = 0; const RMAX = 7, RTOP = { 1: ['STAMPEDE', 'stp'], 2: ['FREE GAMES', 'fg'], 3: ['BIG STAMPEDE', 'big'] };
+function riseLayout(remeasure) { if (!CFG.rise) return; const R = $('reels'), a = $('app'), B = document.body, mx = RMAX; // the screen is always laid out for the top height (no jumping); reels grow up into the open space
   if (remeasure || !BASEH) { const t = R.style.transition; R.style.transition = 'none'; R.style.height = ''; B.classList.remove('tallr'); BASEH = R.clientHeight; R.style.transition = t; }
-  B.classList.add('nt'); B.classList.toggle('tallr', mx > 4); const cs = getComputedStyle(R), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), base = BASEH - pad;
+  B.classList.add('nt'); B.classList.add('tallr'); const cs = getComputedStyle(R), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom), base = BASEH - pad;
   let want = base / 4 * mx; const sc = a.style.transform; a.style.transform = ''; const ah = a.style.height; a.style.height = 'auto';
   const prev = R.style.height; R.style.transition = 'none'; R.style.height = (want + pad) + 'px'; const scm = /scale\(([\d.]+)\)/.exec(sc || ''), over = a.scrollHeight - Math.max(innerHeight, innerHeight / (scm ? +scm[1] : 1)); if (over > 0) want = Math.max(base, want - over); // the game never gets smaller on screen than the 4-row game was
   R.style.height = prev; void R.offsetHeight; a.style.transform = sc; a.style.height = ah; R.style.transition = ''; B.classList.remove('nt');
-  CH = want / mx; R.style.height = (want + pad) + 'px'; R.style.setProperty('--ch', CH + 'px');
+  CH = want / mx; R.style.height = (want + pad) + 'px'; R.style.setProperty('--ch', CH + 'px'); R.style.setProperty('--sky', ((mx - 4) * CH + parseFloat(cs.paddingTop)) + 'px');
   reels.forEach((strip, c) => { const col = strip.parentElement; let lk = col.querySelector('.lock'); if (!lk) { lk = document.createElement('div'); lk.className = 'lock'; col.appendChild(lk); }
     const lh = (mx - RH[c]) * CH; lk.style.height = lh + 'px'; strip.style.marginTop = lh + 'px'; }); }
 addEventListener('resize', () => setTimeout(() => riseLayout(true), 80));
 function riseMeter() { if (!CFG.rise) return; let m = $('rise'); if (!m) { $('reels').insertAdjacentHTML('beforebegin', '<div id="rise"></div><div id="ways"></div>'); m = $('rise'); }
-  m.innerHTML = RH.map((h, c) => `<div class="rm${h >= 7 ? ' hot' : ''}" data-c="${c}">${Array.from({ length: 4 }, (_, i) => `<i class="${h - 4 > i ? 'on' : ''}"></i>`).join('')}<b>${h}</b></div>`).join('');
+  // the top line: a prize over each middle reel (reels 1 and 5 never grow); pips show how close that reel is to the top
+  m.innerHTML = RH.map((h, c) => RTOP[c] ? `<div class="rm ${RTOP[c][1]}${h >= RMAX - 1 ? ' hot' : ''}" data-c="${c}"><span>${RTOP[c][0]}</span><em>${Array.from({ length: RMAX - 4 }, (_, i) => `<i class="${h - 4 > i ? 'on' : ''}"></i>`).join('')}</em></div>` : `<div class="rm off" data-c="${c}"></div>`).join('');
   $('ways').innerHTML = `<b>${waysOf(RH).toLocaleString()}</b> WAYS`; }
 async function regrow(cols) { // redraw reels at RH: keep the symbols that are there, add or drop rows at the top
   (cols || [0, 1, 2, 3, 4]).forEach(c => { const strip = reels[c], col = strip.parentElement, have = strip.children.length, want = RH[c];
@@ -214,8 +215,14 @@ async function riseShow(R0, run) { if (!CFG.rise) return; const up = R0.arrows.m
     requestAnimationFrame(() => { d.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top - a.top - a.height / 2}px) scale(.35)`; d.style.opacity = '0.2'; }); setTimeout(() => d.remove(), 650); }); }
   tone(520, 0.12, 'triangle', 0.06); tone(780, 0.16, 'triangle', 0.05, 0.1); tone(1040, 0.2, 'triangle', 0.05, 0.2); await sleep(600);
   RH = R0.grown.slice(); riseMeter(); up.forEach(c => { const m = document.querySelector(`#rise .rm[data-c="${c}"]`); if (m) { m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 700); } });
-  if (!run) { await regrow(up); msg(`Reel${up.length > 1 ? 's' : ''} ${up.map(c => c + 1).join(' & ')} grew! <b>${waysOf(RH).toLocaleString()} ways</b>`); } }
-async function runIntro(run) { sRumble(); RH = [8, 8, 8, 8, 8]; riseMeter(); await stampede(0, 'STAMPEDE RUN!'); await regrow(); await banner(`STAMPEDE RUN · ${run.n} FREE GAMES`, 'Every reel 8 high · 32,768 ways · wild buffalo pay 2x or 3x', 'gold', 2600); }
+  await regrow(up); msg(`Reel${up.length > 1 ? 's' : ''} ${up.map(c => c + 1).join(' & ')} grew! <b>${waysOf(RH).toLocaleString()} ways</b>`); }
+// a reel that grew to the top wins the prize over it: STAMPEDE / BIG STAMPEDE pay cash; FREE GAMES are played after the base win.
+async function topsShow(tops, bet, from) { let got = 0; from = from || 0; for (const t of tops || []) { const m = document.querySelector(`#rise .rm[data-c="${t.reel}"]`); if (m) m.classList.add('won');
+    reels[t.reel].parentElement.classList.add('topped'); sWin(true); await sleep(900);
+    if (t.t !== 'run') { await stampede(t.amount, t.name + '!'); got += t.amount; await rollTo($('win'), from + got - t.amount, from + got, 700);
+      reels[t.reel].parentElement.classList.remove('topped'); if (m) m.classList.remove('won'); RH[t.reel] = 4; riseMeter(); await regrow([t.reel]); msg(`Reel ${t.reel + 1} reached the top · <b>${t.name} ${fmt(t.amount)}</b>`); } }
+  return got; }
+async function runIntro(run) { sRumble(); RH = run.h.slice(); riseMeter(); await regrow(); await banner(`${run.n} FREE GAMES`, `Reel ${run.reels[0] + 1} reached the top · the reels stay as tall as they are · wild buffalo pay 2x or 3x`, 'gold', 2600); }
 async function riseLoad() { if (!CFG.rise || !st.t) return; try { const r = await api('/casino/rise?game=' + CFG.id + '&t=' + encodeURIComponent(st.t)); if (r && Array.isArray(r.h)) { RH = r.h.slice(); riseMeter(); await regrow(); } } catch (e) {} }
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
 // Rio Link (Dec 11 2026): one set of GRAND / MAJOR / MINOR / MINI pools shared by every slot game. Meters show the prize at the current bet.
@@ -393,15 +400,16 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { setBal(st.player.balance); return resumeRound(r.open, bet); } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
   peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); if (CFG.rise && r.base.grid.some((col, c) => col.length !== RH[c])) { RH = r.base.grid.map(col => col.length); riseMeter(); riseLayout(); } await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); if (r.base.rise) await riseShow(r.base.rise, r.run); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
+  if (r.tops && r.tops.some(t => t.t !== 'run')) { const tt = await topsShow(r.tops.filter(t => t.t !== 'run'), bet, total); total += tt; setBal(st.shown + tt); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.wheel) { await sleep(700); const wv = await wheelShow(r.wheel, bet); if (wv) { await rollTo($('win'), total, total + wv, 1200); total += wv; setBal(st.shown + wv); } }
   if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.run ? r.run.n : r.wheel ? r.wheel.seg.n : r.base.fg;
-    if (r.run) { await runIntro(r.run); } else await banner(`${awarded} FREE GAMES`, CFG.fgSub || 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
+    if (r.run) { await topsShow(r.tops.filter(t => t.t === 'run'), bet, total); await runIntro(r.run); } else await banner(`${awarded} FREE GAMES`, CFG.fgSub || 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
     peeks(null); for (let i = 0; i < r.free.length; i++) { const f = r.free[i]; tallWilds(f.expanded, true); $('fgc').textContent = `FREE GAME ${i + 1} OF ${awarded}`; clearMarks(); await spinTo(f.grid, f.mult, true); await tallWilds(f.expanded);
       if (f.total > 0) { await showWins(f); ft += f.total; sWin(false); await rollTo($('win'), total + ft - f.total, total + ft, 600); }
       if (f.fg) { awarded += f.fg; await banner(`+${f.fg} FREE GAMES`, '', 'gold', 1300); } await sleep(f.total > 0 ? 700 : 250); }
-    $('fgc').textContent = ''; $('cab').classList.remove('free'); tallWilds([]); total += ft; setBal(st.shown + ft); if (ft < bet * 15) await banner(r.run ? 'STAMPEDE RUN WON' : 'FREE GAMES WON', fmt(ft), 'gold', 2000);
-    if (r.run) { RH = [4, 4, 4, 4, 4]; riseMeter(); await regrow(); } }
+    $('fgc').textContent = ''; $('cab').classList.remove('free'); tallWilds([]); total += ft; setBal(st.shown + ft); if (ft < bet * 15) await banner('FREE GAMES WON', fmt(ft), 'gold', 2000);
+    if (r.run) { document.querySelectorAll('.reel.topped').forEach(e => e.classList.remove('topped')); document.querySelectorAll('#rise .rm.won').forEach(e => e.classList.remove('won')); await riseLoad(); } }
   if (r.fish) { await sleep(500); const ft = await fishShow(r.fish, bet); await rollTo($('win'), total, total + ft, 900); total += ft; setBal(st.shown + ft); }
   if (r.link) { await sleep(500); const lt = await linkShow(r.link, bet); await rollTo($('win'), total, total + lt, 900); total += lt; setBal(st.shown + lt); }
   if (r.jackpots) drawJP(r.jackpots);

@@ -91,6 +91,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 13 2026 1:30 PM CT, Steve: "Create an awesome icon for the app" — new Frontier Casino home-screen icon (slots_site/icon-192.png, icon-512.png): bison in a riveted gold medallion on a red sunburst, red ribbon "FRONTIER" (Rye font) and "CASINO" (Ultra font) with gold stars. Drawn in code with cairo from our own bison art; 1024 master was sent to Steve. Phones keep the old icon until the app is removed and added to the home screen again.
 
+- Dec 13 2026 3:30 PM CT, Steve: "This just expanded. Look at the real game. Make it right." Stampede Gold client: the screen is always laid out for the top height (RMAX 7, no jumping); the 4-row window sits at the bottom with a gold line, open sky above with the logo (dimmed); reels 2-4 grow UP into the sky (dashed empty slots show room left; grown cells get a solid back); #rise is now the top line of prize plaques over reels 2-4 (STAMPEDE / FREE GAMES / BIG STAMPEDE) with pips. topsShow(): reel glows, plaque flashes, cash prizes run the herd with the amount, then only that reel drops to 4; FREE GAMES play with the reels as tall as they are, then riseLoad() syncs heights. Help and lobby text updated.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
