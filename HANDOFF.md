@@ -85,6 +85,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 13 2026 2:05 AM CT: golf GAMES PLAYED history shipped (title screen button; see LONE-STAR-LINKS HANDOFF); dist copied to golf_site.
 
+- Dec 13 2026 3:00 AM CT: Stampede Gold growing reels (see LONE-STAR-LINKS HANDOFF for the math). Client: tile('ARROW') is our own drawn gold GROW arrow; spinTo/slide use each reel's own row count (--rows set on the .reel, cells shrink); #rise meter (pips + height) and #ways counter over the reels; riseShow() flies arrows to the meter and regrow() adds rows at the top; runIntro() = STAMPEDE RUN herd + banner, reels to 8, then back to 4; riseLoad() reads /casino/rise on page open. Stampede symbols use background-size: contain so tall reels don't squash them. Help text and lobby blurb updated.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.

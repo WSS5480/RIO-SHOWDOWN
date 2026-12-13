@@ -5,11 +5,11 @@ const API = location.hostname === 'localhost' || location.hostname.endsWith('.lo
 const $ = id => document.getElementById(id);
 // one script for the casino lobby (index.html) and every game (play.html?g=...)
 const GAMES = {
-  stampede: { id: 'stampede', hold: true, title: 'STAMPEDE GOLD', sub: '1,024 WAYS · MOVE THE WHEEL', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
+  stampede: { id: 'stampede', hold: true, rise: true, title: 'STAMPEDE GOLD', sub: 'GROWING REELS · UP TO 32,768 WAYS', bg: 'art/bg.webp', big: 'STAMPEDE!', runner: 'art/bison.webp', scat: 'gold coins',
     img: { BISON: 'bison', EAGLE: 'eagle', COUGAR: 'cougar', WOLF: 'wolf', ELK: 'elk', WILD: 'wild', COIN: 'coin', A: 'sL_A', K: 'sL_K', Q: 'sL_Q', J: 'sL_J', T: 'sL_T', N: 'sL_N'},
     names: { BISON: 'Buffalo', EAGLE: 'Eagle', COUGAR: 'Cougar', WOLF: 'Wolf', ELK: 'Elk' }, all: ['BISON', 'EAGLE', 'COUGAR', 'WOLF', 'ELK', 'A', 'K', 'Q', 'J', 'T', 'N'],
-    blurb: 'Buffalo stampede. 3 gold coins start the Coin Roundup bonus.',
-    help: '<li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' },
+    blurb: 'Arrows grow the reels up to 8 high. A reel at the top starts the STAMPEDE RUN. 3 gold coins start the Coin Roundup.',
+    help: '<li><b>GROWING REELS:</b> every gold <b>ARROW</b> that lands makes its reel one row taller (4 up to 8 rows). Your reel heights stay with you from spin to spin. More rows = more ways to win, from 1,024 up to 32,768.</li><li><b>STAMPEDE RUN:</b> when a reel grows to 8, every reel goes 8 high for <b>5 free games</b> with 2x / 3x wild buffalo (+3 games for each extra reel that reached 8 on the same spin). Then the reels drop back to 4.</li><li><b>Sunset WILD</b> (middle reels) stands in for any animal or card.</li><li><b>3+ gold coins</b> anywhere pay and start the <b>COIN ROUNDUP</b>.</li><li><b>COIN ROUNDUP:</b> coins lock in place and you get 3 spins; every new coin resets it to 3. A coin landing on a <b>2x/3x</b> spot is multiplied. <b>+1 SPIN</b> tiles add a spin. <b>SPLIT</b> coins copy their value next door. <b>MINI / MINOR / MAJOR</b> coins pay 10x / 25x / 100x the bet. Fill all 20 spots for the <b>GRAND</b> (1,000x).</li>' },
   mustang: { id: 'mustang', title: 'MUSTANG WILDS', sub: 'EXPANDING WILDS · MOVE THE WHEEL', bg: 'art/m_bg.webp', big: 'WILD RUN!', runner: 'art/m_stallion.webp', scat: 'golden saddles', tall: 'art/m_wildtall.webp',
     img: { STALLION: 'm_stallion', PALOMINO: 'm_palomino', HAT: 'm_hat', BOOTS: 'm_boots', LASSO: 'm_lasso', WILD: 'm_wild', COIN: 'm_saddle', A: 'mL_A', K: 'mL_K', Q: 'mL_Q', J: 'mL_J', T: 'mL_T'},
     names: { STALLION: 'Stallion', PALOMINO: 'Palomino', HAT: 'Hat', BOOTS: 'Boots', LASSO: 'Lasso' }, all: ['STALLION', 'PALOMINO', 'HAT', 'BOOTS', 'LASSO', 'A', 'K', 'Q', 'J', 'T'],
@@ -156,7 +156,8 @@ const sTick = () => SFX('tick');
 
 // ---------- symbol tiles ----------
 const asrc = i => 'art/' + (i.includes('.') ? i : i + '.webp');
-function tile(s, mult) { if (IMG[s]) return `<div class="sym img ${s === 'WILD' ? 'wild' : s === 'COIN' ? 'coin' : ''}" style="background-image:url(${asrc(IMG[s])})">${s === 'WILD' ? '<i>WILD</i>' : ''}${mult > 1 ? `<u>${mult}x</u>` : ''}</div>`;
+function tile(s, mult) { if (s === 'ARROW') return `<div class="sym arw"><svg viewBox="0 0 60 60"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffc42a"/><stop offset="1" stop-color="#b06a00"/></linearGradient></defs><path d="M30 4 L54 30 H39 V56 H21 V30 H6 Z" fill="url(#ag)" stroke="#5a3000" stroke-width="2.5" stroke-linejoin="round"/></svg><b>GROW</b></div>`; // Stampede Gold growing-reel arrow (our own drawing)
+  if (IMG[s]) return `<div class="sym img ${s === 'WILD' ? 'wild' : s === 'COIN' ? 'coin' : ''}" style="background-image:url(${asrc(IMG[s])})">${s === 'WILD' ? '<i>WILD</i>' : ''}${mult > 1 ? `<u>${mult}x</u>` : ''}</div>`;
   const L = LET[s]; return `<div class="sym let" style="--a:${L[1]};--b:${L[2]}"><span>${L[0]}</span></div>`; }
 const rnd = () => ALL[Math.floor(Math.random() * (CFG.noExtra ? ALL.length : ALL.length - 1.4))];
 
@@ -168,16 +169,41 @@ function cellH() { if (CFG.fl) { const c = reels[0].querySelector('.cell'); if (
 function spinTo(grid, mult, fast) { // returns a promise when every reel has stopped
   return new Promise(done => { const H = cellH(); let stopped = 0; const coinsSoFar = [];
     reels.forEach((strip, c) => { const n = (fast ? 10 : 16) + c * (fast ? 3 : 5); const extra = []; for (let i = 0; i < n; i++) extra.push(rnd());
+      const nr = grid[c].length, Hc = CFG.rise ? strip.parentElement.clientHeight / nr : H; if (CFG.rise) strip.parentElement.style.setProperty('--rows', nr);
       strip.style.transition = 'none'; strip.innerHTML = grid[c].map((s, r) => `<div class="cell" data-c="${c}" data-r="${r}">${tile(s, mult ? mult[c][r] : 1)}</div>`).join('') + extra.map(s => `<div class="cell blur">${tile(s)}</div>`).join('') + strip.innerHTML;
-      strip.style.transform = `translateY(${-(n + NR) * H}px)`; void strip.offsetHeight; });
+      strip.style.transform = `translateY(${-(n + nr) * Hc}px)`; void strip.offsetHeight; });
     let tick = setInterval(sTick, 70);
     reels.forEach((strip, c) => { const coinsBefore = grid.slice(0, c).reduce((a, col) => a + col.filter(x => x === 'COIN').length, 0); const tease = !fast && c >= 2 && coinsBefore >= 2;
       const TZ = 1.9; const dur = (fast ? 0.45 : 0.75) + c * (fast ? 0.14 : 0.22) + (tease ? TZ : 0);
       if (tease) setTimeout(() => { strip.parentElement.classList.add('tease'); sRumble(); for (let i = 0; i < 6; i++) setTimeout(() => tone(70, 0.12, 'sine', 0.09), i * 300); }, (dur - TZ) * 1000);
       requestAnimationFrame(() => { strip.style.transition = `transform ${dur}s cubic-bezier(.15,.85,.25,1.04)`; strip.style.transform = 'translateY(0)'; });
-      setTimeout(() => { strip.parentElement.classList.remove('tease'); while (strip.children.length > NR) strip.lastChild.remove(); sThud(); if (grid[c].includes('COIN')) { tone(1200, 0.2, 'sine', 0.05); if (!fast) { noise(0.5, 0.18, 1600); tone(1800, 0.3, 'triangle', 0.04); grid[c].forEach((x, r) => { if (x === 'COIN') { const e = strip.children[r]; if (e) e.classList.add('fire'); } }); } }
+      setTimeout(() => { strip.parentElement.classList.remove('tease'); while (strip.children.length > grid[c].length) strip.lastChild.remove(); sThud(); if (grid[c].includes('COIN')) { tone(1200, 0.2, 'sine', 0.05); if (!fast) { noise(0.5, 0.18, 1600); tone(1800, 0.3, 'triangle', 0.04); grid[c].forEach((x, r) => { if (x === 'COIN') { const e = strip.children[r]; if (e) e.classList.add('fire'); } }); } }
         if (++stopped === NC) { clearInterval(tick); done(); } }, dur * 1000 + 30); }); }); }
 const cellEl = (c, r) => reels[c].children[r];
+// ---------- STAMPEDE GOLD GROWING REELS (Dec 13 2026, Steve: "A real Buffalo game. Look them up and build the best", picked growing reels) ----------
+// RH = this player's reel heights (4..8, kept by the server between spins). A meter over each reel shows its height; arrows that land flash,
+// fly up to their reel's meter and the reel grows one row (its symbols shrink to fit). A reel at 8 starts the STAMPEDE RUN: every reel 8 high.
+let RH = [4, 4, 4, 4, 4];
+const waysOf = h => h.reduce((a, v) => a * v, 1);
+function riseMeter() { if (!CFG.rise) return; let m = $('rise'); if (!m) { $('reels').insertAdjacentHTML('beforebegin', '<div id="rise"></div><div id="ways"></div>'); m = $('rise'); }
+  m.innerHTML = RH.map((h, c) => `<div class="rm${h >= 7 ? ' hot' : ''}" data-c="${c}">${Array.from({ length: 4 }, (_, i) => `<i class="${h - 4 > i ? 'on' : ''}"></i>`).join('')}<b>${h}</b></div>`).join('');
+  $('ways').innerHTML = `<b>${waysOf(RH).toLocaleString()}</b> WAYS`; }
+async function regrow(cols) { // redraw reels at RH: keep the symbols that are there, add or drop rows at the top
+  (cols || [0, 1, 2, 3, 4]).forEach(c => { const strip = reels[c], col = strip.parentElement, have = strip.children.length, want = RH[c];
+    col.style.setProperty('--rows', want); strip.style.transition = 'none'; strip.style.transform = 'translateY(0)';
+    if (want > have) strip.insertAdjacentHTML('afterbegin', Array.from({ length: want - have }, () => `<div class="cell grow">${tile(rnd())}</div>`).join(''));
+    else while (strip.children.length > want) strip.firstChild.remove(); });
+  await sleep(380); document.querySelectorAll('.cell.grow').forEach(e => e.classList.remove('grow')); }
+async function riseShow(R0, run) { if (!CFG.rise) return; const up = R0.arrows.map((a, c) => a ? c : -1).filter(c => c >= 0); if (!up.length) { RH = R0.grown.slice(); riseMeter(); return; }
+  for (const c of up) { reels[c].querySelectorAll('.sym.arw').forEach(e => { const cell = e.parentElement; cell.classList.add('arwhit');
+    const a = cell.getBoundingClientRect(), m = document.querySelector(`#rise .rm[data-c="${c}"]`), b = m ? m.getBoundingClientRect() : a, d = document.createElement('div'); d.className = 'arwfly'; d.innerHTML = tile('ARROW');
+    Object.assign(d.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' }); document.body.appendChild(d);
+    requestAnimationFrame(() => { d.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top - a.top - a.height / 2}px) scale(.35)`; d.style.opacity = '0.2'; }); setTimeout(() => d.remove(), 650); }); }
+  tone(520, 0.12, 'triangle', 0.06); tone(780, 0.16, 'triangle', 0.05, 0.1); tone(1040, 0.2, 'triangle', 0.05, 0.2); await sleep(600);
+  RH = R0.grown.slice(); riseMeter(); up.forEach(c => { const m = document.querySelector(`#rise .rm[data-c="${c}"]`); if (m) { m.classList.add('bump'); setTimeout(() => m.classList.remove('bump'), 700); } });
+  if (!run) { await regrow(up); msg(`Reel${up.length > 1 ? 's' : ''} ${up.map(c => c + 1).join(' & ')} grew! <b>${waysOf(RH).toLocaleString()} ways</b>`); } }
+async function runIntro(run) { sRumble(); RH = [8, 8, 8, 8, 8]; riseMeter(); await stampede(0, 'STAMPEDE RUN!'); await regrow(); await banner(`STAMPEDE RUN · ${run.n} FREE GAMES`, 'Every reel 8 high · 32,768 ways · wild buffalo pay 2x or 3x', 'gold', 2600); }
+async function riseLoad() { if (!CFG.rise || !st.t) return; try { const r = await api('/casino/rise?game=' + CFG.id + '&t=' + encodeURIComponent(st.t)); if (r && Array.isArray(r.h)) { RH = r.h.slice(); riseMeter(); await regrow(); } } catch (e) {} }
 // Padre Reef Reels: Grand / Major / Minor meters show the prize at the current bet (pools are the $1 prize)
 // Rio Link (Dec 11 2026): one set of GRAND / MAJOR / MINOR / MINI pools shared by every slot game. Meters show the prize at the current bet.
 let JP = null; function drawJP(p) { if (p) JP = p; const bet = st.bets[st.bi], v = (k, x) => JP ? Math.round(JP[k] * bet / 100) : x * bet;
@@ -219,8 +245,8 @@ function banner(h, sub, cls, ms) { const b = $('banner'); b.className = 'show ' 
 async function stampede(amount, title) { const s = $('stampede'); s.innerHTML = ''; s.className = 'show'; sRumble();
   for (let i = 0; i < 14; i++) { const b = document.createElement('div'); b.className = 'runner'; b.style.backgroundImage = `url(${CFG.runner})`; b.style.top = (18 + Math.random() * 64) + '%'; b.style.animationDelay = (Math.random() * 1.6) + 's'; b.style.animationDuration = (1.6 + Math.random() * 0.8) + 's'; b.style.setProperty('--s', 0.6 + Math.random() * 0.6); s.appendChild(b); }
   for (let i = 0; i < 40; i++) { const c = document.createElement('div'); c.className = 'gold'; c.style.left = Math.random() * 100 + '%'; c.style.animationDelay = (Math.random() * 2) + 's'; s.appendChild(c); }
-  const h = document.createElement('div'); h.className = 'bigwin'; h.innerHTML = `<h1>${title || CFG.big}</h1><b id="bigAmt">0</b>`; s.appendChild(h); sWin(true);
-  await rollTo($('bigAmt'), 0, amount, 2600); await sleep(1400); s.className = ''; s.innerHTML = ''; }
+  const h = document.createElement('div'); h.className = 'bigwin'; h.innerHTML = `<h1>${title || CFG.big}</h1><b id="bigAmt"${amount ? '' : ' style="display:none"'}>0</b>`; s.appendChild(h); sWin(true);
+  if (amount) await rollTo($('bigAmt'), 0, amount, 2600); else await sleep(1800); await sleep(1400); s.className = ''; s.innerHTML = ''; }
 
 
 // ---------- BIG WIN / MEGA WIN / EPIC WIN stages (Dec 10 2026, Steve picked option 2) ----------
@@ -248,14 +274,14 @@ function nudgeRound(base, secs, pick, want) { return new Promise(resolve => { le
   // Dec 11 2026 (Steve: "Need to show direction on the win"): the server sends the winning direction; only that arrow is shown
   const DW = want === 'up' ? 'UP' : want === 'down' ? 'DOWN' : '';
   ring.innerHTML = DW ? `<b>WIN WAITING — MOVE REEL ${pick + 1} ${DW}!</b><span>Tap the ${DW} arrow on reel ${pick + 1} (lit up) or swipe it ${DW.toLowerCase()} to collect.</span><i id="cd">${secs}</i>` : `<b>WIN WAITING — MOVE REEL ${pick + 1}!</b><span>Reel ${pick + 1} from the left (lit up) is one click from a win. Move it UP or DOWN the right way to collect.</span><i id="cd">${secs}</i>`;
-  $('cab').classList.add('nudge'); $('spin').classList.add('on'); const H = cellH(), arrows = [];
+  $('cab').classList.add('nudge'); $('spin').classList.add('on'); const H0 = cellH(), arrows = [];
   const grid = base.grid.map(c => c.slice());
   for (let c = 0; c < NC; c++) { const col = reels[c].parentElement; if (c !== pick) { col.classList.add('dim'); continue; } col.classList.add('pick');
     for (const dir of (want ? [want] : ['up', 'down'])) { const a = document.createElement('button'); a.className = 'nud ' + dir + (want ? ' go' : ''); a.innerHTML = dir === 'up' ? '<svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M5.5 0L11 9H0Z" fill="#fff"/></svg> UP' : 'DOWN <svg width="11" height="9" viewBox="0 0 11 9" style="vertical-align:-1px"><path d="M0 0H11L5.5 9Z" fill="#fff"/></svg>'; a.onclick = () => tryMove(c, dir); col.appendChild(a); arrows.push(a); }
     let y0 = null; col.ontouchstart = e => { y0 = e.touches[0].clientY; }; col.ontouchend = e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); };
     col.onpointerdown = e => { if (e.pointerType === 'touch') return; y0 = e.clientY; }; col.onpointerup = e => { if (e.pointerType === 'touch' || y0 == null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 18) tryMove(c, dy < 0 ? 'up' : 'down'); }; }
   const iv = setInterval(() => { left--; const cd = $('cd'); if (cd) cd.textContent = Math.max(0, left); if (left <= 5) tone(880, 0.06, 'square', 0.03); if (left <= 0) end(null); }, 1000);
-  function slide(c, dir, back) { return new Promise(res => { const strip = reels[c]; const inS = dir === 'up' ? base.below[c] : base.above[c];
+  function slide(c, dir, back) { return new Promise(res => { const strip = reels[c]; const inS = dir === 'up' ? base.below[c] : base.above[c], H = CFG.rise ? strip.parentElement.clientHeight / grid[c].length : H0;
     strip.style.transition = 'none'; strip.innerHTML = `<div class="cell">${tile(base.above[c])}</div>` + grid[c].map(s => `<div class="cell">${tile(s)}</div>`).join('') + `<div class="cell">${tile(base.below[c])}</div>`;
     strip.style.transform = `translateY(${-H}px)`; void strip.offsetHeight; strip.style.transition = 'transform .28s cubic-bezier(.3,1.4,.5,1)'; strip.style.transform = `translateY(${dir === 'up' ? -2 * H : 0}px)`; tone(dir === 'up' ? 520 : 420, 0.08, 'triangle', 0.05);
     setTimeout(() => { if (!back) { res(); return; } strip.style.transition = 'transform .25s ease-in'; strip.style.transform = `translateY(${-H}px)`; setTimeout(res, 260); }, 300); }); }
@@ -352,15 +378,17 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
   st.busy = true; $('spin').classList.add('on'); clearMarks(); msg('&nbsp;'); $('win').textContent = fmt(0);
   setBal(st.shown - bet);
   const r = await api('/casino/spin', { t: st.t, bet, game: CFG.id }); if (r.error && r.status === 409) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); msg('Finish the skill round: move a reel first.'); return; } if (r.error) { st.busy = false; $('spin').classList.remove('on'); setBal(st.player.balance); if (r.status === 402) showBuy('Not enough money.'); else if (r.status === 451) msg('Cash play only works <b>inside Texas</b>. Turn on location for this site and try again.'); else if (r.status === 403 && st.mode === 'cash') msg('Cash play is turned off right now.'); else msg('Connection trouble: ' + r.error); return; }
-  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); let total = 0;
+  peeks(null); tallWilds([]); document.querySelectorAll('.reel.stack').forEach(e => e.classList.remove('stack')); await spinTo(r.base.grid, null, false); (r.base.stacks || []).forEach(c => { reels[c].parentElement.classList.add('stack'); tone(220, 0.5, 'sawtooth', 0.04); }); coinLabels(r.base, bet, 1); if (r.base.fire) await fireShots(r.base.fire); await tallWilds(r.base.expanded); peeks(r.base); if (r.base.rise) await riseShow(r.base.rise, r.run); let total = 0;
   if (r.base.total > 0) { await showWins(r.base); total = r.base.total; sWin(r.base.total >= bet * 5); await rollTo($('win'), 0, total, Math.min(1800, 300 + total / bet * 120)); setBal(st.shown + r.base.total); }
   if (r.hold) { document.querySelectorAll('#reels .cell.fire').forEach(e => e.classList.add('trig')); sWin(true); await sleep(1400); const ht = await holdShow(r.hold, bet, 1, total); total += ht; setBal(st.shown + ht); }
   if (r.wheel) { await sleep(700); const wv = await wheelShow(r.wheel, bet); if (wv) { await rollTo($('win'), total, total + wv, 1200); total += wv; setBal(st.shown + wv); } }
-  if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.wheel ? r.wheel.seg.n : r.base.fg; await banner(`${awarded} FREE GAMES`, CFG.fgSub || 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
+  if (r.free && r.free.length) { await sleep(900); clearMarks(); $('cab').classList.add('free'); let awarded = r.run ? r.run.n : r.wheel ? r.wheel.seg.n : r.base.fg;
+    if (r.run) { await runIntro(r.run); } else await banner(`${awarded} FREE GAMES`, CFG.fgSub || 'Wilds pay 2x or 3x', 'gold', 2200); let ft = 0;
     peeks(null); for (let i = 0; i < r.free.length; i++) { const f = r.free[i]; tallWilds(f.expanded, true); $('fgc').textContent = `FREE GAME ${i + 1} OF ${awarded}`; clearMarks(); await spinTo(f.grid, f.mult, true); await tallWilds(f.expanded);
       if (f.total > 0) { await showWins(f); ft += f.total; sWin(false); await rollTo($('win'), total + ft - f.total, total + ft, 600); }
       if (f.fg) { awarded += f.fg; await banner(`+${f.fg} FREE GAMES`, '', 'gold', 1300); } await sleep(f.total > 0 ? 700 : 250); }
-    $('fgc').textContent = ''; $('cab').classList.remove('free'); tallWilds([]); total += ft; setBal(st.shown + ft); if (ft < bet * 15) await banner('FREE GAMES WON', fmt(ft), 'gold', 2000); }
+    $('fgc').textContent = ''; $('cab').classList.remove('free'); tallWilds([]); total += ft; setBal(st.shown + ft); if (ft < bet * 15) await banner(r.run ? 'STAMPEDE RUN WON' : 'FREE GAMES WON', fmt(ft), 'gold', 2000);
+    if (r.run) { RH = [4, 4, 4, 4, 4]; riseMeter(); await regrow(); } }
   if (r.fish) { await sleep(500); const ft = await fishShow(r.fish, bet); await rollTo($('win'), total, total + ft, 900); total += ft; setBal(st.shown + ft); }
   if (r.link) { await sleep(500); const lt = await linkShow(r.link, bet); await rollTo($('win'), total, total + lt, 900); total += lt; setBal(st.shown + lt); }
   if (r.jackpots) drawJP(r.jackpots);
@@ -488,7 +516,7 @@ wireAccount();
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); spin(); } });
 document.documentElement.style.setProperty('--cols', NC); document.documentElement.style.setProperty('--rows', NR); document.body.classList.add('g-' + CFG.id); document.body.classList.add('hasjp', 'jp4'); drawJP(); { const pollJP = () => api('/casino/jackpots' + (st.mode === 'cash' ? '?mode=cash' : '')).then(j => j && j.jackpots && drawJP(j.jackpots)).catch(() => {}); pollJP(); setInterval(() => { if (!st.busy) pollJP(); }, 8000); }
 if (CFG.lines) { document.body.classList.add('lines'); $('reels').insertAdjacentHTML('afterend', '<svg id="wl" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'); document.querySelector('#cab').insertAdjacentHTML('beforebegin', '<button id="ptBtn">PAYS &amp; JACKPOTS &#9662;</button><div id="pt"></div>'); { const pb = $('ptBtn'); const setPT = open => { document.body.classList.toggle('ptopen', open); pb.innerHTML = open ? 'HIDE PAYS &#9652;' : 'PAYS &amp; JACKPOTS &#9662;'; fitApp(); }; pb.onclick = () => setPT(!document.body.classList.contains('ptopen')); } document.body.insertAdjacentHTML('afterbegin', '<div id="sea">' + [['red', 24, 26, 0], ['mahi', 52, 19, -7], ['trout', 70, 30, -15], ['red', 38, 34, -21], ['mahi', 84, 23, -4]].map(([k, top, dur, del], i) => `<i class="sfish" style="top:${top}%;animation-duration:${dur}s;animation-delay:${del}s;width:${[150, 190, 130, 110, 170][i]}px;background-image:url(art/x_${k}.webp)"></i>`).join('') + Array.from({ length: 14 }, (_, i) => `<b class="bub" style="left:${(i * 7.3) % 100}%;animation-delay:${(i * 0.7) % 6}s;animation-duration:${5 + (i % 5)}s"></b>`).join('') + '</div>'); }
-buildReels(); drawBet(); loadMe(); }
+buildReels(); drawBet(); riseMeter(); Promise.resolve(loadMe()).then(riseLoad); }
 window.__sg = { st, spinTo, stampede, banner, CFG };
 
 // fit the whole game (reels, SPIN, bet buttons) on screen: shrink the page when it is taller than the window (iPad, short phones)

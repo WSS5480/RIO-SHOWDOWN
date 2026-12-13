@@ -458,6 +458,19 @@
   body.g-fire.dcab #jp .jpm.grand, body.g-fire.dcab #jp .jpm.major { grid-column: 1 / -1 !important; }
   body.g-fire #reels { background: linear-gradient(#b0140e, #5a0604) !important; border: 3px solid #ffcf4a !important; border-radius: 6px; }
   body.g-fire .reel { background: rgba(120,8,6,.6) !important; } body.g-fire .sym.img { border-radius: 4px; }
+
+  /* ===== Stampede Gold growing reels (Dec 13 2026) ===== */
+  .reel .cell { transition: height .35s ease; } .cell.grow { animation: grow .38s ease-out; } @keyframes grow { from { opacity: 0; transform: translateY(-30%); } }
+  .sym.arw { display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #4a2a00, #140800 75%); border-radius: 8px; box-shadow: inset 0 0 0 2px #ffc42a; }
+  .sym.arw svg { width: 62%; height: 62%; filter: drop-shadow(0 0 6px #ffb020); } .sym.arw b { font: 900 clamp(7px, 2.2vw, 12px) system-ui; color: #ffe08a; letter-spacing: 1px; margin-top: -2px; }
+  .cell.arwhit .sym.arw { animation: arwp .5s ease-in-out 2; } @keyframes arwp { 50% { transform: scale(1.18); filter: brightness(1.6); } }
+  .arwfly { position: fixed; z-index: 60; pointer-events: none; transition: transform .6s cubic-bezier(.5,0,.6,1), opacity .6s; }
+  #rise { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 0 6px; margin: 2px 0 3px; }
+  #rise .rm { display: flex; align-items: center; justify-content: center; gap: 2px; height: 18px; border-radius: 6px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,200,80,.4); }
+  #rise .rm i { width: 7px; height: 9px; border-radius: 2px; background: rgba(255,255,255,.15); } #rise .rm i.on { background: linear-gradient(#fff3b0, #ffb020); box-shadow: 0 0 5px #ffb020; }
+  #rise .rm b { font: 900 11px system-ui; color: #ffe08a; margin-left: 3px; } #rise .rm.hot { border-color: #ff7a1a; box-shadow: 0 0 8px #ff7a1a; } #rise .rm.bump { animation: bump .6s; } @keyframes bump { 40% { transform: scale(1.15); background: rgba(255,180,40,.5); } }
+  body.g-stampede .sym.img { background-size: contain !important; background-repeat: no-repeat; background-position: center; } /* tall reels: symbols keep their shape */
+  #ways { text-align: center; font: 800 11px system-ui; color: #ffe9b0; letter-spacing: 1px; margin: -1px 0 2px; } #ways b { color: #fff; }
   /* ===== Shared cabinet panel template, every game (Dec 11 2026, from Steve's machine photo) ===== */
   body.dcab #top { display: none; } body.dcab #lob { display: none; }
   body.dcab #dbar { display: flex !important; flex-direction: column; gap: 6px; padding: 6px 6px 8px; }
