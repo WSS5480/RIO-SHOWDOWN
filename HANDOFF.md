@@ -95,6 +95,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 13 2026 3:35 PM CT, Steve: "Fix the icon not downloading." Cause: .gitignore has *.png, so slots_site/icon-192.png / icon-512.png were never committed and /slots/icon-*.png was a 404 on the live site (the old icon too). Fix: force-added them (git add -f) plus a 180x180 slots_site/apple-touch-icon.png; pages link apple-touch-icon (sizes 180x180) and icon with ?v=2; manifest icons ?v=2 with separate any / maskable entries. ANY new png in a *_site folder needs git add -f.
 
+- Dec 13 2026 5:50 PM CT: golf_site rebuilt from LONE-STAR-LINKS — one tap from a game alert into the game, and a BACK TO <game> button on the golf title screen (see that repo's HANDOFF).
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
