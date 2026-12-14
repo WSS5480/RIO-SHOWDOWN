@@ -72,7 +72,7 @@ function drawSeats() { const box = $('seats'), n = N(), side = !st.rules || st.r
   for (let i = 0; i < n; i++) { const p = seatPos(i, n), d = seatData(i), el = document.createElement('div');
     el.className = 'seat ' + (d.mine ? 'mine' : d.open ? 'open' : 'other'); el.dataset.i = i; el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%'; el.style.setProperty('--rot', p.rot + 'deg');
     const label = d.open ? (st.code && st.table && st.table.you < 0 ? 'SIT' : '') : 'BET';
-    let plate = ''; if (st.code && !d.open) { const res = st.table.results && st.table.results[i]; plate = `<div class="plate${st.table.turn === i ? ' turn' : ''}${d.ready && st.table.phase === 'betting' ? ' ready' : ''}${res ? (res.net > 0 ? ' win' : res.net < 0 ? ' loss' : '') : ''}">${esc(d.mine ? 'You' : d.name)}${res ? ' ' + (res.net > 0 ? '+' : '') + fmt(res.net) : ''}</div>`; }
+    let plate = ''; if (st.code && !d.open) { const res = st.table.results && revealed(st.round) && st.table.results[i]; plate = `<div class="plate${st.table.turn === i ? ' turn' : ''}${d.ready && st.table.phase === 'betting' ? ' ready' : ''}${res ? (res.net > 0 ? ' win' : res.net < 0 ? ' loss' : '') : ''}">${esc(d.mine ? 'You' : d.name)}${res ? ' ' + (res.net > 0 ? '+' : '') + fmt(res.net) : ''}</div>`; }
     el.innerHTML = `<div class="hands"></div>${side && !d.open ? `<button class="spot sd" data-k="pp" aria-label="Perfect Pairs bet">${chipHTML(d.pp) || 'PAIRS'}</button><button class="spot sd" data-k="t3" aria-label="21+3 bet">${chipHTML(d.t3) || '21+3'}</button>` : ''}<button class="spot main" data-k="bet" aria-label="Main bet">${chipHTML(d.bet) || label}</button>${plate}`;
     el.querySelectorAll('.spot').forEach(sp => { sp.onclick = () => d.open ? sit(i) : d.mine ? addChip(i, sp.dataset.k) : null; }); box.appendChild(el); }
   const playing = st.round && st.round.phase !== 'done';
@@ -91,13 +91,15 @@ function drawChips() { const C = $('chips'); C.innerHTML = CHIPS.map(x => `<butt
 // ---------- the round on screen ----------
 function resultText(h) { const net = h.pay - h.bet - (h.ins || 0); return h.result === 'blackjack' ? 'BLACKJACK +' + fmt(net) : h.result === 'win' ? 'WIN +' + fmt(net) : h.result === 'push' ? 'PUSH' : h.result === 'surrender' ? 'SURRENDER' : h.result === 'bust' ? 'BUST' : 'LOSE'; }
 function totText(cards) { const t = total(cards); if (!cards.length) return ''; if (cards.length === 2 && t.t === 21 && !cards.includes('??')) return 'BJ'; return t.soft && t.t < 21 ? `${t.t - 10}/${t.t}` : String(t.t); }
-function layout(R) { const done = R && R.phase === 'done';
+// true once every card of a finished round, the dealer's included, has been drawn on the table (Dec 14 2026: no WIN before the card lands)
+function revealed(R) { return !!(R && R.phase === 'done' && st.shown && R.hands.every((h, j) => (st.shown[j] || []).length === h.cards.length) && st.shownD.length === R.dealer.length && st.shownD.every((c, k) => c === R.dealer[k])); }
+function layout(R) { const done = revealed(R);
   document.querySelectorAll('.seat .hands').forEach(b => { b.innerHTML = ''; });
   if (R) R.hands.forEach((h, j) => { const box = document.querySelector(`.seat[data-i="${st.code ? h.seat : st.map[h.seat]}"] .hands`); if (!box) return;
     const ph = document.createElement('div'); ph.className = 'ph' + (R.phase === 'play' && R.cur === j ? ' cur' : ''); ph.dataset.j = j;
     const hand = document.createElement('div'); hand.className = 'hand'; (st.shown[j] || []).forEach(c => hand.appendChild(cardEl(c)));
     const tot = document.createElement('div'); tot.className = 'tot'; tot.textContent = (h.doubled ? '2x · ' : '') + totText(st.shown[j] || []); ph.appendChild(hand); ph.appendChild(tot);
-    if (done && h.result && (st.shown[j] || []).length === h.cards.length) { const r = document.createElement('div'); r.className = 'res ' + h.result; r.textContent = resultText(h); ph.appendChild(r); }
+    if (done && h.result) { const r = document.createElement('div'); r.className = 'res ' + h.result; r.textContent = resultText(h); ph.appendChild(r); }
     box.appendChild(ph); });
   document.querySelectorAll('.seat .hands').forEach(b => { const n = b.children.length; b.style.scale = n > 1 ? String(Math.max(0.5, 1.1 / n + 0.12)) : ''; });
   const dh = $('dh'); dh.innerHTML = ''; st.shownD.forEach(c => dh.appendChild(cardEl(c))); $('dt').textContent = st.shownD.length ? totText(st.shownD) : ''; }
@@ -175,6 +177,7 @@ async function applyTable(T) { if (applying) return; applying = true; try {
   const prev = st.table; st.table = T; st.ver = T.ver; take({ rules: T.rules, shoe: T.shoe, prev: T.prev, can: T.can });
   if (T.round && (!prev || !prev.round || st.rid !== T.shoe.id + ':' + T.round.start)) { st.rid = T.shoe.id + ':' + T.round.start; st.shown = null; st.shownD = []; st.round = T.round; drawSeats(); setWin(0); await show(T.round); }
   else if (T.round) { st.round = T.round; drawSeats(); await show(T.round); }
+  if (T.round && T.phase === 'done') { drawSeats(); layout(T.round); }
   else { if (st.round) { st.round = null; st.shown = null; st.shownD = []; $('dh').innerHTML = ''; $('dt').textContent = ''; } const me = T.seats[T.you]; if (me && prev && prev.phase !== 'betting') st.myBet = { bet: me.bet, pp: me.pp, t3: me.t3 }; drawSeats(); }
   if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; refreshMe(); }
   if (T.phase === 'play' && T.turn === T.you && lastTurn !== T.you) sTurn(); lastTurn = T.phase === 'play' ? T.turn : -2;
@@ -184,7 +187,7 @@ function tableMsg() { const T = st.table; if (!T) return; const me = T.you, cl =
   if (T.phase === 'betting') { cl.textContent = T.seats.some(s => s && s.bet) ? `Cards in ${secs}s` : ''; if (!secs) cl.style.display = 'none'; msg(me < 0 ? 'Tap an open seat to sit down' : T.seats[me].bet ? (T.seats[me].ready ? 'Ready — waiting for the others' : 'Tap DEAL when you are set') : 'Tap your BET circle to bet'); }
   else if (T.phase === 'insurance') { cl.textContent = `Insurance · ${secs}s`; msg('Dealer shows an ace — insurance?'); }
   else if (T.phase === 'play') { const s = T.seats[T.turn]; cl.textContent = `${T.turn === me ? 'Your turn' : (s ? s.name : '') + "'s turn"} · ${secs}s`; if (T.turn === me && st.round) { const h = st.round.hands[st.round.cur]; msg(`Your hand: ${totText(h.cards)} against the dealer's ${totText([st.round.dealer[0]])}`); } else msg(''); }
-  else if (T.phase === 'done') { const r = me >= 0 && T.results && T.results[me]; msg(r ? (r.net > 0 ? `You won ${fmt(r.net)}` : r.net < 0 ? `You lost ${fmt(-r.net)}` : 'Push') : (T.feed.length ? esc(T.feed[T.feed.length - 1].s) : '')); } }
+  else if (T.phase === 'done') { if (!revealed(st.round)) return msg(''); const r = me >= 0 && T.results && T.results[me]; msg(r ? (r.net > 0 ? `You won ${fmt(r.net)}` : r.net < 0 ? `You lost ${fmt(-r.net)}` : 'Push') : (T.feed.length ? esc(T.feed[T.feed.length - 1].s) : '')); } }
 async function refreshMe() { try { const r = await fetch(API + '/casino/me?t=' + encodeURIComponent(st.t)); const j = await r.json(); if (j.player) { st.player = j.player; setBal(j.player.balance); } } catch (e) {} }
 async function poll() { if (!st.code) return; try { const j = await tapi({ a: 'state', v: st.ver });
     if (j.same) { if (st.table) { st.table.left = j.left; tableMsg(); } } else if (j.code) await applyTable(j); else if (j.status === 404) { modal('<h2>Table closed</h2><p>That table code is not open any more.</p><a class="bbtn gb" href="blackjack.html">Play solo</a>'); st.code = ''; return; } } catch (e) {}

@@ -476,3 +476,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 ## 2026-12-11 7:00 PM CT — Firecrackers fire back, at the fuse end only (Steve: "Now just no fire")
 - fireLoop runs again for Rio Firecrackers, but every flame starts at the bottom of its string (the .fsv svg bottom) and only licks up a little; more flame as the string fills, roaring when ACTIVE. Fire never climbs the string (his earlier complaint).
 - Head + medallion now also scale by screen height (--hd / --md use min(vw, vh)) so strings keep their length on tablets; medallion text sized from the medallion (no overflow).
+- 2026-12-14: Blackjack — the WIN/LOSE badge, seat result plates and the result line now wait until every card, the dealer's hole card and draws included, is on the table (revealed() in blackjack.js). Steve: "flashes win before the card".
