@@ -1,6 +1,6 @@
 // Frontier 21 Blackjack (Dec 14 2026). The dealer, the shoe and the money live on the games server (/casino/bj solo, /casino/bjt tables);
 // this page draws the table. Same Frontier Casino account, balance and cash mode as the slots. Table rules come from My Apps.
-// SOLO: up to 3 hands of your own. TABLE (?table=CODE): up to 6 players, one seat each, sharing the shoe and the dealer (like golf: share the code).
+// SOLO: up to 3 hands of your own. TABLE (?table=CODE): up to 8 players, one seat each, sharing the shoe and the dealer (like golf: share the code).
 'use strict';
 const API = location.hostname === 'localhost' || location.hostname.endsWith('.local') ? (window.__API || '') : 'https://games-server-g12o.onrender.com';
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -9,7 +9,11 @@ const CHIPS = [{ v: 100, c: '#5a6f86' }, { v: 500, c: '#b81d26' }, { v: 2500, c:
 const TABLE = (new URLSearchParams(location.search).get('table') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 const st = { mode: CASH ? 'cash' : 'play', t: CASH || localStorage.getItem('sg-t') || '', player: null, rules: null, round: null, shoe: null, stats: null, prev: null, can: [], book: null,
   chip: 500, seats: [], last: null, busy: false, shown: null, shownD: [], map: [0, 1, 2], table: null, code: TABLE, ver: 0, myBet: { bet: 0, pp: 0, t3: 0 }, rid: '' };
-const N = () => st.code ? 6 : 3;
+const N = () => st.code ? 8 : 3;
+// tables: only the chairs in use plus one open chair show; a new chair appears as each player sits, up to 8 (Steve Dec 14 2026)
+function visSeats() { if (!st.code) return [0, 1, 2]; const T = st.table; if (!T) return [0]; const v = [];
+  for (let i = 0; i < 8; i++) if (T.seats[i]) v.push(i); const open = T.seats.findIndex((x, i) => i < 8 && !x); if (open >= 0) v.push(open); return v.sort((a, b) => a - b); }
+const VN = () => visSeats().length;
 st.seats = Array.from({ length: 3 }, () => ({ bet: 0, pp: 0, t3: 0 }));
 const PREF = { snd: localStorage.getItem('bj-snd') !== '0', coach: localStorage.getItem('bj-coach') !== '0', count: localStorage.getItem('bj-count') === '1', fast: localStorage.getItem('bj-fast') === '1' };
 try { const c = +localStorage.getItem('bj-chip'); if (CHIPS.some(x => x.v === c)) st.chip = c; const l = JSON.parse(localStorage.getItem('bj-last') || 'null'); if (Array.isArray(l) && l.length === 3) st.last = l; } catch (e) {}
@@ -46,9 +50,10 @@ const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', 
 let coachT = 0; function coach(txt, good) { const c = $('coach'); c.textContent = txt; c.className = 'abs on ' + (good ? 'good' : 'bad'); clearTimeout(coachT); coachT = setTimeout(() => { c.className = 'abs'; }, 1800); }
 // ---------- the table geometry (measured off the art: felt edge is an ellipse centred at 50% / 22% with radii 72% x 48.7%) ----------
 const EL = { cx: 0.5, cy: 0.22, rx: 0.72, ry: 0.487 };
-function seatPos(i, n) { const k = n > 3 ? 0.86 : 0.84, xs = n > 3 ? 0.1 + i * 0.16 : 0.2 + i * 0.3, dx = (xs - EL.cx) / (EL.rx * k);
+function seatPos(d, n) { const k = n > 3 ? 0.86 : 0.84, gap = n > 1 ? Math.min(0.3, 0.74 / (n - 1)) : 0, xs = 0.5 + (d - (n - 1) / 2) * gap, dx = (xs - EL.cx) / (EL.rx * k);
   return { x: xs, y: EL.cy + EL.ry * k * Math.sqrt(Math.max(0, 1 - dx * dx)), rot: (EL.cx - xs) * (n > 3 ? 46 : 40) }; }
-function sizeTable() { const S = $('stage'), w = S.clientWidth; const cw = w * (N() > 3 ? 0.085 : 0.125); S.style.setProperty('--cw', cw.toFixed(1) + 'px'); S.style.setProperty('--ch', (cw * 1.42).toFixed(1) + 'px'); S.style.setProperty('--sp', (w * (N() > 3 ? 0.11 : 0.15)).toFixed(1) + 'px'); drawPrint(); }
+const SCALE = [0.125, 0.125, 0.125, 0.125, 0.1, 0.092, 0.085, 0.077, 0.07], SPS = [0.15, 0.15, 0.15, 0.15, 0.125, 0.115, 0.105, 0.095, 0.086];
+function sizeTable() { const S = $('stage'), w = S.clientWidth; const m = VN(); st.vn = m; const cw = w * SCALE[m]; S.style.setProperty('--cw', cw.toFixed(1) + 'px'); S.style.setProperty('--ch', (cw * 1.42).toFixed(1) + 'px'); S.style.setProperty('--sp', (w * SPS[m]).toFixed(1) + 'px'); drawPrint(); }
 // the felt print: name and rules on gold arcs that follow the rail
 function drawPrint() { const S = $('stage'), W = S.clientWidth, H = S.clientHeight, R = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
   const arc = (k, id) => { const rx = EL.rx * W * k, ry = EL.ry * H * k, cx = EL.cx * W, cy = EL.cy * H; return `<path id="${id}" d="M ${cx - rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy}" fill="none"/>`; };
@@ -68,12 +73,12 @@ const chipColor = v => { let c = CHIPS[0].c; for (const x of CHIPS) if (v >= x.v
 const chipHTML = v => v ? `<div class="chip" style="--cc:${chipColor(v)}">${fmt(v).replace('$', '').replace('.00', '')}</div>` : '';
 function seatData(i) { if (!st.code) return Object.assign({ mine: true }, st.seats[i]); const s = st.table && st.table.seats[i]; if (!s) return { open: true, bet: 0, pp: 0, t3: 0 };
   return s.me ? Object.assign({}, s, st.myBet, { mine: true }) : s; }
-function drawSeats() { const box = $('seats'), n = N(), side = !st.rules || st.rules.side; box.innerHTML = '';
-  for (let i = 0; i < n; i++) { const p = seatPos(i, n), d = seatData(i), el = document.createElement('div');
+function drawSeats() { const box = $('seats'), vis = visSeats(), n = vis.length, side = !st.rules || st.rules.side; box.innerHTML = ''; if (st.vn !== n) sizeTable();
+  for (let d0 = 0; d0 < n; d0++) { const i = vis[d0], p = seatPos(d0, n), d = seatData(i), el = document.createElement('div');
     el.className = 'seat ' + (d.mine ? 'mine' : d.open ? 'open' : 'other'); el.dataset.i = i; el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%'; el.style.setProperty('--rot', p.rot + 'deg');
     const label = d.open ? (st.code && st.table && st.table.you < 0 ? 'SIT' : '') : 'BET';
     let plate = ''; if (st.code && !d.open) { const res = st.table.results && revealed(st.round) && st.table.results[i]; plate = `<div class="plate${st.table.turn === i ? ' turn' : ''}${d.ready && st.table.phase === 'betting' ? ' ready' : ''}${res ? (res.net > 0 ? ' win' : res.net < 0 ? ' loss' : '') : ''}">${esc(d.mine ? 'You' : d.name)}${res ? ' ' + (res.net > 0 ? '+' : '') + fmt(res.net) : ''}</div>`; }
-    el.innerHTML = `<div class="hands"></div>${side && !d.open ? `<button class="spot sd" data-k="pp" aria-label="Perfect Pairs bet">${chipHTML(d.pp) || 'PAIRS'}</button><button class="spot sd" data-k="t3" aria-label="21+3 bet">${chipHTML(d.t3) || '21+3'}</button>` : ''}<button class="spot main" data-k="bet" aria-label="Main bet">${chipHTML(d.bet) || label}</button>${plate}`;
+    el.innerHTML = `<div class="hands"></div>${side && !d.open && (d.mine || d.pp || d.t3) ? `<button class="spot sd" data-k="pp" aria-label="Perfect Pairs bet">${chipHTML(d.pp) || 'PAIRS'}</button><button class="spot sd" data-k="t3" aria-label="21+3 bet">${chipHTML(d.t3) || '21+3'}</button>` : ''}<button class="spot main" data-k="bet" aria-label="Main bet">${chipHTML(d.bet) || label}</button>${plate}`;
     el.querySelectorAll('.spot').forEach(sp => { sp.onclick = () => d.open ? sit(i) : d.mine ? addChip(i, sp.dataset.k) : null; }); box.appendChild(el); }
   const playing = st.round && st.round.phase !== 'done';
   const myTot = st.code ? (st.myBet.bet + st.myBet.pp + st.myBet.t3) : st.seats.reduce((a, s) => a + s.bet + s.pp + s.t3, 0);
@@ -119,7 +124,7 @@ function panel(which) { ['betUI', 'playUI', 'insUI', 'waitUI'].forEach(id => { $
 function controls() { const R = st.round, phase = st.code ? (st.table ? st.table.phase : 'betting') : (R ? R.phase : 'bet');
   document.body.classList.toggle('playing', phase === 'play' || phase === 'insurance');
   if (st.code) { const T = st.table, me = T ? T.you : -1;
-    if (!T || me < 0) { panel('waitUI'); $('bWait').textContent = T && T.seats.filter(Boolean).length >= 6 ? 'TABLE FULL — WATCHING' : 'TAP AN OPEN SEAT TO SIT'; }
+    if (!T || me < 0) { panel('waitUI'); $('bWait').textContent = T && T.seats.filter(Boolean).length >= 8 ? 'TABLE FULL — WATCHING' : 'TAP AN OPEN SEAT TO SIT'; }
     else if (phase === 'betting') panel('betUI');
     else if (phase === 'insurance' && R && R.hands.some((h, j) => h.seat === me && !(T.ins && j in T.ins))) panel('insUI');
     else if (phase === 'play' && T.turn === me) panel('playUI');
@@ -167,7 +172,7 @@ function showHint() { if (!st.book) return; const id = { hit: 'bHit', stand: 'bS
 async function resync(note) { const j = await api({ a: 'state' }); if (j.error) return msg(esc(j.error)); take(j); drawSeats();
   if (j.round && j.round.phase !== 'done') { st.map = j.round.hands.map(h => h.seat); st.round = j.round; st.shown = j.round.hands.map(h => h.cards.slice()); st.shownD = j.round.dealer.slice(); layout(j.round); await after(j); if (note) msg(note); }
   else { st.round = j.round; if (j.round) { st.map = [0, 1, 2]; st.shown = j.round.hands.map(h => h.cards.slice()); st.shownD = j.round.dealer.slice(); layout(j.round); } controls(); msg(note || 'Place your bets'); } }
-// ---------- TABLE play (up to 6 players) ----------
+// ---------- TABLE play (up to 8 players) ----------
 let betT = 0; function sendBet(ready) { clearTimeout(betT); betT = setTimeout(async () => { const j = await tapi(Object.assign({ a: 'bet', ready: !!ready }, st.myBet)); if (j.error) msg(esc(j.error)); if (j.code) applyTable(j); }, ready ? 0 : 350); }
 function tableDeal() { if (!st.myBet.bet) return msg('Tap your BET circle to put chips down, then DEAL.'); st.last = [Object.assign({}, st.myBet), { bet: 0, pp: 0, t3: 0 }, { bet: 0, pp: 0, t3: 0 }]; localStorage.setItem('bj-last', JSON.stringify(st.last)); sendBet(true); msg('Ready — the cards come out when everyone who bet is ready.'); }
 async function tableMove(a, on) { st.busy = true; controls(); const j = await tapi(on ? { a, on } : { a }); st.busy = false; if (j.error) msg(esc(j.error)); if (j.code) await applyTable(j); else controls(); }
@@ -195,11 +200,11 @@ async function poll() { if (!st.code) return; try { const j = await tapi({ a: 's
 async function openTable(code) { st.code = code; history.replaceState(null, '', 'blackjack.html?table=' + code); sizeTable(); drawSeats(); await refreshMe();
   const j = await tapi({ a: 'join' }); if (j.error && !j.code) { msg(esc(j.error)); } if (j.code) await applyTable(j); poll(); }
 function inviteSheet() { const url = location.origin + location.pathname + '?table=' + st.code;
-  modal(`<h2>Invite friends</h2><div class="code">${st.code}</div><p style="text-align:center">Up to 6 players. Friends open Frontier 21 and enter this code, or tap your link. Everyone bets their own ${st.mode === 'cash' ? 'cash' : 'play'} credit.</p>
+  modal(`<h2>Invite friends</h2><div class="code">${st.code}</div><p style="text-align:center">Up to 8 players. Friends open Frontier 21 and enter this code, or tap your link. Everyone bets their own ${st.mode === 'cash' ? 'cash' : 'play'} credit.</p>
   <div class="mnu"><button class="bbtn" id="shr">Share the link</button><button class="bbtn dk" id="cpy">Copy the link</button></div>`);
   $('shr').onclick = () => { if (navigator.share) navigator.share({ title: 'Frontier 21 Blackjack', text: 'Sit down at my blackjack table — code ' + st.code, url }).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(url); $('shr').textContent = 'Link copied'; } };
   $('cpy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => { $('cpy').textContent = 'Copied'; }); }; }
-function friendsSheet() { modal(`<h2>Play with friends</h2><p style="text-align:center">Open a table for up to 6 players, or sit at a friend's table with their code.</p>
+function friendsSheet() { modal(`<h2>Play with friends</h2><p style="text-align:center">Open a table for up to 8 players, or sit at a friend's table with their code.</p>
   <div class="mnu"><button class="bbtn" id="mk">Open a table</button></div><p style="text-align:center;margin:14px 0 0">Have a code?</p><input id="cd" maxlength="5" autocomplete="off" placeholder="CODE" aria-label="Table code"><div class="mnu"><button class="bbtn dk" id="jn">Join the table</button></div>`);
   $('mk').onclick = async () => { if (!st.t) return signIn(); const j = await post('/casino/bjt', { a: 'create' }); if (j.error) { $('mk').textContent = j.error; return; } close(); await openTable(j.code); inviteSheet(); };
   $('jn').onclick = async () => { const c = $('cd').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) return; close(); await openTable(c); }; }
@@ -209,7 +214,7 @@ function rulesSheet() { const R = st.rules || {}; modal(`<h2>How to play</h2><p>
   <table><tr><td>Blackjack</td><td>${(R.bjPays || '3:2').replace(':', ' to ')}</td></tr><tr><td>Win</td><td>1 to 1</td></tr><tr><td>Insurance</td><td>2 to 1</td></tr><tr><td>Surrender</td><td>${R.surrender ? 'half back' : 'off'}</td></tr>
   <tr><td>Perfect Pairs: mixed, colored, perfect</td><td>6, 12, 25 to 1</td></tr><tr><td>21+3: flush, straight, trips, straight flush, suited trips</td><td>5, 10, 30, 40, 100 to 1</td></tr></table>
   <ul><li>${R.decks || 6}-deck shoe. The dealer ${R.h17 ? 'hits' : 'stands on'} soft 17 and checks for blackjack under an ace or ten. Double any two cards${R.das ? ', also after a split' : ''}. Split to 4 hands; split aces get one card each.</li>
-  <li>Solo: play up to 3 hands. With friends: open a table from the MENU (up to 6 players, one seat each) and share the code.</li>
+  <li>Solo: play up to 3 hands. With friends: open a table from the MENU (up to 8 players, one seat each) and share the code.</li>
   <li>The 💡 button lights the book move. With the coach on, every move gets a check or the book play.</li>
   <li>The count trainer shows the Hi-Lo running and true count of every card you've seen in this shoe.</li>
   <li>The whole shoe is shuffled before the first card and sealed with a code. Cards come off the top in order, whatever anyone bets. When the shoe is done you can check every card (MENU, Check the shoe).</li></ul>`); }
