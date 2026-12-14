@@ -103,6 +103,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 13 2026 10:15 PM CT: golf_site rebuilt — cancel / leave / delete games from My Games, delete from Games Played (see LONE-STAR-LINKS HANDOFF).
 
+- Dec 14 2026 2:30 PM CT: FRONTIER 21 BLACKJACK — slots_site/blackjack.html + blackjack.js (table page; dealer, shoe and money are on the games server /casino/bj, see LONE-STAR-LINKS HANDOFF), lobby tile in slots.js with art/bj_tile.webp (drawn in code). Page: 3 seats with Perfect Pairs / 21+3 spots, chips $1/$5/$25/$100, REBET / x2, HIT STAND DOUBLE SPLIT SURRENDER, insurance / even money, cards fly from the shoe, hole card flips, split hands shrink to share a seat, rules printed on the felt from the server, coach (bulb hint + check per move), count trainer, stats, deal speed, sound, Check the shoe (SHA-256 seal verified in the browser). DEAL stays locked until a result finishes; any 409 resyncs the table from the server.
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.
