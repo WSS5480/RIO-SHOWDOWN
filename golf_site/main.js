@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxmq7y7x';
-import { createWorld, V3 } from './world.js?v=mxmq7y7x';
-import { Golfer } from './golfer.js?v=mxmq7y7x';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxmq7y7x';
-import { createAuto } from './auto.js?v=mxmq7y7x';
-import { showHowTo, showControls } from './howto.js?v=mxmq7y7x';
-import { createLobby } from './lobby.js?v=mxmq7y7x';
+import { makeTextures, loadArt } from './tex.js?v=mxmqlhzk';
+import { createWorld, V3 } from './world.js?v=mxmqlhzk';
+import { Golfer } from './golfer.js?v=mxmqlhzk';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxmqlhzk';
+import { createAuto } from './auto.js?v=mxmqlhzk';
+import { showHowTo, showControls } from './howto.js?v=mxmqlhzk';
+import { createLobby } from './lobby.js?v=mxmqlhzk';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -59,6 +59,7 @@ const A = { mode: 'boot', s: null, cfg: null, t: 0, manual: false, gameMs: 0, fr
 window.__A = A;
 const U = createUI({
   go: (k, cfg) => go(k, cfg), skipFlyover: () => { if (A.mode === 'flyover') endFlyover(); }, nextHole: () => nextHole(), resume: () => resume(), isOnline: () => !!A.online,
+  histDelete: id => { try { localStorage.setItem(HIST, JSON.stringify(histLoad().filter(x => x.id !== id))); } catch (e) {} try { window.dispatchEvent(new CustomEvent('lsl-histdel', { detail: id })); } catch (e) {} },
   gameLog: () => gameLog(), wagers: () => (A.online && lobby.room ? lobby.room.wagers || [] : null), openWagers: back => lobby.wagers(back), canCancel: () => !!(A.online && lobby.isHost()), cancelGame: () => lobby.cancel(),
   tbs: () => TBS, cycleTbs: () => cycleTBS()
 });
