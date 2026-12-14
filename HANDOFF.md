@@ -97,6 +97,8 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
 
 - Dec 13 2026 5:50 PM CT: golf_site rebuilt from LONE-STAR-LINKS — one tap from a game alert into the game, and a BACK TO <game> button on the golf title screen (see that repo's HANDOFF).
 
+- Dec 13 2026 8:30 PM CT: golf_site rebuilt — golf SIGN IN with the Frontier Casino phone + PIN keeps the golf profile on the server (see LONE-STAR-LINKS HANDOFF).
+
 ## H. Open items (numbered for Steve)
 1. Firecrackers symbols still sit on purple tiles (old art). His video has red tiles + panda/fan/bell/coin symbols. Needs new Canva full-size art (our own designs) when credits allow: fk_lion, fk_drum, fk_fan, fk_coins, fk_wild, fk_coin, fkL_A/K/Q/J/T, fk_bg, fk_bgw.
 2. Firecrackers bonus board: video shows ZONE-colored tiles with coins and "POSITIONS FILLED / SPIN REMAINING" bar — compare ours to frames 70–110 s and match.

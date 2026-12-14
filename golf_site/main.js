@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxmhqfri';
-import { createWorld, V3 } from './world.js?v=mxmhqfri';
-import { Golfer } from './golfer.js?v=mxmhqfri';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxmhqfri';
-import { createAuto } from './auto.js?v=mxmhqfri';
-import { showHowTo, showControls } from './howto.js?v=mxmhqfri';
-import { createLobby } from './lobby.js?v=mxmhqfri';
+import { makeTextures, loadArt } from './tex.js?v=mxmn9yy0';
+import { createWorld, V3 } from './world.js?v=mxmn9yy0';
+import { Golfer } from './golfer.js?v=mxmn9yy0';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxmn9yy0';
+import { createAuto } from './auto.js?v=mxmn9yy0';
+import { showHowTo, showControls } from './howto.js?v=mxmn9yy0';
+import { createLobby } from './lobby.js?v=mxmn9yy0';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -770,6 +770,7 @@ function histSave(s) {
   const keep = { v: s.v, seed: s.seed, course: s.course, cid: s.cid, pk: s.pk, holes: s.holes, players: s.players, opts: s.opts, scores: s.scores, style: s.style, styleLog: [], ctp: s.ctp || {}, skins: s.skins, h: s.holes.length - 1, over: true, turn: 0, shotNo: 0, log: [] };
   list.unshift({ id, at: Date.now(), mode: on ? 'online' : s.players.length > 1 ? 'pass' : 'solo', you: on ? (A.online.seat != null ? A.online.seat : null) : s.players.length === 1 ? 0 : null, title: on && lobby.room && lobby.room.title || '', s: keep });
   try { localStorage.setItem(HIST, JSON.stringify(list.slice(0, 150))); } catch (e) { try { localStorage.setItem(HIST, JSON.stringify(list.slice(0, 40))); } catch (x) {} }
+  try { window.dispatchEvent(new Event('lsl-profile')); } catch (e) {} // signed in: save to the account
 }
 function final() {
   histSave(A.s);
