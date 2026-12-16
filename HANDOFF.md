@@ -481,3 +481,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - 2026-12-14: Blackjack tables up to 8: only the chairs in use plus one open chair show (visSeats in blackjack.js), cards/spots shrink as chairs are added; side-bet circles only show for you or for a player who has a side bet.
 - 2026-12-15: Golf build with the PULL & SWIPE controls option (scorecard → CONTROLS). Source in LONE-STAR-LINKS d2f0e31.
 
+- 2026-12-15: Golf controls now PULL & RELEASE (sweeping needle, let go for direction). Source LONE-STAR-LINKS d2f0e31.
