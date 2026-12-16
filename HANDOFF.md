@@ -479,4 +479,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - 2026-12-14: Blackjack — the WIN/LOSE badge, seat result plates and the result line now wait until every card, the dealer's hole card and draws included, is on the table (revealed() in blackjack.js). Steve: "flashes win before the card".
 - 2026-12-14: Frontier Hold'em page slots_site/holdem.html + holdem.js (lobby tile in slots.js). Table drawn in CSS (no outside art); you always sit at the bottom; only chairs in use plus one open chair show, spread round the oval, up to 8. Talks to the games server /casino/hdt.
 - 2026-12-14: Blackjack tables up to 8: only the chairs in use plus one open chair show (visSeats in blackjack.js), cards/spots shrink as chairs are added; side-bet circles only show for you or for a player who has a side bet.
+- 2026-12-15: Golf build with the PULL & SWIPE controls option (scorecard → CONTROLS). Source in LONE-STAR-LINKS d2f0e31.
 
