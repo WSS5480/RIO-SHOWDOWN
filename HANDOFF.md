@@ -482,3 +482,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - 2026-12-15: Golf build with the PULL & SWIPE controls option (scorecard → CONTROLS). Source in LONE-STAR-LINKS d2f0e31.
 
 - 2026-12-15: Golf controls now PULL & RELEASE (sweeping needle, let go for direction). Source LONE-STAR-LINKS d2f0e31.
+- 2026-12-16: Golf: two hard nines (Laguna Madre, Diablo Ridge) + Championship 18, analog trackball shaping, pull-to-side curve, controls chip. Source LONE-STAR-LINKS 832cdaa.
