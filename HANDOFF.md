@@ -484,3 +484,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - 2026-12-15: Golf controls now PULL & RELEASE (sweeping needle, let go for direction). Source LONE-STAR-LINKS d2f0e31.
 - 2026-12-16: Golf: two hard nines (Laguna Madre, Diablo Ridge) + Championship 18, analog trackball shaping, pull-to-side curve, controls chip. Source LONE-STAR-LINKS 832cdaa.
 - 2026-12-18: Golf: Piney Woods 18 (Piney Woods + Big Thicket, tall-pine theme). Source LONE-STAR-LINKS 58d6e18.
+- 2026-12-18: Golf trees sway in the wind. Source LONE-STAR-LINKS ab19835.
