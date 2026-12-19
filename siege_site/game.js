@@ -62,7 +62,16 @@ const R0 = rng(7);
 const brickTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#efe6d8'; x.fillRect(0, 0, w, h); const bh = 32, bw = 64;
   for (let r = 0; r < h / bh; r++) for (let c = -1; c < w / bw + 1; c++) { const ox = (r % 2) * bw / 2, l = 225 + R0() * 25 | 0; x.fillStyle = `rgb(${l},${l - 8},${l - 22})`; x.fillRect(c * bw + ox + 2, r * bh + 2, bw - 4, bh - 4); }
   x.strokeStyle = 'rgba(120,100,80,.35)'; x.lineWidth = 3; for (let r = 0; r <= h / bh; r++) { x.beginPath(); x.moveTo(0, r * bh); x.lineTo(w, r * bh); x.stroke(); } });
+// Dec 19 2026 (Steve: "Make damage more evident"): cracked and burnt versions of the walls, a blast-scorch decal, fire
+function crackOver(x, w, h, n, dark) { for (let k = 0; k < n; k++) { let px = R0() * w, py = R0() * h; x.strokeStyle = `rgba(40,25,15,${0.55 + R0() * 0.4})`; x.lineWidth = 1.5 + R0() * 2.5; x.beginPath(); x.moveTo(px, py);
+  for (let j = 0; j < 7; j++) { px += (R0() - 0.5) * 50; py += R0() * 34; x.lineTo(px, py); if (R0() < 0.3) { x.moveTo(px, py); } } x.stroke(); }
+  if (dark) { for (let k = 0; k < 9; k++) { const cx = R0() * w, cy = R0() * h, r = 30 + R0() * 60, g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(20,14,10,.75)'); g.addColorStop(1, 'rgba(20,14,10,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); } } }
+const scorchTex = canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, 'rgba(10,8,6,1)'); g.addColorStop(0.35, 'rgba(30,22,16,.92)'); g.addColorStop(0.7, 'rgba(50,38,28,.45)'); g.addColorStop(1, 'rgba(60,45,30,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = 'rgba(0,0,0,.8)'; x.lineWidth = 2; for (let k = 0; k < 9; k++) { const a = R0() * 6.283; x.beginPath(); x.moveTo(64, 64); let r = 20; let px = 64, py = 64; while (r < 62) { r += 8; px = 64 + Math.cos(a + (R0() - 0.5) * 0.5) * r; py = 64 + Math.sin(a + (R0() - 0.5) * 0.5) * r; x.lineTo(px, py); } x.stroke(); } });
+const fireTex = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 40, 0, 32, 40, 30); g.addColorStop(0, 'rgba(255,250,200,1)'); g.addColorStop(0.3, 'rgba(255,190,60,.95)'); g.addColorStop(0.7, 'rgba(230,80,20,.6)'); g.addColorStop(1, 'rgba(200,40,10,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 const roofTex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#e0707a'; x.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { x.fillStyle = `hsl(355,${55 + R0() * 15}%,${62 + R0() * 10}%)`; x.beginPath(); x.ellipse(c * 16 + (r % 2) * 8 + 8, r * 16 + 12, 8, 7, 0, 0, Math.PI); x.fill(); x.strokeStyle = 'rgba(120,30,40,.4)'; x.stroke(); } });
+const brickCrackTex = canvasTex(256, 256, (x, w, h) => { x.drawImage(brickTex.image, 0, 0); crackOver(x, w, h, 7, false); });
+const brickBurnTex = canvasTex(256, 256, (x, w, h) => { x.drawImage(brickTex.image, 0, 0); crackOver(x, w, h, 13, true); });
 const woodTex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#8a5a34'; x.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) { x.fillStyle = `rgba(60,35,18,${0.25 + R0() * 0.2})`; x.fillRect(0, i * 16, w, 2); } });
 const sandTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#e2b56e'; x.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${150 + R0() * 80 | 0},${110 + R0() * 60 | 0},60,.25)`; x.fillRect(R0() * w, R0() * h, 2, 2); } }, [6, 6]);
 const grassTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#5f9e3a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(${40 + R0() * 60 | 0},${110 + R0() * 70 | 0},${30 + R0() * 30 | 0},.35)`; x.fillRect(R0() * w, R0() * h, 2, 3); } }, [5, 5]);
@@ -71,6 +80,8 @@ const puffTex = canvasTex(64, 64, (x, w, h) => { const g = x.createRadialGradien
 const M = { brick: new THREE.MeshStandardMaterial({ map: brickTex, roughness: 0.9 }), trim: new THREE.MeshStandardMaterial({ color: 0xa8303a, roughness: 0.8 }), roof: new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.8 }),
   wood: new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 }), stone: new THREE.MeshStandardMaterial({ color: 0x8c8f93, roughness: 0.95, flatShading: true }), dark: new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 1 }),
   banner: new THREE.MeshStandardMaterial({ color: 0xd8262f, roughness: 0.8, side: THREE.DoubleSide }), sand: new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 }), grass: new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }),
+  brickCrack: new THREE.MeshStandardMaterial({ map: brickCrackTex, roughness: 0.95, color: 0xe2d8c8 }), brickBurn: new THREE.MeshStandardMaterial({ map: brickBurnTex, roughness: 1, color: 0xa89c8c }),
+  roofBurn: new THREE.MeshStandardMaterial({ map: roofTex, roughness: 1, color: 0x6a5050 }), woodBurn: new THREE.MeshStandardMaterial({ map: woodTex, roughness: 1, color: 0x4a3a30 }),
   bronze: new THREE.MeshStandardMaterial({ color: 0x6b5a3a, metalness: 0.7, roughness: 0.35 }), iron: new THREE.MeshStandardMaterial({ color: 0x2b2b2e, metalness: 0.6, roughness: 0.4 }) };
 
 // water: animated waves, turquoise in the shallows round the island, deep blue farther out, a foam ring at the shore
@@ -232,19 +243,32 @@ function explosion(pos, big) { for (let i = 0; i < (big ? 14 : 8); i++) puff(pos
   puff(pos, 0xfff0b0, big ? 7 : 4, 0.25, null, 2); }
 function splash(pos) { for (let i = 0; i < 16; i++) puff(pos.clone().setY(0.5), 0xffffff, 1.6, 0.9 + Math.random() * 0.5, new THREE.Vector3((Math.random() - 0.5) * 6, 6 + Math.random() * 8, (Math.random() - 0.5) * 6), 1.3); }
 function breakPart(p, from) { if (!p.alive) return; p.alive = false; p.hp = 0; const m = p.mesh; m.updateMatrixWorld(); tmpB.setFromObject(m); const size = tmpB.getSize(new THREE.Vector3()), c = tmpB.getCenter(new THREE.Vector3());
-  const n = p.kind === 'crenel' ? 2 : p.kind === 'keep' ? 26 : p.kind === 'tower' ? 20 : 8, mt = Array.isArray(m.material) ? m.material[0] : m.material;
+  const n = p.kind === 'crenel' ? 3 : p.kind === 'keep' ? 40 : p.kind === 'tower' ? 32 : 10, mt = Array.isArray(m.material) ? m.material[0] : m.material;
   for (let i = 0; i < n; i++) { const s = Math.min(1.6, 0.4 + Math.random() * Math.max(size.x, size.z) * 0.16), ch = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.7, s), mt); ch.position.set(c.x + (Math.random() - 0.5) * size.x, c.y + (Math.random() - 0.5) * size.y, c.z + (Math.random() - 0.5) * size.z); ch.castShadow = true; scene.add(ch);
-    const out = ch.position.clone().sub(from || c).setY(0).normalize(); debris.push({ m: ch, v: out.multiplyScalar(3 + Math.random() * 6).add(new THREE.Vector3(0, 3 + Math.random() * 6, 0)), w: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), life: 6 }); }
-  m.visible = false; (p.decor || []).forEach(d => d.visible = false); for (let i = 0; i < 4; i++) puff(c.clone().add(new THREE.Vector3((Math.random() - 0.5) * size.x, (Math.random() - 0.5) * size.y, 0)), 0xc9c2b6, 3 + Math.random() * 2, 2 + Math.random(), new THREE.Vector3(0, 1.5, 0), 2.2);
+    const out = ch.position.clone().sub(from || c).setY(0).normalize(); debris.push({ m: ch, v: out.multiplyScalar(3 + Math.random() * 6).add(new THREE.Vector3(0, 3 + Math.random() * 6, 0)), w: new THREE.Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6), life: 60 }); }
+  m.visible = false; (p.decor || []).forEach(d => d.visible = false); (p.scorch || []).forEach(sp => scene.remove(sp)); p.smoke = null; for (let i = 0; i < 4; i++) puff(c.clone().add(new THREE.Vector3((Math.random() - 0.5) * size.x, (Math.random() - 0.5) * size.y, 0)), 0xc9c2b6, 3 + Math.random() * 2, 2 + Math.random(), new THREE.Vector3(0, 1.5, 0), 2.2);
   if (p.isTower) L.towersDown++;
   L.parts.forEach(q => { if (q.parent === p) breakPart(q, from); }); L.defs.forEach(d => { if (d.alive && d.part === p) killDef(d, c, true); }); }
+function chips(pt, mt, n) { const m0 = Array.isArray(mt) ? mt[0] : mt; for (let i = 0; i < n; i++) { const s = 0.25 + Math.random() * 0.6, ch = new THREE.Mesh(new THREE.BoxGeometry(s, s * 0.7, s), m0); ch.position.copy(pt); ch.castShadow = true; scene.add(ch);
+  debris.push({ m: ch, v: new THREE.Vector3((Math.random() - 0.5) * 10, 3 + Math.random() * 8, 2 + Math.random() * 7), w: new THREE.Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9), life: 25 }); } }
+function scorch(p, pt) { // a burnt crater on the wall where the ball hit, stays until the part falls
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: true }));
+  const toCam = new THREE.Vector3(0, 23, 0).sub(pt).setY(0).normalize(); sp.position.copy(pt).addScaledVector(toCam, 0.35); sp.lookAt(sp.position.clone().add(toCam)); sp.scale.setScalar(2.6 + Math.random() * 1.2); sp.rotation.z = Math.random() * 6;
+  scene.add(sp); (p.scorch = p.scorch || []).push(sp); }
+function damageLook(p, pt) { const f = p.hp / p.max, m = p.mesh; // cracked under 70%, burnt and smoking under 40%, on fire under 25%; towers lean when badly hit
+  if (p.kind === 'roof') m.material = f < 0.5 ? M.roofBurn : m.material; else if (p.kind === 'balcony') m.material = f < 0.5 ? M.woodBurn : m.material;
+  else if (p.kind !== 'trim') m.material = f < 0.4 ? M.brickBurn : f < 0.7 ? M.brickCrack : m.material;
+  if (f < 0.4 && !p.smoke) p.smoke = { t: 0, fire: false }; if (f < 0.25 && p.smoke) p.smoke.fire = true;
+ }
 function killDef(d, from, fell) { if (!d.alive) return; d.alive = false; L.kills++; const wp = d.mesh.getWorldPosition(new THREE.Vector3()); d.fall = { v: wp.clone().sub(from).setY(0).normalize().multiplyScalar(4).add(new THREE.Vector3(0, fell ? 1 : 7, 0)), w: (Math.random() - 0.5) * 8, t: 0 };
   sfx('kill'); setTimeout(() => say("Got 'Em!", null, 1100), 120); faces(); }
 function blast(pt, direct) { // damage everything near the impact point
-  const before = pctCastle(); let hitPart = direct; const R = 3.4; sfx('blast'); explosion(pt, true); shake = Math.max(shake, 0.35 * (camMode === 'chase' ? 1 : 0.3));
-  L.parts.forEach(p => { if (!p.alive) return; p.mesh.updateMatrixWorld(); tmpB.setFromObject(p.mesh); const d = tmpB.distanceToPoint(pt); if (d > R) return; const dmg = 55 * (1 - d / R) + (p === hitPart ? 45 : 0); p.hp -= dmg; if (p.hp <= 0) { breakPart(p, pt); sfx('crumble', 0.7); } });
+  const before = pctCastle(); let hitPart = direct; const R = 3.4; sfx('blast'); explosion(pt, true); shake = Math.max(shake, 0.9);
+  L.parts.forEach(p => { if (!p.alive) return; p.mesh.updateMatrixWorld(); tmpB.setFromObject(p.mesh); const d = tmpB.distanceToPoint(pt); if (d > R) return; const dmg = 55 * (1 - d / R) + (p === hitPart ? 45 : 0); p.hp -= dmg; if (p.hp <= 0) { breakPart(p, pt); sfx('crumble', 0.7); } else damageLook(p, pt); });
+  // chunks knocked out of whatever was hit, and a scorch mark on it
+  chips(pt, hitPart && hitPart.alive ? hitPart.mesh.material : M.brick, 10); if (hitPart && hitPart.alive) scorch(hitPart, pt);
   L.defs.forEach(d => { if (!d.alive) return; const wp = d.mesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1, 0)); if (wp.distanceTo(pt) < 2.7) killDef(d, pt); });
-  const lost = before - pctCastle(); L.dmg += lost * 140 + 0; if (lost > 0) setTimeout(() => say(lost >= 1 ? '−' + lost + '%' : '', null, 1100), 500); hud(); return lost; }
+  const lost = before - pctCastle(); L.dmg += lost * 140 + 0; if (lost > 0) setTimeout(() => say('−' + lost + '%', lost >= 15 ? 'Big hit!' : lost >= 8 ? 'Solid hit' : 'Chipped it', 1400), 450); hud(); return lost; }
 
 // ------------------------------------------------------------------ turn flow
 function fire() { const dir = aimDir(), from = CANNON.clone().add(dir.clone().multiplyScalar(2.5)); const ray = new THREE.Raycaster(camera.position.clone(), dir, 1, 3000);
@@ -305,6 +329,10 @@ function step(dt) { tAll += dt; waterU.time.value = tAll; musicTick();
   // defenders: patrol, idle bob, falls
   if (L) for (const d of L.defs) { if (d.alive) { if (d.patrol) d.mesh.position.x = d.home + Math.sin(tAll * 0.6 + d.ph) * d.patrol; d.mesh.position.y += Math.sin(tAll * 3 + d.ph) * 0.002; if (d.mesh.userData.orb) d.mesh.userData.orb.material.emissiveIntensity = 1.6 + Math.sin(tAll * 5) * 0.8; }
     else if (d.fall) { d.fall.t += dt; d.fall.v.y -= 16 * dt; const wp = d.mesh.position; wp.addScaledVector(d.fall.v, dt); d.mesh.rotation.z += d.fall.w * dt; d.mesh.rotation.x += d.fall.w * 0.5 * dt; if (d.fall.t > 3) { d.mesh.visible = false; d.fall = null; } } }
+  // damaged parts smoke (and burn); then catch fire
+  if (L) for (const p of L.parts) { if (!p.alive) continue; if (p.smoke) { p.smoke.t += dt; if (p.smoke.t > (p.smoke.fire ? 0.12 : 0.22)) { p.smoke.t = 0; p.mesh.updateMatrixWorld(); tmpB.setFromObject(p.mesh); const c = tmpB.getCenter(new THREE.Vector3()); c.y = tmpB.max.y - 0.3; c.x += (Math.random() - 0.5) * 2; c.z += (Math.random() - 0.5) * 2;
+      puff(c, p.smoke.fire ? 0x4a4440 : 0x6d6760, 1.8, 3.2, new THREE.Vector3(L.wind.x * L.wind.s * 0.25, 2.2, L.wind.z * L.wind.s * 0.25), 3.2);
+      if (p.smoke.fire) { const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: fireTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fl.position.copy(c).add(new THREE.Vector3(0, -0.4, 0)); fl.scale.setScalar(1.4); scene.add(fl); fx.push({ s: fl, life: 0.5, t: 0, vel: new THREE.Vector3(0, 2.5, 0), grow: 0.4, size: 1.4 + Math.random() }); } } } }
   // clouds drift with the wind
   if (L) world.children.forEach(o => { if (o.userData.cloud) o.position.x += L.wind.x * L.wind.s * dt * 0.6; });
   // phases

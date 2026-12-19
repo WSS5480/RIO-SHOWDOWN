@@ -486,3 +486,11 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - 2026-12-18: Golf: Piney Woods 18 (Piney Woods + Big Thicket, tall-pine theme). Source LONE-STAR-LINKS 58d6e18.
 - 2026-12-18: Golf trees sway in the wind. Source LONE-STAR-LINKS ab19835.
 - 2026-12-19: NEW GAME Gulf Siege (working title, name not locked) at /siege (siege_site/: index.html + game.js + three.module.min.js, copied by build.js). Steve sent a phone-game ad clip (scope a castle across water, wind, cannon, defenders, Battle Won/MVP/rewards) and said "Build me this game." Our own version, all drawn in code: touch = scope in, drag = aim, let go = fire (let go at the bottom edge = cancel); wind drifts the ball (0.32 x mph accel, more with flight time); blast radius 3.4 m damages castle parts (keep, towers, roofs, balconies, crenels; parts break into debris, children and defenders on them fall); hit a defender = Got 'Em; each living defender (1, 2 from level 6) fires back at your tower; win = all defenders down or castle <= 12%; levels add distance, towers, defenders (up to 6), stronger wind, patrols from level 4. Save in localStorage gs-save (level, coins, trophies, sound/music). Sounds and music synthesized (WebAudio), on/off in the gear menu. Debug hook window.__siege. Tested in Playwright: scope, flight, impact, enemy turn, Battle Won.
+
+### 2026-12-19 — Gulf Siege: damage more evident (Steve: "Make damage more eviden")
+- Hit walls go cracked (<70% hp) then burnt/blackened (<40%); roofs and balconies char (<50%).
+- Every hit leaves a scorch crater decal on the part, knocks out stone chips, bigger screen shake.
+- Badly hit parts smoke (<40%) and burn with flames (<25%); smoke drifts with the wind.
+- Broken parts throw more rubble, and rubble stays on the island (life 60 s).
+- Callout bigger: "−X%" plus "Chipped it" / "Solid hit" / "Big hit!".
+- Tested: level 3, 4 shots, no errors, castle 41%.
