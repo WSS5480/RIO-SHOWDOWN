@@ -494,3 +494,11 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Broken parts throw more rubble, and rubble stays on the island (life 60 s).
 - Callout bigger: "−X%" plus "Chipped it" / "Solid hit" / "Big hit!".
 - Tested: level 3, 4 shots, no errors, castle 41%.
+
+### 2026-12-19 — Gulf Siege: balls flying way over (Steve: "Some cannon balls fly way over for no reason")
+- Cause: fire() raycast the aim against every world mesh, including the far mountains. Crosshair just over a wall or
+  between towers hit a mountain 300+ m back, so the ball was sent there.
+- Fix: only hits within island distance + 26 m count; otherwise target = crosshair point at the island's distance
+  (or the water if aimed low). Near-misses now land just past the castle.
+- Tested: aims 6–40 m above the castle top now target 183–188 m (island at 188 m), not the mountains. No errors.
+- Debug hook: __siege.lastTo.

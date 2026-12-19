@@ -273,9 +273,15 @@ function blast(pt, direct) { // damage everything near the impact point
 // ------------------------------------------------------------------ turn flow
 function fire() { const dir = aimDir(), from = CANNON.clone().add(dir.clone().multiplyScalar(2.5)); const ray = new THREE.Raycaster(camera.position.clone(), dir, 1, 3000);
   const meshes = []; L.parts.forEach(p => { if (p.alive) meshes.push(p.mesh); }); L.defs.forEach(d => { if (d.alive) d.mesh.traverse(n => { if (n.isMesh) meshes.push(n); }); }); world.children.forEach(o => { if (o.isMesh && !o.userData.cloud) meshes.push(o); });
-  const hit = ray.intersectObjects(meshes, false)[0]; let to; if (hit) to = hit.point; else { const tw = (0 - camera.position.y) / dir.y; to = dir.y < -0.001 && tw > 0 && tw < 2000 ? camera.position.clone().add(dir.clone().multiplyScalar(tw)) : camera.position.clone().add(dir.clone().multiplyScalar(L.D * 1.3)); }
-  const b = launch(from, to, { wind: true, mine: true }); L.shots++; sfx('boom'); explosion(from.clone().add(dir.clone().multiplyScalar(1.5)), false); setTimeout(() => sfx('whistle', 0.7), 300); camMode = 'chase'; camT = 0; chaseBall = b; mode = 'flight'; hint(''); scope(false); }
-let chaseBall = null, impactAt = null, phaseT = 0;
+  // Dec 19 2026 fix (Steve: "Some cannon balls fly way over for no reason"): the aim ray used to hit the far mountains
+  // when the crosshair was just over a wall or between towers, so the ball was sent hundreds of meters past the castle.
+  // Now only hits up to just behind the island count; otherwise the ball is sent through the crosshair point at the
+  // island's distance, so a near-miss lands just past the castle.
+  const camC = camera.position.clone(), islandD = Math.hypot(L.ix - camC.x, L.iz - camC.z), far = islandD + 26;
+  const hit = ray.intersectObjects(meshes, false).find(h => h.distance <= far); let to;
+  if (hit) to = hit.point; else { const flat = Math.hypot(dir.x, dir.z) || 1e-6, tw = dir.y < -0.001 ? -camC.y / dir.y : Infinity, tIsl = islandD / flat; to = camC.add(dir.clone().multiplyScalar(Math.min(tw, tIsl))); }
+  lastTo = to.clone(); const b = launch(from, to, { wind: true, mine: true }); L.shots++; sfx('boom'); explosion(from.clone().add(dir.clone().multiplyScalar(1.5)), false); setTimeout(() => sfx('whistle', 0.7), 300); camMode = 'chase'; camT = 0; chaseBall = b; mode = 'flight'; hint(''); scope(false); }
+let chaseBall = null, impactAt = null, phaseT = 0, lastTo = null;
 function resolveMine(b, pt, what) { balls.splice(balls.indexOf(b), 1); scene.remove(b.m); impactAt = pt.clone(); mode = 'impact'; phaseT = 0; camMode = 'impact';
   if (what === 'water') { splash(pt); sfx('splash'); say('Try Again!', null, 1200); }
   else { const lost = blast(pt, what && what.part); if (lost <= 0 && L.defs.every(d => !d.justKilled)) {} } }
@@ -362,4 +368,4 @@ function sndLabels() { $('sndB').textContent = 'Sound: ' + (save.snd ? 'on' : 'o
 $('sndB').onclick = () => { save.snd = !save.snd; persist(); sndLabels(); }; $('musB').onclick = () => { save.mus = !save.mus; persist(); sndLabels(); audio(); if (musGain) musGain.gain.value = save.mus ? 0.11 : 0; if (save.mus) startMusic(); };
 // a level behind the title screen so the first frame isn't empty
 buildLevel(save.level || 1); mode = 'title'; hint(''); loop();
-window.__siege = { get L() { return L; }, get mode() { return mode; }, fire, startLevel, setAim(y, p) { aimYaw = y; aimPitch = p; }, scope, camera };
+window.__siege = { get L() { return L; }, get mode() { return mode; }, fire, startLevel, setAim(y, p) { aimYaw = y; aimPitch = p; }, scope, camera, get lastTo() { return lastTo; } };
