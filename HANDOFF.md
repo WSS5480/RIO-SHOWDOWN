@@ -511,3 +511,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   snap to the reported result. Wind comes from the server; return fire is seeded so it matches.
 - Server side: LONE-STAR-LINKS server/siege-engine.js on /siege/ws. net.js is a copy of LONE-STAR-LINKS/net.js.
 - Tested: two browsers, create/join by link/start/4 turns with replays, reload + My Games resume, game-over card. No errors.
+
+### 2026-12-19 — Hold the Fort: wider river + PASS button (copied from HOLD-THE-FORT dist; details in that repo's HANDOFF)
