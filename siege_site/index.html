@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Gulf Siege</title>
+<meta name="theme-color" content="#0f3b5c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<style>
+  /* Gulf Siege (Dec 19 2026; working title, name not locked) — Steve sent a phone-game clip: scope in on a castle across the water, read the
+     wind, fire the cannon, knock it down and pick off its defenders. Our own game, names and art; three.js scene drawn in code. */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c2c44; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; overscroll-behavior: none; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; left: 0; right: 0; pointer-events: none; }
+  #top { top: 0; padding: calc(6px + env(safe-area-inset-top)) 8px 0; }
+  .bars { display: flex; align-items: center; gap: 6px; }
+  .side { flex: 1; min-width: 0; }
+  .side .nm { font: 800 12px/1.2 system-ui; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side.r .nm { text-align: right; }
+  .bar { height: 12px; border-radius: 7px; background: rgba(0,0,0,.55); box-shadow: inset 0 0 0 2px rgba(255,255,255,.85); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; transition: width .5s; }
+  #myBar i { background: linear-gradient(#5db8ff, #1f6fd6); } #enBar i { background: linear-gradient(#ff8070, #d52b1e); margin-left: auto; }
+  .keep { width: 46px; height: 46px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 900 13px system-ui; box-shadow: 0 2px 6px rgba(0,0,0,.5), inset 0 0 0 2px rgba(255,255,255,.8); }
+  .keep b { font-size: 20px; line-height: 1; } #myKeep { background: linear-gradient(#3d8ff0, #164f9e); } #enKeep { background: linear-gradient(#f0583d, #9e1f16); }
+  .vs { font: italic 900 20px system-ui; color: #ffe066; text-shadow: 0 2px 0 #7a4a00, 0 0 8px rgba(0,0,0,.5); padding: 0 2px; }
+  #faces { display: flex; justify-content: space-between; margin-top: 6px; }
+  #faces .grp { display: flex; gap: 5px; }
+  .face { width: 38px; height: 38px; border-radius: 9px; overflow: hidden; background: #22384a; box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), 0 2px 4px rgba(0,0,0,.4); position: relative; }
+  .face img { width: 100%; height: 100%; display: block; }
+  .face.dead img { filter: grayscale(1) brightness(.45); } .face.dead::after { content: '☠'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: #fff; text-shadow: 0 1px 3px #000; }
+  #wind { left: 10px; top: calc(140px + env(safe-area-inset-top)); width: 64px; text-align: center; }
+  #wind small { font: 900 12px system-ui; letter-spacing: .05em; text-shadow: 0 1px 2px #000; }
+  #wind svg { width: 44px; height: 44px; display: block; margin: 2px auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); transition: transform .4s; }
+  #wind b { font: 900 16px system-ui; text-shadow: 0 1px 3px #000; }
+  #lvl { right: 10px; top: calc(140px + env(safe-area-inset-top)); left: auto; text-align: right; font: 900 13px system-ui; text-shadow: 0 1px 3px #000; }
+  #lvl span { display: block; font-size: 12px; color: #ffe066; }
+  #msg { top: 34%; text-align: center; font: italic 900 38px system-ui; color: #fff; text-shadow: 0 3px 0 #1d1d1d, 0 0 14px rgba(0,0,0,.45); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .25s; }
+  #msg.on { opacity: 1; transform: scale(1); } #msg small { display: block; font-size: 26px; color: #ffcf3f; }
+  #scope { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+  #scope.on { display: block; }
+  #hint { bottom: calc(26px + env(safe-area-inset-bottom)); text-align: center; font: 800 15px system-ui; text-shadow: 0 1px 3px #000; }
+  #hint span { background: rgba(0,0,0,.42); padding: 8px 14px; border-radius: 18px; }
+  #gear { position: fixed; right: 10px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 20px; pointer-events: auto; }
+  #coins { left: 10px; bottom: calc(22px + env(safe-area-inset-bottom)); font: 900 14px system-ui; text-shadow: 0 1px 3px #000; }
+  .sheet { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(4,14,26,.6); z-index: 10; padding: 18px; }
+  .sheet.on { display: flex; }
+  .card { width: min(380px, 100%); border-radius: 20px; background: linear-gradient(#1f4f86, #12305a); box-shadow: inset 0 0 0 3px #7fc0ff, 0 14px 40px rgba(0,0,0,.6); padding: 18px; text-align: center; }
+  .card h1 { margin: 0 0 6px; font: italic 900 40px/1 system-ui; color: #9fd4ff; text-shadow: 0 3px 0 #0b2246; letter-spacing: .02em; }
+  .card h2 { margin: 0 0 12px; font: 900 22px system-ui; }
+  .mvp { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,.3); border-radius: 14px; padding: 10px; margin: 10px 0; }
+  .mvp img { width: 86px; height: 86px; border-radius: 12px; }
+  .stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; text-align: center; }
+  .stats div { font: 900 20px system-ui; } .stats small { display: block; font: 700 11px system-ui; opacity: .8; }
+  .rew { display: flex; gap: 10px; justify-content: center; margin: 10px 0 14px; } .rew span { background: rgba(0,0,0,.35); border-radius: 18px; padding: 7px 14px; font: 900 18px system-ui; box-shadow: inset 0 0 0 2px #ffcf3f; }
+  .btn { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px; font: italic 900 22px system-ui; color: #fff; background: linear-gradient(#6fe05a, #2f9e22); box-shadow: 0 4px 0 #1c6114, inset 0 1px 0 rgba(255,255,255,.5); text-shadow: 0 2px 0 rgba(0,0,0,.35); pointer-events: auto; margin-top: 8px; }
+  .btn.alt { background: linear-gradient(#5a8fe0, #2a5aa8); box-shadow: 0 4px 0 #173a75; font-size: 17px; height: 46px; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1c6114; }
+  .row2 { display: flex; gap: 8px; } .row2 .btn { flex: 1; }
+  #title .card h1 { font-size: 50px; color: #ffe066; text-shadow: 0 4px 0 #7a4a00; }
+  #title p { font: 600 15px/1.45 system-ui; opacity: .92; margin: 6px 0 12px; }
+</style></head><body>
+<canvas id="gl"></canvas>
+<svg id="scope" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><mask id="hole"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="38" fill="#000"/></mask></defs>
+  <rect width="100" height="100" fill="#05080c" mask="url(#hole)"/><circle cx="50" cy="50" r="38" fill="none" stroke="#000" stroke-width="2.4"/><circle cx="50" cy="50" r="37" fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".4"/>
+  <g stroke="#0a0a0a" stroke-width=".35"><line x1="12" y1="50" x2="46" y2="50"/><line x1="54" y1="50" x2="88" y2="50"/><line x1="50" y1="12" x2="50" y2="46"/><line x1="50" y1="54" x2="50" y2="88"/></g>
+  <g stroke="#0a0a0a" stroke-width=".9"><line x1="12" y1="50" x2="30" y2="50"/><line x1="70" y1="50" x2="88" y2="50"/><line x1="50" y1="70" x2="50" y2="88"/></g>
+  <g stroke="#0a0a0a" stroke-width=".25"><line x1="48" y1="56" x2="52" y2="56"/><line x1="48.5" y1="62" x2="51.5" y2="62"/><line x1="49" y1="68" x2="51" y2="68"/></g><circle cx="50" cy="50" r=".5" fill="#e11"/></svg>
+<div class="hud" id="top">
+  <div class="bars"><div class="keep" id="myKeep"><b>🏰</b><span id="myPct">100%</span></div>
+    <div class="side"><div class="nm">You</div><div class="bar" id="myBar"><i></i></div></div><div class="vs">VS</div>
+    <div class="side r"><div class="nm" id="enName">Captain</div><div class="bar" id="enBar"><i></i></div></div>
+    <div class="keep" id="enKeep"><b>🏰</b><span id="enPct">100%</span></div></div>
+  <div id="faces"><div class="grp" id="myFace"></div><div class="grp" id="enFaces"></div></div>
+</div>
+<div class="hud" id="wind"><small>WIND</small><svg viewBox="-10 -10 20 20"><path d="M-7 -3 H2 V-7 L8 0 L2 7 V3 H-7 Z" fill="#e5472f" stroke="#fff" stroke-width="1"/></svg><b id="windV">0.0</b></div>
+<div class="hud" id="lvl">LEVEL <b id="lvlN">1</b><span id="shotsLeft"></span></div>
+<div class="hud" id="msg"></div>
+<div class="hud" id="hint"><span id="hintT">Touch and drag to aim · let go to fire</span></div>
+<div class="hud" id="coins">🪙 <span id="coinN">0</span> &nbsp; 🏆 <span id="trophyN">0</span></div>
+<button id="gear" aria-label="Settings">⚙</button>
+<div class="sheet on" id="title"><div class="card"><h1>GULF SIEGE</h1><p>A castle on an island across the bay. Scope in, read the wind, and fire the cannon. Knock down the walls and pick off the defenders before they sink your tower.</p>
+  <button class="btn" id="play">PLAY</button><button class="btn alt" id="howBtn">HOW TO PLAY</button></div></div>
+<div class="sheet" id="how"><div class="card"><h2>How to play</h2><p style="text-align:left;font:600 15px/1.5 system-ui">1. Touch the screen and hold: the scope zooms in.<br>2. Drag to move the crosshair onto the castle or a defender.<br>3. Check the <b>WIND</b>: the ball drifts the way the arrow points, more the stronger it blows and the farther you shoot. Aim into the wind.<br>4. Let go to fire. Drag back to the bottom edge before letting go to cancel.<br>5. A hit on a defender takes him out. Wreck the castle or take out every defender to win. They fire back after your shot.</p><button class="btn" data-close>GOT IT</button></div></div>
+<div class="sheet" id="win"><div class="card"><h1>BATTLE</h1><h2>WON</h2><div class="mvp"><img id="mvpImg" alt=""><div class="stats"><div><span id="sDmg">0</span><small>DAMAGE</small></div><div><span id="sKill">0</span><small>DEFENDERS</small></div><div><span id="sTow">0</span><small>TOWERS</small></div></div></div>
+  <div style="font:900 14px system-ui;color:#ffcf3f;letter-spacing:.08em">REWARDS</div><div class="rew"><span>🪙 +<b id="rCoin">0</b></span><span>🏆 +<b id="rTro">0</b></span></div><button class="btn" id="next">NEXT LEVEL</button></div></div>
+<div class="sheet" id="lose"><div class="card" style="background:linear-gradient(#7a2a24,#3f1210);box-shadow:inset 0 0 0 3px #ff9a8a,0 14px 40px rgba(0,0,0,.6)"><h1 style="color:#ffb3a8;text-shadow:0 3px 0 #2a0703">DEFEATED</h1><h2>Your tower fell</h2><p id="loseP" style="font:600 15px system-ui"></p><button class="btn" id="retry">TRY AGAIN</button></div></div>
+<div class="sheet" id="menu"><div class="card"><h2>Settings</h2><div class="row2"><button class="btn alt" id="sndB">Sound: on</button><button class="btn alt" id="musB">Music: on</button></div><button class="btn alt" id="howB2">How to play</button><button class="btn alt" id="restartB">Restart level</button><a class="btn alt" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">More games</a><button class="btn" data-close>BACK</button></div></div>
+<script type="module" src="game.js"></script>
+</body></html>

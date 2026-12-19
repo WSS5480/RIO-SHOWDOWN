@@ -20,6 +20,7 @@ fs.cpSync('fort_site', 'dist/fort', { recursive: true });
 if (fs.existsSync('golf_site')) fs.cpSync('golf_site', 'dist/golf', { recursive: true });
 if (fs.existsSync('bees_site')) fs.cpSync('bees_site', 'dist/bees', { recursive: true }); // Buzz Bites (Dec 10 2026)
 if (fs.existsSync('slots_site')) fs.cpSync('slots_site', 'dist/slots', { recursive: true }); // Stampede Gold (Dec 10 2026)
+if (fs.existsSync('siege_site')) fs.cpSync('siege_site', 'dist/siege', { recursive: true }); // Gulf Siege (Dec 19 2026; working title)
 // "downloads" (Dec 11 2026, Steve wants My Apps alerts for every transaction "from downloads to cashapp payments"): every game page tells
 // the games server when someone adds it to their home screen; the server reports it to My Apps (one per address per day).
 (function installPing() { const pages = [['dist/index.html', 'Rio Showdown'], ['dist/fort/index.html', 'Hold the Fort'], ['dist/golf/index.html', 'Golf'], ['dist/bees/index.html', 'Buzz Bites'], ['dist/slots/index.html', 'Frontier Casino'], ['dist/slots/play.html', 'Frontier Casino']];
