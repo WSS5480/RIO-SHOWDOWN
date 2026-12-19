@@ -513,3 +513,11 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Tested: two browsers, create/join by link/start/4 turns with replays, reload + My Games resume, game-over card. No errors.
 
 ### 2026-12-19 — Hold the Fort: wider river + PASS button (copied from HOLD-THE-FORT dist; details in that repo's HANDOFF)
+
+### 2026-12-19 — Casino: "Deposit landed" notice for players
+- slots_site/cashwatch.js loaded on index, play, blackjack, holdem, roulette. With a cash account on the phone (sg-tc) it checks
+  /casino/cash/news every 8 s while a deposit waits (45 s otherwise, and on return to the page). New money -> green banner
+  "💵 Deposit landed! +$X · Cash balance $Y", chime, buzz, balance updated, the Add cash sheet closes. Seen codes in cw-seen.
+- While a deposit waits it offers phone notices once (cw-asked); then the server pushes even with the app closed.
+  sw.js (cache frontier-v3) shows the push and opens /slots/ on tap. slots.js calls window.cashWatchNow() after a deposit starts.
+- Tested in a browser against a local games server: deposit credited -> banner + balance $20.00 within 8 s, sheet closed.

@@ -478,7 +478,7 @@ function showCashJoin(signin) { const A = st.cfg.minAge || 21, code = localStora
     if (!who.adult || !who.texan) return alert(`You must be ${A}+ and in Texas.`); const lbl = $('send').textContent; $('send').textContent = 'Checking location…'; const g = await getGeo(true); $('send').textContent = lbl;
     if (!g) return alert('Turn on location for this site so we can check you are in Texas.'); Object.assign(who, { lat: g.lat, lng: g.lng });
     const r = await api(signin ? '/casino/cash/login' : '/casino/cash/signup', who); if (r.error) { if (r.status === 409) return showCashJoin(true); return alert(r.error); }
-    localStorage.setItem('sg-tc', r.t); setMode('cash'); if (r.row) setTimeout(() => sendScreen(r, true), 400); }; }
+    localStorage.setItem('sg-tc', r.t); setMode('cash'); if (window.cashWatchNow) window.cashWatchNow(); if (r.row) setTimeout(() => sendScreen(r, true), 400); }; }
 async function showCashAcct() { const p = st.player; const m = await api('/casino/cash/mine', { t: st.t }); const rows = m.rows || [];
   const li = rows.map((x, i) => `<tr ${x.status === 'pending' && x.kind !== 'payout' ? `data-pi="${i}" style="cursor:pointer"` : ''}><td>${x.kind === 'payout' ? 'Payout' : x.kind === 'first-deposit' ? 'First deposit' : 'Add'} <small>${x.code}</small></td><td>${fmt(x.amount)}</td><td class="${x.status}">${x.status === 'pending' && x.kind !== 'payout' ? 'send now &rsaquo;' : x.status}</td></tr>`).join('');
   modal(`<h2>${p.name} · cash</h2><table><tr><td>Cash balance</td><td><b>${fmt(p.balance)}</b></td></tr><tr><td>Payout $cashtag</td><td>${p.cashtag ? '$' + p.cashtag : '—'}</td></tr></table>
@@ -488,7 +488,7 @@ async function showCashAcct() { const p = st.player; const m = await api('/casin
   $('shr').onclick = showShare; $('dep').onclick = () => showDeposit(''); $('pay').onclick = showPayout; $('toplay').onclick = () => setMode('play'); $('help').onclick = showHelp; $('cx').onclick = close; }
 function showDeposit(why) { const qs = [1000, 2000, 5000, 10000];
   modal(`<h2>Add cash</h2><p>${why || ''} Pick an amount. You'll pay it in Cash App with a code in the note; your balance goes up as soon as the casino confirms it.</p><div class="buys">${qs.map(a => `<button class="gbtn" data-a="${a}">${fmt(a).replace('.00', '')}</button>`).join('')}</div><button class="xbtn" id="cx">Close</button>`);
-  $('cx').onclick = close; $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const r = await api('/casino/cash/deposit', { t: st.t, amount: +b.dataset.a }); if (r.error) return alert(r.error);
+  $('cx').onclick = close; $('modal').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const r = await api('/casino/cash/deposit', { t: st.t, amount: +b.dataset.a }); if (r.error) return alert(r.error); if (window.cashWatchNow) window.cashWatchNow();
     sendScreen(r); }); }
 function sendScreen(r, first) { const me = st.player && st.player.cashtag, amt = fmt(r.row.amount), dollars = (r.row.amount / 100).toFixed(2);
   const row = (k, label, val, copyVal) => `<div class="payrow"><small>${k}. ${label}</small><b>${val}</b><button class="xbtn" data-cp="${copyVal}">Copy</button></div>`;
