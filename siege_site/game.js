@@ -209,6 +209,28 @@ function buildLevel(lvl) {
   // camera home: behind the cannon looking at the castle
   aimYaw = Math.atan2(ix, -iz); aimPitch = Math.atan2(8 - CANNON.y, D); camHome(true);
   hud(); faces(); }
+// ------------------------------------------------------------------ online (Dec 19 2026: "two player exactly like the golf game"; see online.js)
+// ON.on: in an online game. ON.mine(res): my shot is done -> online.js sends it. ON.replayEnd: a replayed shot finished.
+const ON = { on: false, replayEnd: null, mine: null, seed: '', shotNo: 0 };
+function setWind(w) { L.wind = { x: Math.cos(w.a), z: Math.sin(w.a) * 0.35, s: w.s }; const n = Math.hypot(L.wind.x, L.wind.z); L.wind.x /= n; L.wind.z /= n; }
+function strRng(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return rng(h); }
+function snapshot() { return { h: L.parts.map(p => (p.alive ? Math.max(1, Math.round(p.hp)) : 0)), d: L.defs.map(d => (d.alive ? 1 : 0)) }; }
+// bring the castle to a saved state: quietly (a fresh board) or with the crumbling (the end of a replayed shot)
+function applySnap(sn, loud) { if (!sn) return;
+  sn.h.forEach((v, i) => { const p = L.parts[i]; if (!p || !p.alive) return; if (v <= 0) { if (loud) breakPart(p, p.mesh.getWorldPosition(new THREE.Vector3())); else { p.alive = false; p.hp = 0; p.mesh.visible = false; (p.decor || []).forEach(d => d.visible = false); if (p.isTower) L.towersDown++; } } else if (v < p.hp - 0.5 || !loud) { p.hp = Math.min(p.max, v); damageLook(p); } });
+  sn.d.forEach((v, i) => { const d = L.defs[i]; if (!d || !d.alive || v) return; if (loud) killDef(d, d.mesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0, -2)), true); else { d.alive = false; d.mesh.visible = false; L.kills++; } }); }
+function clearFx() { balls.splice(0).forEach(b => scene.remove(b.m)); debris.splice(0).forEach(d => scene.remove(d.m)); fx.splice(0).forEach(f => scene.remove(f.s)); }
+// set up the board for one player's castle (yours on your turn, someone else's while you watch)
+function onlineBoard(lvl, p, wind, label) { ['win', 'lose', 'title', 'menu', 'how'].forEach(id => $(id).classList.remove('on')); clearFx(); buildLevel(lvl); L.kills = 0; applySnap(p.snap, false); L.kills = p.kills; L.myHp = p.hp; L.shots = p.shots; if (wind) setWind(wind); $('meName').textContent = label || 'You'; hud(); faces(); scope(false); }
+function onlineMyTurn(st, seat) { ON.shotNo = st.shotNo; ON.seed = st.seed; onlineBoard(st.lvl, st.p[seat], st.wind, 'You'); mode = 'aim'; hint('Your turn · touch and drag to aim'); say('Your turn', 'Shot ' + (st.p[seat].shots + 1) + ' of ' + st.maxShots + ' · wind ' + L.wind.s.toFixed(1), 1700); }
+function onlineWatch(st, seat, name) { onlineBoard(st.lvl, st.p[seat], st.wind, name); mode = 'wait'; hint(''); }
+// play someone's shot back on their castle, then snap it to what their phone reported
+function onlineReplay(lvl, before, input, name, done) { onlineBoard(lvl, before, input.wind, name); mode = 'wait'; hint('');
+  if (!input.res) { say(name, 'turn passed', 1400); setTimeout(done, 1500); return; }
+  aimYaw = input.yaw; aimPitch = input.pitch; scope(true); setTimeout(() => { ON.replayEnd = () => { ON.replayEnd = null; applySnap(input.res.snap, true); L.myHp = input.res.hp; hud(); faces(); setTimeout(done, 1600); }; fire(true); }, 900); }
+function onlineMine() { const res = { castle: pctCastle(), kills: L.kills, hp: Math.max(0, Math.round(L.myHp)), won: checkWin(), snap: snapshot() }; mode = 'wait'; hint('');
+  if (res.won) { sfx('win'); say('Castle taken!', 'in ' + L.shots + ' shot' + (L.shots === 1 ? '' : 's'), 2200); } else if (res.hp <= 0) { sfx('lose'); say('Tower down', null, 1800); }
+  setTimeout(() => ON.mine && ON.mine({ yaw: L.lastAim[0], pitch: L.lastAim[1], res }), res.won || res.hp <= 0 ? 1600 : 300); }
 function newWind(rnd) { const lvl = L.lvl, max = Math.min(2 + lvl * 0.9, 14), s = (rnd ? rnd() : Math.random()) * max, a = (rnd ? rnd() : Math.random()) * Math.PI * 2; L.wind = { x: Math.cos(a), z: Math.sin(a) * 0.35, s }; const n = Math.hypot(L.wind.x, L.wind.z); L.wind.x /= n; L.wind.z /= n; }
 
 // ------------------------------------------------------------------ HUD
@@ -271,7 +293,7 @@ function blast(pt, direct) { // damage everything near the impact point
   const lost = before - pctCastle(); L.dmg += lost * 140 + 0; if (lost > 0) setTimeout(() => say('−' + lost + '%', lost >= 15 ? 'Big hit!' : lost >= 8 ? 'Solid hit' : 'Chipped it', 1400), 450); hud(); return lost; }
 
 // ------------------------------------------------------------------ turn flow
-function fire() { const dir = aimDir(), from = CANNON.clone().add(dir.clone().multiplyScalar(2.5)); const ray = new THREE.Raycaster(camera.position.clone(), dir, 1, 3000);
+function fire(replay) { L.lastAim = [aimYaw, aimPitch]; L.replay = !!replay; const dir = aimDir(), from = CANNON.clone().add(dir.clone().multiplyScalar(2.5)); const ray = new THREE.Raycaster(camera.position.clone(), dir, 1, 3000);
   const meshes = []; L.parts.forEach(p => { if (p.alive) meshes.push(p.mesh); }); L.defs.forEach(d => { if (d.alive) d.mesh.traverse(n => { if (n.isMesh) meshes.push(n); }); }); world.children.forEach(o => { if (o.isMesh && !o.userData.cloud) meshes.push(o); });
   // Dec 19 2026 fix (Steve: "Some cannon balls fly way over for no reason"): the aim ray used to hit the far mountains
   // when the crosshair was just over a wall or between towers, so the ball was sent hundreds of meters past the castle.
@@ -286,15 +308,16 @@ function resolveMine(b, pt, what) { balls.splice(balls.indexOf(b), 1); scene.rem
   if (what === 'water') { splash(pt); sfx('splash'); say('Try Again!', null, 1200); }
   else { const lost = blast(pt, what && what.part); if (lost <= 0 && L.defs.every(d => !d.justKilled)) {} } }
 function enemyTurn() { const shooters = L.defs.filter(d => d.alive); const n = Math.min(shooters.length, L.lvl >= 6 ? 2 : 1); mode = 'enemy'; phaseT = 0; camHome(); hint(n ? 'Incoming!' : ''); L.incoming = n;
+  const R = ON.on ? strRng(ON.seed + ':e:' + ON.shotNo) : Math.random;
   if (!n) return afterEnemy(); for (let i = 0; i < n; i++) setTimeout(() => { if (L.over) return; const d = shooters[i % shooters.length]; if (!d.alive) { L.incoming--; if (L.incoming <= 0) afterEnemy(); return; }
-    const from = d.mesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.6, 0)), acc = clamp(0.35 + L.lvl * 0.04, 0.35, 0.78), hitMe = Math.random() < acc;
-    const to = hitMe ? new THREE.Vector3((Math.random() - 0.5) * 6, 19 + Math.random() * 3, -4 + Math.random() * 3) : new THREE.Vector3((Math.random() - 0.5) * 40, 0, -8 - Math.random() * 30);
-    sfx('boom', 0.5); puff(from, 0xd8d0c4, 2.5, 1.2, new THREE.Vector3(0, 1, 0)); launch(from, to, { enemy: true, magic: d.kind === 'wizard', hitMe }); }, 500 + i * 1100); }
+    const from = d.mesh.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.6, 0)), acc = clamp(0.35 + L.lvl * 0.04, 0.35, 0.78), hitMe = R() < acc;
+    const to = hitMe ? new THREE.Vector3((R() - 0.5) * 6, 19 + R() * 3, -4 + R() * 3) : new THREE.Vector3((R() - 0.5) * 40, 0, -8 - R() * 30); const dmgR = R();
+    sfx('boom', 0.5); puff(from, 0xd8d0c4, 2.5, 1.2, new THREE.Vector3(0, 1, 0)); launch(from, to, { enemy: true, magic: d.kind === 'wizard', hitMe, dmgR }); }, 500 + i * 1100); }
 function enemyLanded(b) { balls.splice(balls.indexOf(b), 1); scene.remove(b.m);
-  if (b.opts.hitMe) { const dmg = 8 + Math.min(L.lvl, 15) * 0.6 + Math.random() * 4; L.myHp -= dmg; sfx('hurt'); shake = 0.9; explosion(b.p, true); document.body.animate([{ background: '#a00' }, { background: '#0c2c44' }], 300); say('−' + Math.round(dmg) + '%', null, 900); hud(); }
+  if (b.opts.hitMe) { const dmg = 8 + Math.min(L.lvl, 15) * 0.6 + (b.opts.dmgR != null ? b.opts.dmgR : Math.random()) * 4; L.myHp -= dmg; sfx('hurt'); shake = 0.9; explosion(b.p, true); document.body.animate([{ background: '#a00' }, { background: '#0c2c44' }], 300); say('−' + Math.round(dmg) + '%', null, 900); hud(); }
   else { splash(b.p); sfx('splash', 0.6); }
   L.incoming--; if (L.incoming <= 0) setTimeout(afterEnemy, 700); }
-function afterEnemy() { if (L.over) return; if (L.myHp <= 0) return lose(); newWind(); hud(); mode = 'aim'; camHome(); hint('Touch and drag to aim · let go to fire'); }
+function afterEnemy() { if (L.over) return; if (ON.on) { camHome(); return onlineMine(); } if (L.myHp <= 0) return lose(); newWind(); hud(); mode = 'aim'; camHome(); hint('Touch and drag to aim · let go to fire'); }
 function checkWin() { const alive = L.defs.filter(d => d.alive).length; return alive === 0 || pctCastle() <= 12; }
 function win() { L.over = true; mode = 'won'; sfx('win'); const coins = 120 + L.kills * 25 + L.towersDown * 20 + Math.round(L.myHp), tro = 30;
   save.coins += coins; save.trophies += tro; save.level = L.lvl + 1; persist();
@@ -342,7 +365,7 @@ function step(dt) { tAll += dt; waterU.time.value = tAll; musicTick();
   // clouds drift with the wind
   if (L) world.children.forEach(o => { if (o.userData.cloud) o.position.x += L.wind.x * L.wind.s * dt * 0.6; });
   // phases
-  if (mode === 'impact') { phaseT += dt; if (phaseT > 1.9) { if (checkWin()) win(); else enemyTurn(); mode = mode === 'impact' ? 'enemy' : mode; } }
+  if (mode === 'impact') { phaseT += dt; if (phaseT > 1.9) { if (L.replay) { mode = 'wait'; camHome(); if (ON.replayEnd) ON.replayEnd(); } else if (ON.on && checkWin()) onlineMine(); else if (checkWin()) win(); else enemyTurn(); mode = mode === 'impact' ? 'enemy' : mode; } }
   // camera
   let fov = camera.fov;
   if (scopeOn && camMode === 'home') { const d = aimDir(); camera.position.copy(CANNON).add(new THREE.Vector3(0, 1.2, 0)); camera.lookAt(camera.position.clone().add(d)); fov = lerp(fov, scopeFov(), 1 - Math.exp(-dt * 10)); }
@@ -357,7 +380,7 @@ function step(dt) { tAll += dt; waterU.time.value = tAll; musicTick();
 function loop() { const dt = Math.min(0.05, clock.getDelta()); if (L) step(dt); renderer.render(scene, camera); requestAnimationFrame(loop); }
 
 // ------------------------------------------------------------------ menus
-function startLevel(n) { ['win', 'lose', 'title', 'menu', 'how'].forEach(id => $(id).classList.remove('on')); balls.splice(0).forEach(b => scene.remove(b.m)); debris.splice(0).forEach(d => scene.remove(d.m)); fx.splice(0).forEach(f => scene.remove(f.s));
+function startLevel(n) { ON.on = false; if (window.__online) window.__online.solo(); $('meName').textContent = 'You'; ['win', 'lose', 'title', 'menu', 'how'].forEach(id => $(id).classList.remove('on')); balls.splice(0).forEach(b => scene.remove(b.m)); debris.splice(0).forEach(d => scene.remove(d.m)); fx.splice(0).forEach(f => scene.remove(f.s));
   buildLevel(n); mode = 'aim'; scope(false); hint('Touch and drag to aim · let go to fire'); say('Level ' + n, L.defs.length + ' defenders · wind ' + L.wind.s.toFixed(1), 1600); }
 $('play').onclick = () => { audio(); if (save.mus) startMusic(); startLevel(save.level || 1); };
 $('howBtn').onclick = () => $('how').classList.add('on'); $('howB2').onclick = () => { $('menu').classList.remove('on'); $('how').classList.add('on'); };
@@ -368,4 +391,6 @@ function sndLabels() { $('sndB').textContent = 'Sound: ' + (save.snd ? 'on' : 'o
 $('sndB').onclick = () => { save.snd = !save.snd; persist(); sndLabels(); }; $('musB').onclick = () => { save.mus = !save.mus; persist(); sndLabels(); audio(); if (musGain) musGain.gain.value = save.mus ? 0.11 : 0; if (save.mus) startMusic(); };
 // a level behind the title screen so the first frame isn't empty
 buildLevel(save.level || 1); mode = 'title'; hint(''); loop();
+window.__game = { ON, onlineMyTurn, onlineWatch, onlineReplay, say, hint, startMusic: () => { audio(); if (save.mus) startMusic(); }, get mode() { return mode; }, set mode(v) { mode = v; }, get L() { return L; }, save };
+import('./online.js').then(m => m.initOnline(window.__game)).catch(e => console.error('online', e));
 window.__siege = { get L() { return L; }, get mode() { return mode; }, fire, startLevel, setAim(y, p) { aimYaw = y; aimPitch = p; }, scope, camera, get lastTo() { return lastTo; } };

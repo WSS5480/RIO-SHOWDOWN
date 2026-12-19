@@ -502,3 +502,12 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   (or the water if aimed low). Near-misses now land just past the castle.
 - Tested: aims 6–40 m above the castle top now target 183–188 m (island at 188 m), not the mountains. No errors.
 - Debug hook: __siege.lastTo.
+
+### 2026-12-19 — Gulf Siege online, 2–8 players "exactly like the golf game"
+- Title: PLAY ONLINE · MY GAMES. Name, New game (title, Anytime/Live, castle level 1–12), Join with code, invite link (?join=CODE),
+  lobby (host starts, 2+), My Games list (your-turn first, 14 days, localStorage gs-games), turn alerts (sw.js, Web Push),
+  "Waiting for X" bar, score chips (shots used · castle %), game-over ranking card, settings: My Games / Leave this game.
+- Everyone fires at their own copy of the same castle, one shot per turn, 10 each. Others' shots replay on their castle, then
+  snap to the reported result. Wind comes from the server; return fire is seeded so it matches.
+- Server side: LONE-STAR-LINKS server/siege-engine.js on /siege/ws. net.js is a copy of LONE-STAR-LINKS/net.js.
+- Tested: two browsers, create/join by link/start/4 turns with replays, reload + My Games resume, game-over card. No errors.

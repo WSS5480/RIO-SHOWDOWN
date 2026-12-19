@@ -65,7 +65,7 @@
   <g stroke="#0a0a0a" stroke-width=".25"><line x1="48" y1="56" x2="52" y2="56"/><line x1="48.5" y1="62" x2="51.5" y2="62"/><line x1="49" y1="68" x2="51" y2="68"/></g><circle cx="50" cy="50" r=".5" fill="#e11"/></svg>
 <div class="hud" id="top">
   <div class="bars"><div class="keep" id="myKeep"><b>🏰</b><span id="myPct">100%</span></div>
-    <div class="side"><div class="nm">You</div><div class="bar" id="myBar"><i></i></div></div><div class="vs">VS</div>
+    <div class="side"><div class="nm" id="meName">You</div><div class="bar" id="myBar"><i></i></div></div><div class="vs">VS</div>
     <div class="side r"><div class="nm" id="enName">Captain</div><div class="bar" id="enBar"><i></i></div></div>
     <div class="keep" id="enKeep"><b>🏰</b><span id="enPct">100%</span></div></div>
   <div id="faces"><div class="grp" id="myFace"></div><div class="grp" id="enFaces"></div></div>
@@ -83,5 +83,6 @@
   <div style="font:900 14px system-ui;color:#ffcf3f;letter-spacing:.08em">REWARDS</div><div class="rew"><span>🪙 +<b id="rCoin">0</b></span><span>🏆 +<b id="rTro">0</b></span></div><button class="btn" id="next">NEXT LEVEL</button></div></div>
 <div class="sheet" id="lose"><div class="card" style="background:linear-gradient(#7a2a24,#3f1210);box-shadow:inset 0 0 0 3px #ff9a8a,0 14px 40px rgba(0,0,0,.6)"><h1 style="color:#ffb3a8;text-shadow:0 3px 0 #2a0703">DEFEATED</h1><h2>Your tower fell</h2><p id="loseP" style="font:600 15px system-ui"></p><button class="btn" id="retry">TRY AGAIN</button></div></div>
 <div class="sheet" id="menu"><div class="card"><h2>Settings</h2><div class="row2"><button class="btn alt" id="sndB">Sound: on</button><button class="btn alt" id="musB">Music: on</button></div><button class="btn alt" id="howB2">How to play</button><button class="btn alt" id="restartB">Restart level</button><a class="btn alt" href="/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">More games</a><button class="btn" data-close>BACK</button></div></div>
+<script src="net.js"></script>
 <script type="module" src="game.js"></script>
 </body></html>

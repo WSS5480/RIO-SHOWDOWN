@@ -1,0 +1,132 @@
+// Lone Star Links — online seam. Transports: loopback (tests, in-memory) and ws (the real one: WebSocket to the games server in server/).
+// Every transport has the same shape, so the game never knows which one it talks to:
+//   join(code, me) -> Promise      leave()
+//   sendShot(input) -> Promise      onShot(fn({from, input}))
+//   onPresence(fn([members]))       id
+// A match is the ordered list of shot inputs; every phone runs Golf.applyShot on the same list and reaches the same state.
+(function (root, factory) { if (typeof module === 'object' && module.exports) module.exports = factory(); else root.Net = factory(); })(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var root = typeof self !== 'undefined' ? self : typeof globalThis !== 'undefined' ? globalThis : {};
+  var nid = 0;
+  // in-memory hub: lets tests (and a two-tab demo later) run two "phones" in one process
+  function loopHub() { return { rooms: {} }; }
+  function loopback(hub) {
+    var me = { id: 'p' + (++nid), room: null, info: null, shotFns: [], presFns: [] };
+    function members(code) { var r = hub.rooms[code]; return r ? Array.from(r).map(function (t) { return { id: t.id, info: t.info }; }) : []; }
+    function presence(code) { var r = hub.rooms[code]; if (!r) return; var m = members(code); r.forEach(function (t) { t.presFns.forEach(function (f) { f(m); }); }); }
+    var api = {
+      get id() { return me.id; },
+      join: function (code, info) { me.room = code; me.info = info || {}; (hub.rooms[code] = hub.rooms[code] || new Set()).add(api); presence(code); return Promise.resolve(members(code)); },
+      leave: function () { var r = hub.rooms[me.room]; if (r) { r.delete(api); presence(me.room); } me.room = null; },
+      sendShot: function (input) { var r = hub.rooms[me.room]; if (!r) return Promise.reject(new Error('not in a room')); var msg = { from: me.id, input: JSON.parse(JSON.stringify(input)) }; r.forEach(function (t) { if (t !== api) t.shotFns.forEach(function (f) { f(msg); }); }); return Promise.resolve(); },
+      onShot: function (fn) { me.shotFns.push(fn); }, onPresence: function (fn) { me.presFns.push(fn); },
+      shotFns: me.shotFns, presFns: me.presFns, get info() { return me.info; }
+    };
+    return api;
+  }
+  // ghost: replays another player's recorded inputs live (delay ms between shots) through the same onShot interface
+  function ghost(inputs, o) {
+    o = o || {}; var fns = [], stop = false;
+    return {
+      onShot: function (fn) { fns.push(fn); },
+      stop: function () { stop = true; },
+      run: function () {
+        var i = 0;
+        return new Promise(function (done) {
+          (function next() { if (stop || i >= inputs.length) return done(); var msg = { from: 'ghost', input: inputs[i++] }; fns.forEach(function (f) { f(msg); }); if (o.delay) setTimeout(next, o.delay); else Promise.resolve().then(next); })();
+        });
+      }
+    };
+  }
+  // glue: applies my shots locally then sends them; applies incoming shots in order. getS/setS hold the match state.
+  function matchSync(transport, getS, setS, Golf) {
+    Golf = Golf || (typeof require === 'function' ? require('./golf.js') : root.Golf);
+    transport.onShot(function (m) { var r = Golf.applyShot(getS(), m.input); setS(r.state); });
+    return { play: function (input) { var s = getS(); input = Object.assign({ p: s.turn }, input); var r = Golf.applyShot(s, input); setS(r.state); return transport.sendShot(input).then(function () { return r; }); } };
+  }
+  function roomCode(r, n) { var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < (n || 5); i++) s += A[Math.floor((r ? r() : Math.random()) * A.length)]; return s; }
+
+  // ------------------------------------------------------------ the real transport: WebSocket to the games server
+  // THE ONE CONFIG CONSTANT: the games server's address (separate origin from the static site). Empty = online is off.
+  // A page can override it with window.LSL_SERVER; ?server=ws://localhost:PORT works for local tests (localhost only).
+  var SERVER = 'https://games-server-g12o.onrender.com';
+  function serverUrl() {
+    try { var q = new URLSearchParams(root.location.search).get('server'); if (q && /^(wss?|https?):\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(q)) return q; } catch (e) {}
+    if (root && typeof root.LSL_SERVER === 'string') return root.LSL_SERVER;
+    return SERVER;
+  }
+  function wsUrl(base, game) { return String(base).replace(/\/+$/, '').replace(/^http/, 'ws') + '/' + (game || 'golf') + '/ws'; }
+  // ws(base, {game, timeout, WebSocket}) -> transport with the same join/leave/sendShot/onShot/onPresence shape, plus
+  // create(me), resume(code, token), start(opts), onRoom/onStart/onSync/onError/onStatus, info {code, seat, token}.
+  // Drops reconnect by themselves (resume with the seat token) and the server answers with a full sync.
+  function ws(base, o) {
+    o = o || {}; var WS = o.WebSocket || (root && root.WebSocket) || (typeof WebSocket !== 'undefined' ? WebSocket : null), url = wsUrl(base, o.game);
+    var sock = null, closed = false, wait = null, tries = 0, pingT = null, calls = {}, callN = 0, leftFn = null, H = { shot: [], presence: [], room: [], start: [], sync: [], error: [], status: [], cancelled: [] };
+    var info = { code: null, seat: null, token: null, room: null }, lastRx = Date.now(), probe = null;
+    // a phone that was in the background (or lost signal) can hold a socket that looks open but is dead: nothing arrives and nothing it sends
+    // gets through. Drop it ourselves and reconnect + resume (the server answers with a full sync) instead of waiting for TCP to give up.
+    function stale() { var s = sock; if (!s) return; sock = null; clearInterval(pingT); try { s.close(); } catch (e) {} if (!closed && info.token) { emit('status', 'reconnecting'); tries = 0; reconnect(); } }
+    function check(ms) { if (!sock || probe) return; var at = Date.now(); tx({ t: 'ping' }); probe = setTimeout(function () { probe = null; if (lastRx < at) stale(); }, ms || 4000); }
+    if (root && root.document && root.document.addEventListener) root.document.addEventListener('visibilitychange', function () { if (!root.document.hidden) check(4000); });
+    if (root && root.addEventListener) root.addEventListener('online', function () { check(3000); });
+    function emit(k, v) { H[k].forEach(function (f) { try { f(v); } catch (e) { console.error(e); } }); }
+    function open() {
+      return new Promise(function (ok, bad) {
+        var s, done = false, to = setTimeout(function () { if (done) return; done = true; try { s.close(); } catch (e) {} bad(new Error('timeout')); }, o.timeout || 8000);
+        try { s = new WS(url); } catch (e) { clearTimeout(to); return bad(e); }
+        s.onopen = function () { if (done) return; done = true; clearTimeout(to); sock = s; tries = 0; lastRx = Date.now(); clearInterval(pingT); pingT = setInterval(function () { if (Date.now() - lastRx > 55000) return stale(); tx({ t: 'ping' }); }, 25000); ok(); };
+        s.onerror = function () { if (done) return; done = true; clearTimeout(to); bad(new Error('unreachable')); };
+        s.onmessage = function (e) { if (sock === s) lastRx = Date.now(); var m; try { m = JSON.parse(e.data); } catch (x) { return; } rx(m); };
+        s.onclose = function () { if (sock === s) { sock = null; clearInterval(pingT); if (!closed && info.token) { emit('status', 'reconnecting'); setTimeout(reconnect, Math.min(10000, 800 * Math.pow(2, tries++))); } } };
+      });
+    }
+    function reconnect() { if (closed || sock) return; open().then(function () { tx({ t: 'resume', code: info.code, token: info.token }); }, function () { if (!closed) setTimeout(reconnect, Math.min(10000, 800 * Math.pow(2, tries++))); }); }
+    function tx(m) { if (sock && sock.readyState === 1) { sock.send(JSON.stringify(m)); return true; } return false; }
+    function rx(m) {
+      if (m.room) { info.room = m.room; }
+      if (m.t === 'joined') { info.code = m.code; info.seat = m.seat; info.token = m.token; emit('status', 'online'); if (wait) { var w = wait; wait = null; w.ok(m); } emit('room', m.room); emit('presence', m.room.players); return; }
+      if (m.t === 'error') { if (wait && m.code !== 'stale') { var w2 = wait; wait = null; w2.bad(Object.assign(new Error(m.msg), { code: m.code })); } if (m.code === 'gone' || m.code === 'replaced') info.token = null; emit('error', m); return; }
+      if (m.t === 'room') { if (m.you != null) info.seat = m.you; emit('room', m.room); emit('presence', m.room.players); return; }
+      if (m.t === 'start') { emit('start', m); emit('room', m.room); return; }
+      if (m.t === 'shot') { emit('shot', { from: m.seat, input: m.input, n: m.n, state: m.state, auto: m.auto, room: m.room }); emit('room', m.room); return; }
+      if (m.t === 'sync') { emit('sync', m); emit('room', m.room); return; }
+      if (m.t === 'cancelled') { emit('room', m.room); emit('cancelled', m); return; }
+      if ((m.t === 'status' || m.t === 'peek') && calls[m.id]) { var c = calls[m.id]; delete calls[m.id]; c(m); return; }
+      if (m.t === 'left') { if (leftFn) { var lf = leftFn; leftFn = null; lf(); } return; }
+    }
+    function ask(m) {
+      return (sock ? Promise.resolve() : open()).then(function () {
+        return new Promise(function (ok, bad) { wait = { ok: ok, bad: bad }; tx(m); setTimeout(function () { if (wait && wait.ok === ok) { wait = null; bad(new Error('timeout')); } }, o.timeout || 8000); });
+      });
+    }
+    var api = {
+      url: url, info: info,
+      get id() { return info.seat; },
+      connect: function () { closed = false; return sock ? Promise.resolve() : open(); },
+      create: function (me, opts) { closed = false; opts = opts || {}; return ask({ t: 'create', name: me && me.name, color: me && me.color, title: opts.title, mode: opts.mode }); },
+      // request/reply by id: status(games=[{code, token}]) -> [{code, ok, title, phase, mode, players, turn, you, ...}], peek(code) -> {ok, title, phase, players}
+      call: function (m) { return (sock ? Promise.resolve() : open()).then(function () { return new Promise(function (ok, bad) { var id = ++callN; m.id = id; calls[id] = ok; tx(m); setTimeout(function () { if (calls[id]) { delete calls[id]; bad(new Error('timeout')); } }, o.timeout || 8000); }); }); },
+      status: function (games) { return api.call({ t: 'status', games: games }).then(function (m) { return m.games; }); },
+      peek: function (code) { return api.call({ t: 'peek', code: code }); },
+      pushSub: function (sub) { return tx({ t: 'push', sub: sub }); },
+      // LEAVE GAME (gives up the seat) but keeps the socket for the other games
+      leaveGame: function () { return new Promise(function (ok) { leftFn = ok; if (!tx({ t: 'leave' })) ok(); setTimeout(function () { if (leftFn === ok) { leftFn = null; ok(); } }, 3000); }).then(function () { info.code = null; info.seat = null; info.token = null; info.room = null; }); },
+      join: function (code, me) { closed = false; if (!code) return api.create(me); return ask({ t: 'join', code: String(code).toUpperCase(), name: me && me.name, color: me && me.color }); },
+      resume: function (code, token) { closed = false; info.code = code; info.token = token; return ask({ t: 'resume', code: code, token: token }); },
+      wager: function (w) { return tx(Object.assign({ t: 'wager' }, w)) ? Promise.resolve() : Promise.reject(new Error('offline')); },
+      cancel: function () { return tx({ t: 'cancel' }) ? Promise.resolve() : Promise.reject(new Error('offline')); },
+      onCancelled: function (f) { H.cancelled.push(f); },
+      reclaim: function (code, seat) { closed = false; return ask({ t: 'reclaim', code: String(code).toUpperCase(), seat: seat }); },
+      start: function (opts) { return tx({ t: 'start', opts: opts || {} }) ? Promise.resolve() : Promise.reject(new Error('offline')); },
+      sendShot: function (input) { var inp = Object.assign({}, input), n = inp.n; delete inp.n; return tx({ t: 'shot', n: n, input: inp }) ? Promise.resolve() : Promise.reject(new Error('offline')); },
+      // close the socket but KEEP the seat (the game stays in My Games; resume with the token later)
+      close: function () { closed = true; clearInterval(pingT); var s = sock; sock = null; info.code = null; info.seat = null; if (s) try { s.close(); } catch (e) {} },
+      leave: function () { closed = true; tx({ t: 'leave' }); info.token = null; clearInterval(pingT); var s = sock; sock = null; if (s) try { s.close(); } catch (e) {} },
+      onShot: function (f) { H.shot.push(f); }, onPresence: function (f) { H.presence.push(f); }, onRoom: function (f) { H.room.push(f); }, onStart: function (f) { H.start.push(f); },
+      onSync: function (f) { H.sync.push(f); }, onError: function (f) { H.error.push(f); }, onStatus: function (f) { H.status.push(f); },
+      get online() { return !!sock; }
+    };
+    return api;
+  }
+  return { loopHub: loopHub, loopback: loopback, ghost: ghost, matchSync: matchSync, roomCode: roomCode, ws: ws, serverUrl: serverUrl, wsUrl: wsUrl, get SERVER() { return SERVER; } };
+});
