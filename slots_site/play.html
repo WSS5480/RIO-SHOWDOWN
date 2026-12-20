@@ -70,6 +70,15 @@
   .nud.go { height: 38px; min-width: 76px; font-size: 15px; border-color: #8bff9b; background: linear-gradient(#2fb81a, #0d6a05); box-shadow: 0 0 16px #5bff3a; animation: nudgo .6s infinite alternate; }
   .nud.go.up { animation-name: nudgoU; } .nud.go.down { animation-name: nudgoD; }
   @keyframes nudgoU { to { transform: translate(-50%, -5px); } } @keyframes nudgoD { to { transform: translate(-50%, 5px); } }
+  /* slide move (Dec 19 2026): the lit symbol has an arrow; the spot it moves to is outlined; the rest of the board dims */
+  #cab.slide .peek { visibility: hidden; } /* nothing off the board is part of the move */
+  #cab.slide .cell.sdim { opacity: .45; filter: grayscale(.5); } #cab.slide .cell { touch-action: none; }
+  #cab.slide .cell.mover .sym { box-shadow: 0 0 0 3px #8bff9b, 0 0 22px #5bff3a; animation: hit .5s infinite alternate; }
+  #cab.slide .cell.target .sym { box-shadow: 0 0 0 2px rgba(255,255,255,.7) inset; }
+  .sarw { position: absolute; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #fff; background: linear-gradient(#2fb81a, #0d6a05); color: #fff; font: 900 18px system-ui; box-shadow: 0 0 16px #5bff3a; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .sarw.up { left: 50%; top: -6px; transform: translateX(-50%); animation: sarU .6s infinite alternate; } .sarw.down { left: 50%; bottom: -6px; transform: translateX(-50%); animation: sarD .6s infinite alternate; }
+  .sarw.left { top: 50%; left: -6px; transform: translateY(-50%); animation: sarL .6s infinite alternate; } .sarw.right { top: 50%; right: -6px; transform: translateY(-50%); animation: sarR .6s infinite alternate; }
+  @keyframes sarU { to { transform: translate(-50%, -7px); } } @keyframes sarD { to { transform: translate(-50%, 7px); } } @keyframes sarL { to { transform: translate(-7px, -50%); } } @keyframes sarR { to { transform: translate(7px, -50%); } }
   #cab.nudge .dim { opacity: .35; filter: grayscale(.6); } #cab.nudge .pick { box-shadow: 0 0 0 4px #7fe0ff, 0 0 26px #40b0ff; border-radius: 10px; animation: hit .5s infinite alternate; }
   #cd.no { animation: no .4s; } @keyframes no { 30% { background: #c0392b; } }
   #fgc { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); font: 900 13px system-ui; color: #fff; background: #b3260e; border: 2px solid #ffd24a; border-radius: 10px; padding: 2px 10px; white-space: nowrap; } #fgc:empty { display: none; }
@@ -618,12 +627,12 @@
 <div id="app">
   <div id="top"><div class="chip">BALANCE<b id="bal">$0.00</b></div><button id="buyBtn">BUY IN</button><button id="acct">&#9776; <span id="who">PLAYER</span></button><button id="setBtn" aria-label="Settings">&#9881;</button></div>
   <div class="jp" id="jp"></div>
-  <div id="logo"><a id="lob" href="./">&#9664; LOBBY</a><h1 id="gtitle">STAMPEDE GOLD</h1><small id="gsub">1,024 WAYS · MOVE THE WHEEL</small></div>
+  <div id="logo"><a id="lob" href="./">&#9664; LOBBY</a><h1 id="gtitle">STAMPEDE GOLD</h1><small id="gsub">1,024 WAYS · SLIDE TO WIN</small></div>
   <div id="cab"><div id="fgc"></div><div class="peek" id="peekTop"></div><div id="reels"></div><div class="peek" id="peekBot"></div></div>
   <div id="meters"><div class="chip">BET<b id="bet">$1.00</b></div><div class="chip">WIN<b id="win">$0.00</b></div></div>
   <div id="msg">&nbsp;</div>
   <div id="ctrl"><div class="betbox"><button class="rb" id="minus">&minus;</button><button class="rb" id="plus">+</button></div><button id="spin">SPIN</button><button id="auto">AUTO</button></div>
-  <div id="legal">Play money only · no purchase · no cash value · bets $0.25–$5 · every regular win: move the right reel to collect</div>
+  <div id="legal">Play money only · no purchase · no cash value · bets $0.25–$5 · every regular win: slide one symbol on the board to collect</div>
 </div>
 <div id="skill"></div><div id="banner"></div><div id="stampede"></div><div id="modal"></div>
 <script src="slots.js"></script>

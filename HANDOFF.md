@@ -557,3 +557,9 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   Header: 5 hook dots + "N LINES", CAUGHT n, total. Ends "ALL LINES BROKE!" with fish count and total.
 - Fish swim with the split head/tail beat (same keyframes as the background fish), faster tail while hooked.
 - Tested with a real engine result in the browser (1024x768): finishes, total matches, no errors.
+
+### 2026-12-19 — Slots: slide-a-symbol skill move (same Steve message; server side in LONE-STAR-LINKS)
+- slots.js slideRound: lit symbol with a bouncing arrow, the spot it goes to outlined, rest dimmed, peek rows hidden. Swipe any
+  symbol any way (or tap the arrow); wrong = nudge + spring back, retry; right = the two symbols trade places, line pays.
+  Old reel rounds (no row) still use nudgeRound's reel shift. Help text, rules line and subtitles say SLIDE TO WIN. sw cache v4.
+- Tested in the browser vs a local server: reef 1024x768, stampede + dragon 390x844 — wrong swipe springs back, right one pays.
