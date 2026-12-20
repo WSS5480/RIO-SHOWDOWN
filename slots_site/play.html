@@ -33,6 +33,13 @@
   .cell.blur .sym { filter: blur(1.5px) brightness(.9); }
   .sym { width: 100%; height: 100%; border-radius: 8px; position: relative; overflow: hidden; }
   .sym.img { background-size: cover; background-position: center; box-shadow: inset 0 0 0 1px rgba(255,210,120,.35); }
+  /* Dec 19 2026 (Steve, Padre Reef screenshot: "Make all the pics fit the box"): the whole picture shows in every cell, whatever its
+     shape. ::after = the picture, sized to fit; ::before = the same picture blurred and darker, filling the rest of the box. */
+  .sym.img::before, .sym.img::after { content: ''; position: absolute; background-image: inherit; background-position: center; background-repeat: no-repeat; pointer-events: none; }
+  .sym.img.coin::before, .sym.img.coinc::before { display: none; }
+  .sym.img::before { inset: -12px; background-size: cover; filter: blur(9px) brightness(.75) saturate(1.1); z-index: 0; }
+  .sym.img::after { inset: 3px; background-size: contain; z-index: 1; }
+  .sym.img > * { z-index: 2; }
   .sym.wild i { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: italic 900 clamp(11px, 3.4vw, 16px) Georgia, serif; color: #fff7d0; text-shadow: 0 0 4px #c03000, 0 2px 0 #5a1500; letter-spacing: 1px; }
   .sym u { position: absolute; top: 2px; right: 3px; text-decoration: none; font: 900 13px system-ui; background: #ff3d00; border-radius: 8px; padding: 0 4px; box-shadow: 0 0 6px #ff9000; }
   .sym.let { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #3b200f, #170a03 75%); box-shadow: inset 0 0 0 1px rgba(255,210,120,.25); }

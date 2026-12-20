@@ -526,3 +526,9 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - roulette.html title + new logo art/logo_froul.webp (old flaming wheel art, new gold FRONTIER ROULETTE lettering; logo_rfire.webp
   kept but unused), lobby card, sign-in text. In-game booster is still called FIREBALL (ask Steve / David before keeping it).
 - Attorney list: "Frontier Roulette" replaces "Rio Fireball" (the old name was close to a real product).
+
+### 2026-12-19 — Slot pictures fit their boxes (Steve, Padre Reef tablet screenshot: "Make all the pics fit the box")
+- play.html: .sym.img now draws the symbol in ::after with background-size: contain (whole picture, 3px inset) over a blurred,
+  darker copy of itself in ::before that fills the cell. Coins (.coin/.coinc) skip the blur. Badges (WILD, 2x) sit on top (z 2).
+  Before, cover cropped square art in the wide 3x3 Padre Reef cells (starfish, captain hat, boat cut off).
+- Checked: Padre Reef 1024x768 + 390x844, Stampede, Dragon, Blaze, Fire, Mustang, Gulf at 390x844. No errors.
