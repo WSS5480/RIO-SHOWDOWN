@@ -536,3 +536,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 ### 2026-12-19 — Frontier Roulette boosters renamed FIREBALL -> HOT SHOT (Steve: "1 yes")
 - roulette.js banners/help/grid labels and the lobby blurb. Engine field names (r.fire, F.boost) unchanged. "Rio Blaze Fireball"
   slot keeps its name (Steve didn't ask).
+
+### 2026-12-19 — Golf: photo-real pines on Piney Woods / Big Thicket / Pines 18 (golf_site rebuilt from LONE-STAR-LINKS dist)
