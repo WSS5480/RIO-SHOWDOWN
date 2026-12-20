@@ -571,3 +571,7 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Browser check vs local server: stampede/mustang/ridge 390x844, gulf 1024x768 — up/down slide pays, no errors.
 
 ### 2026-12-19 — Golf online PLAY AGAIN recreates the game (golf_site rebuilt; siege_site/net.js re-copied). Details: LONE-STAR-LINKS HANDOFF.
+
+### 2026-12-20 — Golf: course records + top 10
+- golf_site rebuilt from LONE-STAR-LINKS (TOP 10s on the title, records on course cards, COURSE BOARD box on the final card).
+  The board lives on the games server (/golf/records, /golf/board); see LONE-STAR-LINKS HANDOFF.
