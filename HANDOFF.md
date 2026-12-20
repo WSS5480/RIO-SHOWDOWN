@@ -538,3 +538,9 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   slot keeps its name (Steve didn't ask).
 
 ### 2026-12-19 — Golf: photo-real pines on Piney Woods / Big Thicket / Pines 18 (golf_site rebuilt from LONE-STAR-LINKS dist)
+
+### 2026-12-19 — Padre Reef pictures fill the box (Steve: "Can they fill up the box also?")
+- The 10 reef symbols were cut out of their blue squares (flood fill from the edges, OpenCV, soft 1.2px edge): art/f_*_c.webp
+  (originals f_*.webp kept). GAMES.reef.img points to the _c files.
+- play.html body.g-reef: tile = same blue as the BAR tile, picture drawn from --pic (set inline in the symbol HTML) at 3-4px inset,
+  no blurred side fill. Checked 1024x768 + 390x844, no errors.

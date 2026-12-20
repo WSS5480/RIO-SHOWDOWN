@@ -43,7 +43,7 @@ GAMES.dragon = { id: 'dragon', hold: true, title: 'DRAGON OF THE RIO', short: 'D
     blurb: 'Stacked fire dragons on 50 lines. 6 fireballs start the Hold & Spin for Mini, Minor, Major and the Grand.',
     help: '<li><b>50 lines</b> (your bet is split across them). 3, 4 or 5 of a kind on a line from the left pays. Per line bet: Dragon 50 / 200 / 1,000, Koi 30 / 100 / 400, Lantern 25 / 80 / 300, Gold 20 / 60 / 200, Jade Turtle 15 / 50 / 150, A K 10 / 30 / 100, Q J 8 / 25 / 80.</li><li><b>Dragons land stacked</b> — a whole reel of dragons.</li><li><b>Dragon pearl WILD</b> (middle reels) stands in for everything except fireballs.</li><li><b>6+ fireballs</b> start the <b>HOLD &amp; SPIN</b>: fireballs lock, 3 spins, every new fireball resets to 3. Fireballs show cash or <b>MINI</b> (10x) / <b>MINOR</b> (25x); a <b>MAJOR</b> (100x) can land in the bonus; fill all 15 spots for the <b>GRAND</b> (1,000x).</li>' };
 GAMES.reef = { id: 'reef', title: 'PADRE REEF REELS', short: 'PADRE REEF', sub: '5 LINES · RIO LINK JACKPOTS', bg: 'art/f_bg2.webp', bgw: 'art/f_bgw.webp', big: 'BIG CATCH!', runner: 'art/x_mahi.webp', cols: 3, rows: 3, jackpots: true, lines: true, pays: { CAP: 100, SQUID: 50, SHRIMP: 25, POPPER: 15, WORM: 10, STAR: 5, SHELL: 3, BAR: 2 },
-    img: { BOAT: 'f_boat', REEL: 'f_reel', SONAR: 'f_sonar', CAP: 'f_cap', SQUID: 'f_squid', SHRIMP: 'f_shrimp', POPPER: 'f_popper', WORM: 'f_worm', STAR: 'f_star', SHELL: 'f_shell' },
+    img: { BOAT: 'f_boat_c', REEL: 'f_reel_c', SONAR: 'f_sonar_c', CAP: 'f_cap_c', SQUID: 'f_squid_c', SHRIMP: 'f_shrimp_c', POPPER: 'f_popper_c', WORM: 'f_worm_c', STAR: 'f_star_c', SHELL: 'f_shell_c' },
     names: { BOAT: 'Boat', REEL: 'Reel', SONAR: 'Sonar', CAP: 'Cap', SQUID: 'Squid', SHRIMP: 'Shrimp', POPPER: 'Popper', WORM: 'Worm', STAR: 'Starfish', SHELL: 'Shell', BAR: 'BAR' },
     all: ['BOAT', 'REEL', 'SONAR', 'CAP', 'SQUID', 'SHRIMP', 'POPPER', 'WORM', 'STAR', 'SHELL', 'BAR', 'BAR', 'STAR', 'SHELL', 'WORM'], noExtra: true,
     blurb: 'Fishing off the Island. 3 of a kind on 5 lines, the Cast the Lines fishing bonus, and the shared Rio Link jackpots.',
@@ -157,7 +157,7 @@ const sTick = () => SFX('tick');
 // ---------- symbol tiles ----------
 const asrc = i => 'art/' + (i.includes('.') ? i : i + '.webp');
 function tile(s, mult) { if (s === 'ARROW') return `<div class="sym arw"><svg viewBox="0 0 60 60"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffc42a"/><stop offset="1" stop-color="#b06a00"/></linearGradient></defs><path d="M30 4 L54 30 H39 V56 H21 V30 H6 Z" fill="url(#ag)" stroke="#5a3000" stroke-width="2.5" stroke-linejoin="round"/></svg><b>GROW</b></div>`; // Stampede Gold growing-reel arrow (our own drawing)
-  if (IMG[s]) return `<div class="sym img ${s === 'WILD' ? 'wild' : s === 'COIN' ? 'coin' : ''}" style="background-image:url(${asrc(IMG[s])})">${s === 'WILD' ? '<i>WILD</i>' : ''}${mult > 1 ? `<u>${mult}x</u>` : ''}</div>`;
+  if (IMG[s]) return `<div class="sym img ${s === 'WILD' ? 'wild' : s === 'COIN' ? 'coin' : ''}" style="background-image:url(${asrc(IMG[s])});--pic:url(${asrc(IMG[s])})">${s === 'WILD' ? '<i>WILD</i>' : ''}${mult > 1 ? `<u>${mult}x</u>` : ''}</div>`;
   const L = LET[s]; return `<div class="sym let" style="--a:${L[1]};--b:${L[2]}"><span>${L[0]}</span></div>`; }
 const rnd = () => ALL[Math.floor(Math.random() * (CFG.noExtra ? ALL.length : ALL.length - 1.4))];
 

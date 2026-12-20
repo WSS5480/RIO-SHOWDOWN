@@ -40,6 +40,11 @@
   .sym.img::before { inset: -12px; background-size: cover; filter: blur(9px) brightness(.75) saturate(1.1); z-index: 0; }
   .sym.img::after { inset: 3px; background-size: contain; z-index: 1; }
   .sym.img > * { z-index: 2; }
+  /* Padre Reef (Dec 19 2026, Steve: "Can they fill up the box also?"): the reef pictures are cut out of their blue squares (art/f_*_c.webp),
+     so each one sits big on the same blue tile as the BAR, filling the box edge to edge with no blurred sides */
+  body.g-reef .sym.img { background: radial-gradient(circle at 50% 40%, #1d6fd0, #062a66 75%) !important; box-shadow: inset 0 0 0 1px rgba(143,227,255,.25); }
+  body.g-reef .sym.img::before { display: none; }
+  body.g-reef .sym.img::after { inset: 3px 4px; background-image: var(--pic); }
   .sym.wild i { position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: italic 900 clamp(11px, 3.4vw, 16px) Georgia, serif; color: #fff7d0; text-shadow: 0 0 4px #c03000, 0 2px 0 #5a1500; letter-spacing: 1px; }
   .sym u { position: absolute; top: 2px; right: 3px; text-decoration: none; font: 900 13px system-ui; background: #ff3d00; border-radius: 8px; padding: 0 4px; box-shadow: 0 0 6px #ff9000; }
   .sym.let { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #3b200f, #170a03 75%); box-shadow: inset 0 0 0 1px rgba(255,210,120,.25); }
