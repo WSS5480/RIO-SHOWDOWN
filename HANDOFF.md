@@ -563,3 +563,4 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   symbol any way (or tap the arrow); wrong = nudge + spring back, retry; right = the two symbols trade places, line pays.
   Old reel rounds (no row) still use nudgeRound's reel shift. Help text, rules line and subtitles say SLIDE TO WIN. sw cache v4.
 - Tested in the browser vs a local server: reef 1024x768, stampede + dragon 390x844 — wrong swipe springs back, right one pays.
+- slots.js UI = 2: after a spin, if the server's ui is newer, "Updating the game…" and reload (stops auto).

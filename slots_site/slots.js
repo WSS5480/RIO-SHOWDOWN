@@ -1,6 +1,7 @@
 const FLARE = [0, 0, 0, 0]; let FPART = [], FLOOP = 0;
 // Stampede Gold — play-money video slot with a skill round. The server spins (payout set by the owner in My Apps);
 // this page only shows what the server decided. Our own name, art and code (Dec 10 2026).
+const UI = 2; // matches the games server's UI_VER
 const API = location.hostname === 'localhost' || location.hostname.endsWith('.local') ? (window.__API || '') : 'https://games-server-g12o.onrender.com';
 const $ = id => document.getElementById(id);
 // one script for the casino lobby (index.html) and every game (play.html?g=...)
@@ -457,6 +458,9 @@ async function spinInner() { ac(); const bet = st.bets[st.bi]; if (!st.player) r
     else if (s && s.lost) { tone(200, 0.3, 'sawtooth', 0.04); }
     else if (s) { tone(200, 0.3, 'sawtooth', 0.04); msg(`Time's up. ${s.moves ? (s.moves[0][2] != null ? `Sliding that symbol ${s.moves[0][1]}` : `Reel ${s.moves[0][0] + 1} ${s.moves[0][1]}`) + ` was worth <b>${fmt(s.gain)}</b>` : ''}`); }
     if (s && s.player) r.player = s.player; }
+  // Dec 19 2026 (Steve: "The move down for the win bounces back up. No win" — his page was opened before the update): when the
+  // server has a newer slot page, reload once the round is done so the moves match
+  if (r.ui && r.ui > UI) { msg('Updating the game…'); st.auto = 0; setTimeout(() => location.reload(), 900); }
   st.player = r.player; setBal(r.player.balance); st.busy = false; $('spin').classList.remove('on');
   if (total === 0 && !r.skill) msg('&nbsp;'); if (st.auto > 0 && st.player.balance >= bet) { st.auto--; $('auto').textContent = st.auto ? 'AUTO ' + st.auto : 'AUTO'; setTimeout(spin, 500); } else { st.auto = 0; $('auto').textContent = 'AUTO'; } }
 
