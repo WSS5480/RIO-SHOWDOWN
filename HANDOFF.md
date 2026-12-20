@@ -544,3 +544,8 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   (originals f_*.webp kept). GAMES.reef.img points to the _c files.
 - play.html body.g-reef: tile = same blue as the BAR tile, picture drawn from --pic (set inline in the symbol HTML) at 3-4px inset,
   no blurred side fill. Checked 1024x768 + 390x844, no errors.
+
+### 2026-12-19 — Padre Reef background fish swim (Steve: "Make the fish swim")
+- .sfish now draws its picture twice from --img: ::before = head/body (left 60%), ::after = tail (right 42%, turning at 59%).
+  Tail beats (rotateY ±38°, rotate ±9°) every --tw (0.42–0.56 s), body rocks against it, and the whole fish rises/dips (drift
+  2.6–4.1 s) while it crosses (swim). Reduced-motion turns the beat off. All the reef fish art faces left, which is the way they go.

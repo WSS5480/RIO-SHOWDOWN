@@ -130,8 +130,17 @@
   .pti { text-align: center; } .pti span { display: block; height: 34px; } .pti span .sym { height: 34px; border-radius: 6px; background-size: contain !important; background-repeat: no-repeat; background-position: center; } .pti span .sym.let span { font-size: 15px; }
   .pti b { font: 900 11px system-ui; color: #fff; text-shadow: 0 1px 2px #000; } .pti.jpk b { color: #ffe14a; }
   #sea { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
-  .sfish { position: absolute; left: 110%; aspect-ratio: 3 / 2; background: center / contain no-repeat; opacity: .8; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)) saturate(1.05); animation: swim 24s linear infinite; }
+  .sfish { position: absolute; left: 110%; aspect-ratio: 3 / 2; opacity: .8; filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)) saturate(1.05); animation: swim 24s linear infinite, drift 3s ease-in-out infinite; }
   @keyframes swim { from { left: 110%; } to { left: -40%; } }
+  /* Dec 19 2026 (Steve: "Make the fish swim"): the fish are cut in two — head half and tail half. The tail beats side to side
+     (turning on the body), the body rocks a little against it, and the whole fish rises and dips as it goes. All fish face left. */
+  .sfish::before, .sfish::after { content: ''; position: absolute; inset: 0; background: var(--img) center / contain no-repeat; }
+  .sfish::before { clip-path: inset(-10% 40% -10% -10%); transform-origin: 60% 50%; animation: body var(--tw, .45s) ease-in-out infinite alternate; }
+  .sfish::after { clip-path: inset(-10% -10% -10% 58%); transform-origin: 59% 50%; animation: tail var(--tw, .45s) ease-in-out infinite alternate; }
+  @keyframes tail { from { transform: perspective(260px) rotateY(-38deg) rotate(-9deg); } to { transform: perspective(260px) rotateY(38deg) rotate(9deg); } }
+  @keyframes body { from { transform: perspective(400px) rotateY(5deg) rotate(1.5deg); } to { transform: perspective(400px) rotateY(-5deg) rotate(-1.5deg); } }
+  @keyframes drift { 0%, 100% { transform: translateY(-7px) rotate(-1.5deg); } 50% { transform: translateY(7px) rotate(1.5deg); } }
+  @media (prefers-reduced-motion: reduce) { .sfish::before, .sfish::after { animation: none; } }
   .bub { position: absolute; bottom: -20px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(220,245,255,.6); animation: rise 6s linear infinite; } @keyframes rise { to { transform: translateY(-110vh) translateX(20px); } }
   #app { z-index: 1; transform-origin: top center; }
   .up { color: #6fe36f; } .dn { color: #ff7a6a; } .small { font-size: 12px !important; opacity: .8; text-align: center !important; }
