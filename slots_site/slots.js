@@ -626,44 +626,57 @@ async function linkShow(w, bet) { await banner('JACKPOT WHEEL!', 'Rio Link &midd
       await sleep(2000); d.classList.add('out'); setTimeout(() => d.remove(), 400); await stampede(w.amount, w.pot.toUpperCase() + ' JACKPOT!'); res(w.amount); }, 5800); };
   d.onclick = go; setTimeout(go, st.auto > 0 ? 900 : 6000); }); }
 
-// ---------- PADRE REEF: CAST THE LINES (Dec 11 2026; made livelier the same day — Steve: "Lines need to move and fish swim") ----------
-// The boat drops 3 lines. Lines sway and sag in the current; fish swim right to left with a wavy path and a tail wiggle, each with a prize tag.
-// A hooked fish bites, fights on a tight line, then gets reeled up to the boat with the line following its mouth.
-const FX = [28, 50, 72], FY = [46, 62, 78];
-async function fishShow(fb, bet) { await banner('CAST THE LINES!', 'Hook the fish as they swim by', 'gold', 1900);
-  const d = document.createElement('div'); d.id = 'fsh'; const want = fb.fish.filter(f => f.caught).length;
-  d.innerHTML = `<div class="fhd"><b>CAST THE LINES</b><span id="fcnt">CAUGHT 0 OF ${want}</span><span id="ftot">${fmt(0)}</span></div>
-    <svg class="flines" viewBox="0 0 100 100" preserveAspectRatio="none">${FX.map((x, l) => `<path id="fl${l}" />`).join('')}</svg>
-    ${FX.map((x, l) => `<div class="fhook" id="fh${l}"></div>`).join('')}`;
+// ---------- PADRE REEF: CAST THE LINES (Dec 11 2026; Dec 19 2026 rebuilt — Steve: "Should be below the water and you catch until all
+// lines break from a fish. 5 lines to start. Make fish swim also here") ----------
+// Under the water: the boat's hull floats at the surface and hangs 5 lines. Fish swim in from the right (tail beating) and take a hook.
+// Each bite comes from the server in order: landed = reeled up to the boat for its prize; not landed = the fish fights, snaps that
+// line and bolts. Other fish swim by now and then. The bonus ends when the last line breaks.
+const FX = [16, 33, 50, 67, 84], FY = [60, 46, 70, 52, 64], ROD = FX.map(x => ({ x: 50 + (x - 50) * 0.55, y: 13 }));
+function fishEl(kind, gold, lab) { const e = document.createElement('div'); e.className = 'cfish' + (gold ? ' gold' : '');
+  e.innerHTML = `<i style="--img:url(art/${gold ? 'x_gold' : 'x_' + kind}.webp);--tw:${(0.38 + Math.random() * 0.14).toFixed(2)}s"></i>${lab ? `<b>${lab}</b>` : ''}`; return e; }
+async function fishShow(fb, bet) { await banner('CAST THE LINES!', `${fb.lines || 5} lines down · catch fish until every line breaks`, 'gold', 2100);
+  const N = fb.lines || 5, d = document.createElement('div'); d.id = 'fsh';
+  d.innerHTML = `<div class="fsurf"></div><svg class="fboat" viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M4 6 L196 6 L176 30 Q100 40 24 30 Z"/><path class="keel" d="M60 30 Q100 37 140 30 L100 38 Z"/></svg>
+    <div class="fhd"><b>CAST THE LINES</b><span id="flv">${Array.from({ length: N }, (_, l) => `<em id="fd${l}"></em>`).join('')}<small id="fln">${N} LINES</small></span><span id="fcnt">CAUGHT 0</span><span id="ftot">${fmt(0)}</span></div>
+    <svg class="flines" viewBox="0 0 100 100" preserveAspectRatio="none">${FX.slice(0, N).map((x, l) => `<path id="fl${l}" />`).join('')}</svg>
+    ${FX.slice(0, N).map((x, l) => `<div class="fhook" id="fh${l}"></div>`).join('')}<div class="fsnap" id="fsnap">SNAP!</div>`;
   document.body.appendChild(d); noise(0.6, 0.12, 700);
-  const W = () => d.clientWidth, H = () => d.clientHeight, fw = () => Math.min(W() * 0.32, 200), ROD = { x: 50, y: 21 };
-  const lane = FX.map(() => ({ fish: null })); let got = 0, sum = 0, live = 0, done = 0; const t0 = performance.now(); let stop = false;
-  const fish = fb.fish.map((f, i) => { const e = document.createElement('div'); e.className = 'cfish' + (f.pot ? ' gold' : '');
-    const lab = f.pot ? `${f.pot.toUpperCase()}<br>${fmt(f.amount)}` : fmt(f.caught ? f.amount : f.v * bet);
-    e.innerHTML = `<i style="background-image:url(art/${f.pot ? 'x_gold' : 'x_' + f.kind}.webp);animation-delay:-${(i * 0.17) % 0.5}s"></i><b>${lab}</b>`; e.style.visibility = 'hidden'; d.appendChild(e);
-    return { f, e, start: 900 + i * 1150, st: 'wait', x: 0, y: 0, sp: 0.11 + (i % 3) * 0.02, ph: i * 1.7 }; });
+  const W = () => d.clientWidth, H = () => d.clientHeight, fw = () => Math.min(W() * 0.3, 210);
+  const lane = Array.from({ length: N }, () => ({ fish: null, broke: false, whip: 0 })); let got = 0, sum = 0, left = N; const t0 = performance.now(); let stop = false;
+  // the bites, in order (from the server), plus a few fish that just swim past
+  const bites = fb.fish.map((f, i) => { const lab = !f.caught ? fmt(f.v * bet) : f.pot ? `${f.pot.toUpperCase()}<br>${fmt(f.amount)}` : fmt(f.amount);
+    const e = fishEl(f.kind, f.pot, lab); e.style.visibility = 'hidden'; d.appendChild(e); return { f, e, st: 'wait', x: 0, y: 0, sp: 0.12 + Math.random() * 0.04, ph: i * 1.7 }; });
+  const extras = []; let nextExtra = 2500;
   const mouth = o => ({ x: (o.x + fw() * 0.07) / W() * 100, y: (o.y + fw() * 0.33) / H() * 100 });
-  const finish = async o => { o.e.remove(); got++; const a = o.f.amount; $('fcnt').textContent = `CAUGHT ${got} OF ${want}`; rollTo($('ftot'), sum, sum + a, 500); sum += a;
-    if (o.f.pot) await stampede(a, o.f.pot.toUpperCase() + ' JACKPOT!'); else sWin(a >= bet * 10); done++; };
+  const land = async o => { o.e.remove(); got++; const a = o.f.amount; $('fcnt').textContent = `CAUGHT ${got}`; rollTo($('ftot'), sum, sum + a, 500); sum += a;
+    if (o.f.pot) await stampede(a, o.f.pot.toUpperCase() + ' JACKPOT!'); else sWin(a >= bet * 10); };
+  const snap = l => { const L = lane[l]; L.broke = true; L.whip = performance.now(); left--; $('fd' + l).classList.add('gone'); $('fln').textContent = left === 1 ? '1 LINE LEFT' : left ? left + ' LINES' : 'NO LINES'; SFX('splash'); tone(1400, 0.05, 'square', 0.06); tone(220, 0.25, 'sawtooth', 0.05);
+    const s = $('fsnap'); s.style.left = FX[l] + '%'; s.style.top = (FY[l] - 10) + '%'; s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); };
+  let bi = 0, lastSpawn = -9999;
   return new Promise(res => { let last = t0;
     const frame = now => { if (stop) return; const t = now - t0, dt = Math.min(50, now - last); last = now; const w = W(), h = H(), fwp = fw();
-      for (const o of fish) { const L = lane[o.f.lane], baseY = FY[o.f.lane] / 100 * h - fwp * 0.33;
-        if (o.st === 'wait') { if (t < o.start) continue; o.st = 'swim'; o.x = w + 20; o.e.style.visibility = ''; live++; }
+      // next biter: when its line is free and the last one had a head start
+      if (bi < bites.length) { const o = bites[bi]; if (!lane[o.f.line].fish && !lane[o.f.line].busy && t - lastSpawn > 1100 && t > 600) { o.st = 'swim'; o.x = w + 20; o.e.style.visibility = ''; lane[o.f.line].busy = o; lastSpawn = t; bi++; } }
+      if (t > nextExtra && bi < bites.length) { nextExtra = t + 2600 + Math.random() * 2500; const e = fishEl(['red', 'trout', 'mahi'][Math.floor(Math.random() * 3)], false, ''); e.classList.add('pass'); d.insertBefore(e, d.querySelector('.flines')); extras.push({ e, x: w + 20, y: h * (0.3 + Math.random() * 0.55), sp: 0.16 + Math.random() * 0.08 }); }
+      for (const x of extras) { if (x.done) continue; x.x -= x.sp * dt * (w / 390); x.e.style.transform = `translate(${x.x}px, ${x.y + Math.sin(t / 420 + x.sp * 40) * 8}px) scale(.62)`; if (x.x < -fwp - 20) { x.done = true; x.e.remove(); } }
+      for (const o of bites) { if (o.st === 'wait' || o.st === 'gone') continue; const l = o.f.line, baseY = FY[l] / 100 * h - fwp * 0.33, hx = FX[l] / 100 * w - fwp * 0.07;
         if (o.st === 'swim') { o.x -= o.sp * dt * (w / 390); o.y = baseY + Math.sin(t / 380 + o.ph) * 9;
-          const hx = FX[o.f.lane] / 100 * w - fwp * 0.07;
-          if (o.f.caught && !L.fish && o.x <= hx) { o.st = 'fight'; o.t1 = t; L.fish = o; o.e.classList.add('hooked'); tone(520, 0.12, 'square', 0.05); tone(780, 0.2, 'triangle', 0.05); }
-          else if (o.x < -fwp - 20) { o.st = 'gone'; o.e.remove(); done++; } }
-        if (o.st === 'fight') { const k = t - o.t1; o.x = FX[o.f.lane] / 100 * w - fwp * 0.07 + Math.sin(k / 45) * 10 + Math.sin(k / 23) * 4; o.y = baseY + Math.sin(k / 37) * 7;
-          if (k > 950) { o.st = 'reel'; o.t1 = t; o.x0 = o.x; o.y0 = o.y; } }
-        if (o.st === 'reel') { const k = Math.min(1, (t - o.t1) / 1300), e2 = k * k * (3 - 2 * k), tx = ROD.x / 100 * w - fwp * 0.07, ty = ROD.y / 100 * h - fwp * 0.33;
-          o.x = o.x0 + (tx - o.x0) * e2 + Math.sin(k * 20) * 6 * (1 - k); o.y = o.y0 + (ty - o.y0) * e2; o.sc = 1 - 0.6 * e2; if (k >= 1) { o.st = 'gone'; L.fish = null; SFX('splash'); finish(o); } }
-        if (o.st !== 'gone' && o.st !== 'wait') o.e.style.transform = `translate(${o.x}px, ${o.y}px) scale(${o.sc || 1})`; }
-      FX.forEach((x, l) => { const L = lane[l], P = $('fl' + l), hk = $('fh' + l); let ex, ey, sag;
-        if (L.fish) { const m = mouth(L.fish); ex = m.x; ey = m.y; sag = L.fish.st === 'fight' ? 0 : 1.5; P.classList.add('tug'); }
-        else { ex = x + Math.sin(t / 900 + l * 2) * 2.2; ey = FY[l] + Math.sin(t / 640 + l) * 1.6; sag = 4 + Math.sin(t / 1100 + l) * 1.5; P.classList.remove('tug'); }
-        const cx = (ROD.x + ex) / 2 + Math.sin(t / 1300 + l) * 2 * (L.fish ? 0 : 1), cy = (ROD.y + ey) / 2 + sag;
-        P.setAttribute('d', `M${ROD.x} ${ROD.y} Q${cx} ${cy} ${ex} ${ey}`); hk.style.left = ex + '%'; hk.style.top = ey + '%'; hk.style.opacity = L.fish ? 0 : 1; });
-      if (done >= fish.length) { stop = true; setTimeout(async () => { await banner('NICE CATCH!', fmt(fb.total), 'gold', 2000); d.classList.add('out'); await sleep(400); d.remove(); res(fb.total); }, 500); return; }
+          if (o.x <= hx) { o.st = 'fight'; o.t1 = t; lane[l].fish = o; o.e.classList.add('hooked'); tone(520, 0.12, 'square', 0.05); tone(780, 0.2, 'triangle', 0.05); } }
+        if (o.st === 'fight') { const k = t - o.t1, hard = o.f.caught ? 1 : 1.8; o.x = hx + Math.sin(k / 45) * 10 * hard + Math.sin(k / 23) * 4 * hard; o.y = baseY + Math.sin(k / 37) * 7 * hard;
+          if (!o.f.caught && k > 1500) { o.st = 'bolt'; o.t1 = t; lane[l].fish = null; snap(l); o.e.classList.add('free'); }
+          else if (o.f.caught && k > 950) { o.st = 'reel'; o.t1 = t; o.x0 = o.x; o.y0 = o.y; } }
+        if (o.st === 'bolt') { o.x -= 0.55 * dt * (w / 390); o.y += Math.sin(t / 60) * 2 + 0.03 * dt; if (o.x < -fwp - 30) { o.st = 'gone'; o.e.remove(); lane[l].busy = null; } }
+        if (o.st === 'reel') { const k = Math.min(1, (t - o.t1) / 1300), e2 = k * k * (3 - 2 * k), tx = ROD[l].x / 100 * w - fwp * 0.07, ty = ROD[l].y / 100 * h - fwp * 0.33;
+          o.x = o.x0 + (tx - o.x0) * e2 + Math.sin(k * 20) * 6 * (1 - k); o.y = o.y0 + (ty - o.y0) * e2; o.sc = 1 - 0.6 * e2; if (k >= 1) { o.st = 'gone'; lane[l].fish = null; lane[l].busy = null; SFX('splash'); land(o); } }
+        if (o.st !== 'gone') o.e.style.transform = `translate(${o.x}px, ${o.y}px) scale(${o.sc || 1})`; }
+      lane.forEach((L, l) => { const P = $('fl' + l), hk = $('fh' + l), R = ROD[l]; let ex, ey, sag;
+        if (L.broke) { const k = Math.min(1, (now - L.whip) / 600); ex = R.x + (FX[l] - R.x) * 0.35 * (1 - k) + Math.sin(k * 14) * 3 * (1 - k); ey = R.y + (FY[l] - R.y) * 0.35 * (1 - k) + 4 * k; sag = 3; P.classList.remove('tug'); P.classList.add('broke'); hk.style.opacity = 0; }
+        else if (L.fish) { const m = mouth(L.fish); ex = m.x; ey = m.y; sag = L.fish.st === 'fight' ? 0 : 1.5; P.classList.add('tug'); hk.style.opacity = 0; }
+        else { ex = FX[l] + Math.sin(t / 900 + l * 2) * 2.2; ey = FY[l] + Math.sin(t / 640 + l) * 1.6; sag = 4 + Math.sin(t / 1100 + l) * 1.5; P.classList.remove('tug'); hk.style.opacity = 1; }
+        const cx = (R.x + ex) / 2 + Math.sin(t / 1300 + l) * 2 * (L.fish ? 0 : 1), cy = (R.y + ey) / 2 + sag;
+        P.setAttribute('d', `M${R.x} ${R.y} Q${cx} ${cy} ${ex} ${ey}`); hk.style.left = ex + '%'; hk.style.top = ey + '%'; });
+      if (bi >= bites.length && bites.every(o => o.st === 'gone')) { stop = true; setTimeout(async () => {
+          await banner(left ? 'NICE CATCH!' : 'ALL LINES BROKE!', `${got} fish · ${fmt(fb.total)}`, 'gold', 2200); d.classList.add('out'); await sleep(400); d.remove(); res(fb.total); }, 500); return; }
       requestAnimationFrame(frame); };
     requestAnimationFrame(frame); }); }
 

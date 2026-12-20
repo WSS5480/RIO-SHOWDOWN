@@ -549,3 +549,11 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - .sfish now draws its picture twice from --img: ::before = head/body (left 60%), ::after = tail (right 42%, turning at 59%).
   Tail beats (rotateY ±38°, rotate ±9°) every --tw (0.42–0.56 s), body rocks against it, and the whole fish rises/dips (drift
   2.6–4.1 s) while it crosses (swim). Reduced-motion turns the beat off. All the reef fish art faces left, which is the way they go.
+
+### 2026-12-19 — Cast the Lines rebuilt under the water (same Steve message)
+- slots.js fishShow: reef sea background (f_bg2), surface band + boat hull silhouette bobbing at the top, 5 lines from the hull.
+  Bites come in server order, one per free line: landed = fight then reel up to the boat (prize rolls in); not landed = harder
+  fight, SNAP!, line whips back and goes dashed red, fish bolts left (tag crossed out). Extra fish swim past now and then.
+  Header: 5 hook dots + "N LINES", CAUGHT n, total. Ends "ALL LINES BROKE!" with fish count and total.
+- Fish swim with the split head/tail beat (same keyframes as the background fish), faster tail while hooked.
+- Tested with a real engine result in the browser (1024x768): finishes, total matches, no errors.
