@@ -159,7 +159,7 @@ async function gridShow(F) { view('hv'); await banner('BONUS GRID!', F.boost > 1
   if (F.boost > 1) { sBoom(); await banner(`FIREBALL ${F.boost}x!`, `${F.xTotal}x = ${fmt(F.total)}`, 1900); }
   await banner('BONUS GRID WIN', fmt(F.total), 1800); return F.total; }
 // ---------- menu / help / sign in ----------
-function showSignIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Rio Fireball uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
+function showSignIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Frontier Roulette uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
 function showHelp() { modal(`<h2>How it pays</h2><table>
   <tr><td>Straight up (1 number)</td><td>25 to 1</td></tr><tr><td>Split (2)</td><td>17 to 1</td></tr><tr><td>Street (3)</td><td>11 to 1</td></tr><tr><td>Corner (4)</td><td>8 to 1</td></tr><tr><td>Line (6)</td><td>5 to 1</td></tr><tr><td>Dozen or column (12)</td><td>2 to 1</td></tr><tr><td>Red, black, odd, even, 1-18, 19-36</td><td>1 to 1</td></tr></table>
   <ul><li><b>Bonus numbers:</b> after bets close, 3 to 7 numbers light up. Some get a <b>FIREBALL</b> booster from 2x to 20x.</li>

@@ -15,7 +15,7 @@ The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) 
   Dragon of the Rio https://rio-showdown.onrender.com/slots/play.html?g=dragon
   Lord of the Gulf https://rio-showdown.onrender.com/slots/play.html?g=gulf
   Rio Firecrackers https://rio-showdown.onrender.com/slots/play.html?g=fire
-  Rio Fireball https://rio-showdown.onrender.com/slots/roulette.html
+  Frontier Roulette https://rio-showdown.onrender.com/slots/roulette.html
   Frontier Casino https://rio-showdown.onrender.com/slots/
   Buzz Bites https://rio-showdown.onrender.com/bees/
   Golf https://rio-showdown.onrender.com/golf/
@@ -521,3 +521,8 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - While a deposit waits it offers phone notices once (cw-asked); then the server pushes even with the app closed.
   sw.js (cache frontier-v3) shows the push and opens /slots/ on tap. slots.js calls window.cashWatchNow() after a deposit starts.
 - Tested in a browser against a local games server: deposit credited -> banner + balance $20.00 within 8 s, sheet closed.
+
+### 2026-12-19 — Rio Fireball renamed Frontier Roulette (Steve: "Change frontier fireball to frontier roulette")
+- roulette.html title + new logo art/logo_froul.webp (old flaming wheel art, new gold FRONTIER ROULETTE lettering; logo_rfire.webp
+  kept but unused), lobby card, sign-in text. In-game booster is still called FIREBALL (ask Steve / David before keeping it).
+- Attorney list: "Frontier Roulette" replaces "Rio Fireball" (the old name was close to a real product).
