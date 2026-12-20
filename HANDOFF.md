@@ -569,3 +569,5 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 - Help: 50-lines rule for every 5-reel game (not on Padre Reef), Gulf pay list x0.921, Stampede growing-reels text, rise meter
   "50 LINES · BOTTOM 4 ROWS", win text "N × symbol on line L (· mult)". Subtitles 50 LINES. UI 3, sw cache v5.
 - Browser check vs local server: stampede/mustang/ridge 390x844, gulf 1024x768 — up/down slide pays, no errors.
+
+### 2026-12-19 — Golf online PLAY AGAIN recreates the game (golf_site rebuilt; siege_site/net.js re-copied). Details: LONE-STAR-LINKS HANDOFF.

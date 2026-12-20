@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=mxv6nna4';
-import { createWorld, V3 } from './world.js?v=mxv6nna4';
-import { Golfer } from './golfer.js?v=mxv6nna4';
-import { createUI, yd, ft, toPar } from './ui.js?v=mxv6nna4';
-import { createAuto } from './auto.js?v=mxv6nna4';
-import { showHowTo, showControls } from './howto.js?v=mxv6nna4';
-import { createLobby } from './lobby.js?v=mxv6nna4';
+import { makeTextures, loadArt } from './tex.js?v=mxv90s0l';
+import { createWorld, V3 } from './world.js?v=mxv90s0l';
+import { Golfer } from './golfer.js?v=mxv90s0l';
+import { createUI, yd, ft, toPar } from './ui.js?v=mxv90s0l';
+import { createAuto } from './auto.js?v=mxv90s0l';
+import { showHowTo, showControls } from './howto.js?v=mxv90s0l';
+import { createLobby } from './lobby.js?v=mxv90s0l';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -84,7 +84,7 @@ function go(k, cfg) {
   if (k === 'solo') { A.mk = G.mcourseKey(cfg) || A.mk || 'resaca'; A.cfg = { players: [{ name: 'You', color: G.COLORS[0] }], opts: { ctp: false }, course: A.mk }; let done = false; try { done = localStorage.getItem('lsl-practiced') === '1'; } catch (e) {} if (!done && !QS.has('nopractice')) return practice(); return startMatch(A.cfg); }
   if (k === 'start') return startMatch(cfg || A.cfg);
   if (k === 'exitGame') { U.show(null); if (A.online) { lobby.exit(); A.online = null; title(); return lobby.open(); } const pk = A.cfg && G.pcourseKey(A.cfg.course); return pk ? go('puttCourse', pk) : title(); }
-  if (k === 'again') { if (A.online) { lobby.exit(); A.online = null; title(); return lobby.open(); } return startMatch(A.cfg); }
+  if (k === 'again') { if (A.online) { lobby.course = A.online.course || (A.s && A.s.course) || null; A.online = null; title(); return lobby.rematch(); } return startMatch(A.cfg); } // Dec 19 2026: online PLAY AGAIN makes the same game again
   if (k === 'history') { if (A.online) { lobby.exit(); A.online = null; } if (A.mode !== 'title') title(); A.mode = 'title'; return U.history(histLoad(), () => title()); }
   if (k === 'online') { window.LSL_COURSE = A.mk || 'resaca'; return lobby.open(); }
   if (k === 'puttMenu') { if (A.online) { lobby.exit(); A.online = null; } if (A.mode !== 'title') title(); A.mode = 'title'; return U.puttMenu(); }
