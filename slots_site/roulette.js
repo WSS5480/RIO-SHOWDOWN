@@ -118,7 +118,7 @@ $('spin').onclick = async () => { ac(); if (!MUSIC) music(true); if (st.busy) re
   st.busy = true; $('spin').disabled = true; $('win').textContent = ''; const bets = Object.assign({}, st.bets);
   const r = await api('/casino/roulette', { t: st.t, bets }); if (r.error) { st.busy = false; $('spin').disabled = false; hint(r.error === 'network' ? 'No connection. Try again.' : r.error); return; }
   st.last = bets; const FT = (r.fire ? r.fire.total : 0) + (r.link ? r.link.amount : 0); st.shown = r.player.balance - FT; setBal(st.shown); /* the bet is off; the bonus shows when it plays */ view('wv'); $('wmsg').innerHTML = 'Bets closed'; $('bons').innerHTML = ''; markBonus([]); $('mv').className = '';
-  // bonus numbers light up one by one, some with a FIREBALL booster
+  // bonus numbers light up one by one, some with a HOT SHOT booster
   await sleep(500); $('wmsg').innerHTML = 'BONUS NUMBERS'; for (const b of r.bonus) { sWhoosh(); const e = document.createElement('div'); e.className = 'bn ' + col(b.n); e.innerHTML = `${b.n}${b.x > 1 ? `<i>${b.x}x</i>` : ''}`; $('bons').appendChild(e); markBonus(r.bonus.slice(0, $('bons').children.length)); if (b.x > 1) { const q = e.getBoundingClientRect(); burst(q.left + 20, q.top + 20, 24, true); sBoom(); } await sleep(b.x > 1 ? 650 : 380); }
   const mine = r.bonus.filter(b => bets['n-' + b.n]); $('wmsg').innerHTML = mine.length ? `You're on ${mine.map(b => b.n).join(', ')} — hit it for the BONUS GRID!` : 'No straight-up chip on a bonus number this time';
   await sleep(700); $('wmsg').innerHTML = 'No more bets'; sWhoosh();
@@ -142,13 +142,13 @@ function moveRound(r) { return new Promise(async res => { const B = r.skill, bas
     else { tone(160, 0.2, 'sawtooth', 0.05); await nudge(dir); await nudge(dir === 'up' ? 'down' : 'up'); } }; // wrong way springs back; try again
   $('mvL').onclick = () => go('down'); $('mvR').onclick = () => go('up'); }); }
 // ---------- BONUS GRID (the rules page): 149 pockets of 30x-500x the chip, DOUBLE pockets double the board and drop the ball again ----------
-async function gridShow(F) { view('hv'); await banner('BONUS GRID!', F.boost > 1 ? `FIREBALL ${F.boost}x on your number` : `${fmtS(F.stake)} chip goes to the grid`, 2000);
-  const s = F.stake, G2 = $('hgrid'); $('hstake').textContent = `${fmtS(s)} chip on the winning number`; $('hboost').textContent = F.boost > 1 ? `FIREBALL ${F.boost}x` : '';
+async function gridShow(F) { view('hv'); await banner('BONUS GRID!', F.boost > 1 ? `HOT SHOT ${F.boost}x on your number` : `${fmtS(F.stake)} chip goes to the grid`, 2000);
+  const s = F.stake, G2 = $('hgrid'); $('hstake').textContent = `${fmtS(s)} chip on the winning number`; $('hboost').textContent = F.boost > 1 ? `HOT SHOT ${F.boost}x` : '';
   G2.innerHTML = F.board.map((v, i) => `<div class="gp${v === 'D' ? ' d' : v >= 200 ? ' top' : v >= 75 ? ' hi' : ''}" data-i="${i}">${v === 'D' ? '2X' : v + 'x'}</div>`).join('');
   $('hspins').textContent = 'Each pocket pays its prize x your chip. 2X doubles them all and drops again.'; await sleep(1400);
   const ballE = $('gball'), cellAt = i => G2.children[i];
   const put = i => { const hv = $('hv').getBoundingClientRect(), q = cellAt(i).getBoundingClientRect(); ballE.style.left = (q.left - hv.left + q.width / 2 - 15) + 'px'; ballE.style.top = (q.top - hv.top + q.height / 2 - 15) + 'px'; };
-  for (const d of F.drops) { $('hspins').textContent = 'DROPPING THE FIREBALL…'; ballE.style.display = 'block'; ballE.style.transition = 'left .12s, top .12s';
+  for (const d of F.drops) { $('hspins').textContent = 'DROPPING THE BALL…'; ballE.style.display = 'block'; ballE.style.transition = 'left .12s, top .12s';
     for (let h = 0; h < 14; h++) { put(Math.floor(Math.random() * F.board.length)); sTick(); await sleep(90 + h * 12); }
     put(d.i); await sleep(300); sBoom(); const c = cellAt(d.i); c.classList.add('land'); { const q = c.getBoundingClientRect(); burst(q.left + q.width / 2, q.top + q.height / 2, 30, true); }
     if (d.double) { await banner('DOUBLE!', 'every value doubles', 1300);
@@ -156,14 +156,14 @@ async function gridShow(F) { view('hv'); await banner('BONUS GRID!', F.boost > 1
     else await sleep(700); }
   ballE.style.display = 'none'; const x = F.x;
   await banner(`${x}x YOUR CHIP`, fmt(Math.round(x * s)), 1700);
-  if (F.boost > 1) { sBoom(); await banner(`FIREBALL ${F.boost}x!`, `${F.xTotal}x = ${fmt(F.total)}`, 1900); }
+  if (F.boost > 1) { sBoom(); await banner(`HOT SHOT ${F.boost}x!`, `${F.xTotal}x = ${fmt(F.total)}`, 1900); }
   await banner('BONUS GRID WIN', fmt(F.total), 1800); return F.total; }
 // ---------- menu / help / sign in ----------
 function showSignIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Frontier Roulette uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
 function showHelp() { modal(`<h2>How it pays</h2><table>
   <tr><td>Straight up (1 number)</td><td>25 to 1</td></tr><tr><td>Split (2)</td><td>17 to 1</td></tr><tr><td>Street (3)</td><td>11 to 1</td></tr><tr><td>Corner (4)</td><td>8 to 1</td></tr><tr><td>Line (6)</td><td>5 to 1</td></tr><tr><td>Dozen or column (12)</td><td>2 to 1</td></tr><tr><td>Red, black, odd, even, 1-18, 19-36</td><td>1 to 1</td></tr></table>
-  <ul><li><b>Bonus numbers:</b> after bets close, 3 to 7 numbers light up. Some get a <b>FIREBALL</b> booster from 2x to 20x.</li>
-  <li><b>Bonus grid:</b> a <b>straight-up</b> chip on the winning number, when it's a bonus number, goes to the BONUS GRID: 149 prize pockets (each shows its prize as x your chip) plus a few 2X DOUBLE pockets. A fireball drops in. DOUBLE doubles every value and drops again; any other pocket pays its value. The FIREBALL booster multiplies the prize. Top prize 2,500x your chip.</li>
+  <ul><li><b>Bonus numbers:</b> after bets close, 3 to 7 numbers light up. Some get a <b>HOT SHOT</b> booster from 2x to 20x.</li>
+  <li><b>Bonus grid:</b> a <b>straight-up</b> chip on the winning number, when it's a bonus number, goes to the BONUS GRID: 149 prize pockets (each shows its prize as x your chip) plus a few 2X DOUBLE pockets. A fireball drops in. DOUBLE doubles every value and drops again; any other pocket pays its value. The HOT SHOT booster multiplies the prize. Top prize 2,500x your chip.</li>
   <li><b>Rio Link jackpots:</b> any round can win a shared MINI, MINOR, MAJOR or GRAND, same as every Frontier Casino game.</li>
   <li><b>Skill:</b> a regular win stops the ball one pocket short. The lit arrow shows the way: move the ball ahead or back within 30 seconds to collect. A wrong move springs back. No move, no win. The bonus grid and jackpots pay without a move.</li>
   <li>Chips $0.25 to $5 a tap, up to $25 a spin.</li></ul><button class="gbtn" id="cx">Got it</button>`); $('cx').onclick = close; }

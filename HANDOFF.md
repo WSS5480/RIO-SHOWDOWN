@@ -532,3 +532,7 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   darker copy of itself in ::before that fills the cell. Coins (.coin/.coinc) skip the blur. Badges (WILD, 2x) sit on top (z 2).
   Before, cover cropped square art in the wide 3x3 Padre Reef cells (starfish, captain hat, boat cut off).
 - Checked: Padre Reef 1024x768 + 390x844, Stampede, Dragon, Blaze, Fire, Mustang, Gulf at 390x844. No errors.
+
+### 2026-12-19 — Frontier Roulette boosters renamed FIREBALL -> HOT SHOT (Steve: "1 yes")
+- roulette.js banners/help/grid labels and the lobby blurb. Engine field names (r.fire, F.boost) unchanged. "Rio Blaze Fireball"
+  slot keeps its name (Steve didn't ask).
