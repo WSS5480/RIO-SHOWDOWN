@@ -564,3 +564,8 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
   Old reel rounds (no row) still use nudgeRound's reel shift. Help text, rules line and subtitles say SLIDE TO WIN. sw cache v4.
 - Tested in the browser vs a local server: reef 1024x768, stampede + dragon 390x844 — wrong swipe springs back, right one pays.
 - slots.js UI = 2: after a spin, if the server's ui is newer, "Updating the game…" and reload (stops auto).
+
+### 2026-12-19 — Slots: up/down slides only; Stampede/Mustang/Ridge/Gulf shown as 50 lines
+- Help: 50-lines rule for every 5-reel game (not on Padre Reef), Gulf pay list x0.921, Stampede growing-reels text, rise meter
+  "50 LINES · BOTTOM 4 ROWS", win text "N × symbol on line L (· mult)". Subtitles 50 LINES. UI 3, sw cache v5.
+- Browser check vs local server: stampede/mustang/ridge 390x844, gulf 1024x768 — up/down slide pays, no errors.
