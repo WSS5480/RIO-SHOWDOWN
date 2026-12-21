@@ -638,3 +638,5 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   the lobby (index.html script) shows a gold "Join your friend's blackjack table CODE" bar once she's signed in, and
   blackjack.html without a code opens the waiting table. Cleared when the table opens. Note: a player whose page is closed
   for over 90 s is dropped from the table at the next round (AWAY_MS).
+- Dec 20 (Steve: "I sent her the code also"): entering a code while signed out now goes to sign-in and saves the code (same
+  bj-join path as the link) instead of showing an error. Menu says "Play with friends (up to 8)" (was 6; tables hold 8).
