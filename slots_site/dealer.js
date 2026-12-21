@@ -12,7 +12,7 @@ const DEALER = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   let vI = null, vA = null, cur = null, lastGreet = 0, voices = {}, endT = 0;
   function init() { vI = document.getElementById('vIdle'); vA = document.getElementById('vAct'); if (!CLIPS && vI) vI.parentNode.classList.add('still'); if (!vI || still || !CLIPS) return;
-    vI.src = B + 'idle.mp4'; vI.play().catch(() => {});
+    vI.src = B + 'idle.mp4?v=2'; vI.play().catch(() => {});
     vA.addEventListener('ended', done); vA.addEventListener('error', done);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { vI.pause(); vA.pause(); } else vI.play().catch(() => {}); });
     // keep the idle loop alive: iOS pauses video after interruptions; the first tap anywhere restarts it

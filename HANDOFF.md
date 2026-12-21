@@ -606,3 +606,5 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - Dec 20 (Steve's iPad recording: "Not working"): the page's own listening failed on iPad and left the sound in recording
   mode, so her answers went silent. On iPhone/iPad the mic button now opens the keyboard (use the keyboard's mic). Speech no
   longer calls speak() right after cancel() (Safari drops it). "I show a queen" (was "I show queen").
+- Dec 20 (Steve: "She kept taking deep sighs"): the idle loop had her one big breath (12.3-13.5 s of the video) every loop.
+  idle.mp4 is now 13.75-15.05 s (the calmest stretch, measured) forward + reversed, 2.7 s; dealer.js loads idle.mp4?v=2.
