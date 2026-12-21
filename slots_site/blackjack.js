@@ -214,7 +214,7 @@ async function refreshMe() { try { const r = await fetch(API + '/casino/me?t=' +
 async function poll() { if (!st.code) return; try { const j = await tapi({ a: 'state', v: st.ver });
     if (j.same) { if (st.table) { st.table.left = j.left; tableMsg(); } } else if (j.code) await applyTable(j); else if (j.status === 404) { modal('<h2>Table closed</h2><p>That table code is not open any more.</p><a class="bbtn gb" href="blackjack.html">Play solo</a>'); st.code = ''; return; } } catch (e) {}
   setTimeout(poll, document.hidden ? 4000 : 1000); }
-async function openTable(code) { st.code = code; history.replaceState(null, '', 'blackjack.html?table=' + code); sizeTable(); drawSeats(); await refreshMe();
+async function openTable(code) { st.code = code; if (st.t) try { localStorage.removeItem('bj-join'); } catch (e) {} history.replaceState(null, '', 'blackjack.html?table=' + code); sizeTable(); drawSeats(); await refreshMe();
   const j = await tapi({ a: 'join' }); if (j.error && !j.code) { msg(esc(j.error)); } if (j.code) await applyTable(j); poll(); }
 function inviteSheet() { const url = location.origin + location.pathname + '?table=' + st.code;
   modal(`<h2>Invite friends</h2><div class="code">${st.code}</div><p style="text-align:center">Up to 8 players. Friends open Frontier 21 and enter this code, or tap your link. Everyone bets their own ${st.mode === 'cash' ? 'cash' : 'play'} credit.</p>
@@ -226,7 +226,11 @@ function friendsSheet() { modal(`<h2>Play with friends</h2><p style="text-align:
   $('mk').onclick = async () => { if (!st.t) return signIn(); const j = await post('/casino/bjt', { a: 'create' }); if (j.error) { $('mk').textContent = j.error; return; } close(); await openTable(j.code); inviteSheet(); };
   $('jn').onclick = async () => { const c = $('cd').value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length !== 5) return; close(); await openTable(c); }; }
 // ---------- menu / sheets ----------
-function signIn() { modal(`<h2>Sign in first</h2><p style="text-align:center">Frontier 21 uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby, then come back.</p><a class="bbtn gb" href="./">Go to the lobby</a>`); }
+// invite links survive sign-in (Dec 20 2026, Steve: "Sent link. She's playing but cannot see me."): a friend who opens the link
+// before signing in is sent to the lobby; the table code waits in bj-join and the lobby / this page bring her back to the table
+function pendingJoin() { try { const p = JSON.parse(localStorage.getItem('bj-join') || 'null'); return p && Date.now() - p.at < 3600e3 ? p.code : ''; } catch (e) { return ''; } }
+function signIn() { if (st.code) try { localStorage.setItem('bj-join', JSON.stringify({ code: st.code, at: Date.now() })); } catch (e) {}
+  modal(`<h2>Sign in first</h2><p style="text-align:center">Frontier 21 uses your Frontier Casino account and balance. Sign in or buy in at the casino lobby${st.code ? `, then you'll come right back to table ${st.code}` : ', then come back'}.</p><a class="bbtn gb" href="./">Go to the lobby</a>`); }
 function rulesSheet() { const R = st.rules || {}; modal(`<h2>How to play</h2><p>Beat the dealer: get closer to 21 without going over. Face cards count 10, aces 1 or 11.</p>
   <table><tr><td>Blackjack</td><td>${(R.bjPays || '3:2').replace(':', ' to ')}</td></tr><tr><td>Win</td><td>1 to 1</td></tr><tr><td>Insurance</td><td>2 to 1</td></tr><tr><td>Surrender</td><td>${R.surrender ? 'half back' : 'off'}</td></tr>
   <tr><td>Perfect Pairs: mixed, colored, perfect</td><td>6, 12, 25 to 1</td></tr><tr><td>21+3: flush, straight, trips, straight flush, suited trips</td><td>5, 10, 30, 40, 100 to 1</td></tr></table>
@@ -294,6 +298,7 @@ $('bIns').onclick = () => move('insure', st.round.hands.map(h => !st.code || h.s
 addEventListener('resize', () => { sizeTable(); drawSeats(); if (st.round) layout(st.round); });
 async function load() { sizeTable(); drawChips(); drawSeats(); controls();
   if (!st.t) { msg('Sign in at the casino lobby to play.'); return signIn(); }
+  if (!st.code && pendingJoin()) st.code = pendingJoin();
   if (st.code) return openTable(st.code);
   const j = await api({ a: 'state' }); if (j.error) { msg(j.status === 404 ? 'Sign in at the casino lobby to play.' : esc(j.error)); if (j.status === 404) signIn(); return; }
   take(j); drawPrint(); drawSeats();

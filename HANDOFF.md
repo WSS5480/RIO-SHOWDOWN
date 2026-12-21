@@ -633,3 +633,8 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   blackjack clip, win = "You win!" (only when she didn't bust), push = "Push"; that hand glows (.ph.call) while she says it.
   Losses: no line per hand; one shrug only if nothing else was said. Friends' tables: every phone calls every seat when the
   round turns 'done'. DEALER.seq() clears anything still waiting first.
+- Dec 20 (Steve: "Sent link. She's playing but cannot see me."): a friend who opened the invite link before signing in was sent
+  to the lobby and the table code was lost, so she ended up at her own solo table. signIn() now saves the code (bj-join, 1 h);
+  the lobby (index.html script) shows a gold "Join your friend's blackjack table CODE" bar once she's signed in, and
+  blackjack.html without a code opens the waiting table. Cleared when the table opens. Note: a player whose page is closed
+  for over 90 s is dropped from the table at the next round (AWAY_MS).

@@ -88,5 +88,14 @@
 <div id="modal"></div>
 <div id="frame"><button id="frameX">&#9664; LOBBY</button><iframe id="frameF" title="game" allow="autoplay; fullscreen"></iframe></div>
 <script src="slots.js"></script>
+<script>
+// a friend's blackjack invite waits through sign-in (blackjack.js bj-join): once signed in, offer the table here
+(function () { function p() { try { const j = JSON.parse(localStorage.getItem('bj-join') || 'null'); return j && Date.now() - j.at < 3600e3 ? j.code : ''; } catch (e) { return ''; } }
+  let shown = false; function check() { const c = p(); if (!c || !localStorage.getItem('sg-t') || shown) return; shown = true;
+    const a = document.createElement('a'); a.href = 'blackjack.html?table=' + encodeURIComponent(c); a.id = 'bjjoin';
+    a.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:block;text-align:center;text-decoration:none;padding:14px 10px;border-radius:14px;font:600 18px Oswald,system-ui;color:#2a1704;background:linear-gradient(#ffe9a6,#d9a23c 55%,#a8721e);box-shadow:0 6px 18px rgba(0,0,0,.6)';
+    a.textContent = 'Join your friend\'s blackjack table ' + c; document.body.appendChild(a); }
+  check(); setInterval(check, 1500); })();
+</script>
 <script src="cashwatch.js"></script>
 </body></html>
