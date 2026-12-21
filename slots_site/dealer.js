@@ -76,7 +76,7 @@ const DLR = (() => {
   const say1 = { hit: 'Hit', stand: 'Stand', double: 'Double down', split: 'Split them', surrender: 'Surrender' };
   function bookLine() { const R = st.round, h = curHand(R); if (!R || R.phase !== 'play' || !h || !up(R)) return "Ask me when it's your turn and I'll tell you the book play.";
     const a = (!st.code && st.book) || book(h, R), t = total(h.cards);
-    const why = { hit: t.t <= 11 ? "you can't bust with one more card" : 'my ' + upVal(up(R)) + " is strong, so you need more", stand: upVal(up(R)) <= 6 ? "let me take the risk of busting" : 'you have enough', double: "you're in great shape for one more card", split: 'two hands are better than this one', surrender: 'save half your bet on this one' }[a];
+    const why = { hit: t.t <= 11 || (t.soft && t.t < 21) ? "you can't bust with one more card" : upVal(up(R)) >= 7 ? 'my ' + (up(R)[0] === 'A' ? 'ace' : upVal(up(R))) + " is strong, so you need more" : 'the book takes one more card here', stand: upVal(up(R)) <= 6 ? "let me take the risk of busting" : 'you have enough', double: "you're in great shape for one more card", split: 'two hands are better than this one', surrender: 'save half your bet on this one' }[a];
     return `${say1[a]}. You have ${totWord(h.cards)} against my ${cardWord(up(R)).replace(/^an? /, '')}, ${why}.`; }
   // her recorded words: '2'..'21', 'ace', 'blackjack', 'you_have', 'i_show', 'dealer_has', 'hit', 'stand', 'double_down', 'split',
   // 'bust', 'dealer_busts', 'you_win', 'push', 'insurance', 'even_money', 'sorry_house_wins'
@@ -91,7 +91,9 @@ const DLR = (() => {
     if (R.phase === 'play' && h && total(h.cards).t > 21 && (!st.code || (st.table && st.table.turn === st.table.you))) return DEALER.speak(['bust']); }
   // one line for the result; her blackjack clip (with its own "Blackjack!") is played by the page
   function result(R, net) { if (!R) return; last = ''; if (mine(R).some(j => R.hands[j].result === 'blackjack')) return;
-    DEALER.speak([net > 0 ? (R.dealerTotal > 21 ? 'dealer_busts' : 'you_win') : net === 0 ? 'push' : 'sorry_house_wins']); }
+    // house wins: her sympathetic shrug, no words (the recorded "Sorry, house wins" came out broken up: Steve, Dec 20 2026)
+    if (net < 0) return DEALER.say('house');
+    DEALER.speak([net > 0 ? (R.dealerTotal > 21 ? 'dealer_busts' : 'you_win') : 'push']); }
   // ---------- questions ----------
   function answer(q) { q = String(q || '').toLowerCase(); const R = st.round, h = curHand(R), u = up(R), rules = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
     const has = (...w) => w.some(x => q.includes(x));

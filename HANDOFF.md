@@ -621,3 +621,8 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   insurance, even_money, bust, you_win, dealer_busts, push, sorry_house_wins; ASK answers say only the play word. A new line
   replaces any line still waiting. No speech bubble (answers stay in the ASK box). DEAL no longer waits 1.5 s for her.
   "Place your bets" at most every 90 s. Numbers stay on screen (the numbers recordings wA/wB stay in art/dealer, unused).
+- Dec 20 (Steve: "Mic dones not work now." / "One button add" / "She cuts off ... says sorry house ..."): the gold button on
+  her camera is now the mic (askButton): tap, ask out loud, the question and her answer show in #heard and she says the play.
+  If the device can't listen it opens the ASK box with the reason (home-screen app on iPad, Siri & Dictation off, mic blocked,
+  no speech). After listening on iPhone/iPad the audio context is closed and remade (listening leaves the sound in recording
+  mode). House wins = her silent shrug clip; the recorded "Sorry, house wins" had long gaps and sounded cut off.

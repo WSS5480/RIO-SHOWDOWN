@@ -111,6 +111,10 @@
   #ask { right: 2.5%; top: calc(var(--V, 100%) * .37); width: calc(var(--u) * 14); height: calc(var(--u) * 14); border-radius: 50%; border: 0; z-index: 7;
     font: 600 calc(var(--u) * 3.1)/1.05 Oswald, system-ui; color: #2a1704; background: radial-gradient(circle at 35% 30%, #fff4c4, #e8b54e 60%, #a8721e); box-shadow: 0 0 0 calc(var(--u) * .6) rgba(0,0,0,.35), 0 6px 14px rgba(0,0,0,.55); }
   #ask:active { transform: scale(.94); }
+  #ask.rec { background: radial-gradient(circle at 35% 30%, #ffb4a4, #d0463a 60%, #8a1f14); color: #fff; animation: recp 1s ease-in-out infinite alternate; } @keyframes recp { to { box-shadow: 0 0 0 calc(var(--u) * 2) rgba(208,70,58,.45), 0 6px 14px rgba(0,0,0,.55); } }
+  #heard { left: 4%; right: 4%; top: calc(var(--V, 100%) * .47); padding: calc(var(--u) * 1.4) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2.4); background: rgba(10,7,14,.86); color: #fff3dc;
+    font: 600 calc(var(--u) * 3.1)/1.3 Oswald, system-ui; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 9; box-shadow: inset 0 0 0 1px rgba(224,180,90,.5); }
+  #heard.on { opacity: 1; } #heard i { display: block; font-style: normal; color: #e8c26a; font-size: .85em; margin-bottom: 2px; }
   .qa { display: none; margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: #fbf3df; color: #2a1704; font-size: 17px; line-height: 1.4; }
   .qchips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; } .qchips .bbtn { height: auto; min-height: 44px; padding: 6px 8px; font-size: 15px; line-height: 1.15; }
   .qrow { display: flex; gap: 7px; margin-top: 12px; } .qrow input { flex: 1; min-width: 0; font: 600 17px system-ui !important; letter-spacing: 0 !important; text-transform: none !important; text-align: left !important; margin: 0 !important; height: 46px; padding: 0 12px !important; }
@@ -138,7 +142,7 @@
   <div class="abs" id="print"></div>
   <div class="abs" id="tray"><b></b></div><div class="abs" id="shoe"><i><b></b></i></div><div class="abs" id="shoeTxt"></div>
   <div class="abs" id="dealer"><div class="hand" id="dh"></div><div class="tot" id="dt"></div></div>
-  <div class="abs" id="bubble" aria-live="polite"></div><button class="abs" id="ask" aria-label="Ask the dealer">ASK<br>HER</button>
+  <div class="abs" id="bubble" aria-live="polite"></div><button class="abs" id="ask" aria-label="Ask the dealer out loud">&#127908;<br>ASK</button><div class="abs" id="heard" aria-live="polite"></div>
   <div class="abs" id="clock"></div><div class="abs" id="coach"></div>
   <div id="seats"></div>
   <div class="abs" id="msg"></div>

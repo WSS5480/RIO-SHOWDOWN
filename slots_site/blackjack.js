@@ -251,22 +251,39 @@ function menu() { const it = (id, l) => `<button class="bbtn dk mni" data-m="${i
   const act = { friends: friendsSheet, invite: inviteSheet, solo: async () => { await tapi({ a: 'leave' }); location.href = 'blackjack.html'; }, lobby: () => { location.href = './'; }, buy: () => { location.href = './'; },
     rules: rulesSheet, stats: statsSheet, shoe: shoeSheet, coach: () => tog('coach'), count: () => tog('count'), fast: () => tog('fast'), snd: () => tog('snd'), voice: () => tog('voice') };
   document.querySelectorAll('.mni').forEach(b => b.onclick = () => act[b.dataset.m]()); }
+// ---------- ONE BUTTON: tap, ask out loud, she answers (Dec 20 2026, Steve: "Mic dones not work now." / "One button add") ----------
+const IOSDEV = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let rec = null;
+function listen(onText, onFail) { const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return onFail('none'); if (IOSDEV && navigator.standalone) return onFail('pwa');
+  let txt = '', err = '', r; try { r = new SR(); } catch (e) { return onFail('none'); }
+  r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => { txt = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); };
+  r.onerror = e => { err = (e && e.error) || 'error'; };
+  r.onend = () => { rec = null;
+    // iPhone/iPad: listening leaves the sound in recording mode (quiet or silent); a fresh audio context puts it back
+    if (IOSDEV) { try { AC && AC.close(); } catch (e) {} AC = null; try { ac(); } catch (e) {} }
+    txt ? onText(txt) : onFail(err || 'no-speech'); };
+  try { r.start(); rec = r; } catch (e) { onFail('busy'); } }
+const MICWHY = { none: "This browser can't listen. Type your question instead.", pwa: "iPad apps on the home screen aren't allowed to listen. Open the game in Safari, or type your question (the mic on your keyboard works too).",
+  'not-allowed': 'The microphone is blocked for this site. Allow it in Settings > Safari > Microphone, then try again.', 'service-not-allowed': 'Listening is off on this device. Turn on Siri & Dictation in Settings, or type your question.',
+  'no-speech': "I didn't hear anything. Tap the button and ask right away.", 'audio-capture': "I can't reach the microphone. Check it isn't in use, then try again.", network: 'Listening needs the internet. Check your connection.' };
+function heard(q, a) { const e = $('heard'); e.innerHTML = (q ? `<i>&ldquo;${esc(q)}&rdquo;</i>` : '') + esc(a); e.classList.add('on'); clearTimeout(heard.t); heard.t = setTimeout(() => e.classList.remove('on'), 6500); }
+function askButton() { const b = $('ask');
+  if (rec) { try { rec.stop(); } catch (e) {} return; }
+  ac(); b.classList.add('rec'); heard('', 'Listening…');
+  listen(q => { b.classList.remove('rec'); heard(q, DLR.ask(q)); }, why => { b.classList.remove('rec'); $('heard').classList.remove('on'); askSheet(MICWHY[why] || "I didn't catch that. Try again, or type it."); }); }
 // ---------- ASK HER (Dec 20 2026, Steve: "Should be able to answer basic question like should I hit that") ----------
-function askSheet() { const Q = ['Should I hit?', 'What do I have?', 'What are you showing?', 'Should I take insurance?', 'When do I double?', 'When do I split?', 'What does blackjack pay?', 'What are my odds?'];
-  // iPhone / iPad: the page's own listening is unreliable there and leaves the sound stuck in recording mode (her answers go
-  // silent), so the mic button opens the keyboard instead and the keyboard's own mic does the listening (Steve's iPad, Dec 20 2026)
-  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const SR = IOS ? null : (window.SpeechRecognition || window.webkitSpeechRecognition), MIC = SR || IOS;
+function askSheet(note) { const Q = ['Should I hit?', 'What do I have?', 'What are you showing?', 'Should I take insurance?', 'When do I double?', 'When do I split?', 'What does blackjack pay?', 'What are my odds?'];
   modal(`<h2>Ask the dealer</h2><div class="qa" id="qa"></div><div class="qchips">${Q.map(q => `<button class="bbtn dk qc">${q}</button>`).join('')}</div>
-    <div class="qrow"><input id="qin" placeholder="Type or talk a question" maxlength="120" autocomplete="off" enterkeyhint="send">${MIC ? '<button class="bbtn dk" id="qmic" aria-label="Ask out loud">&#127908;</button>' : ''}<button class="bbtn" id="qgo">ASK</button></div>`);
+    <div class="qrow"><input id="qin" placeholder="Type or talk a question" maxlength="120" autocomplete="off" enterkeyhint="send"><button class="bbtn dk" id="qmic" aria-label="Ask out loud">&#127908;</button><button class="bbtn" id="qgo">ASK</button></div>`);
   const out = a => { $('qa').textContent = a; $('qa').style.display = 'block'; };
   const go = q => { if (!q.trim()) return; out(DLR.ask(q)); $('qin').value = ''; };
   document.querySelectorAll('.qc').forEach(b => b.onclick = () => go(b.textContent)); $('qgo').onclick = () => go($('qin').value); $('qin').onkeydown = e => { if (e.key === 'Enter') go($('qin').value); };
-  if (IOS) $('qmic').onclick = () => { $('qin').focus(); out('Tap the microphone on your keyboard, ask your question, then tap ASK.'); };
-  if (SR) $('qmic').onclick = () => { try { const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; $('qmic').classList.add('rec'); out('Listening…');
-    r.onresult = e => { const t = e.results[0][0].transcript; $('qin').value = t; go(t); }; r.onerror = e => out(e && /not-allowed|service/.test(e.error) ? "Your browser won't let me listen. Type it, or use the mic on your keyboard." : "I didn't catch that. Try again or type it."); r.onend = () => { const m = $('qmic'); if (m) m.classList.remove('rec'); }; r.start(); } catch (e) { out("Your phone won't let me listen here. Type the question instead."); } }; }
+  if (note) out(note);
+  $('qmic').onclick = () => { if (rec) return; $('qmic').classList.add('rec'); out('Listening…'); listen(q => { $('qmic').classList.remove('rec'); $('qin').value = q; go(q); }, why => { $('qmic').classList.remove('rec'); out(MICWHY[why] || "I didn't catch that. Try again, or type it."); }); }; }
 // ---------- wire up ----------
-$('vmenu').onclick = menu; $('ask').onclick = askSheet; $('modal').onclick = e => { if (e.target.id === 'modal') close(); };
+$('vmenu').onclick = menu; $('ask').onclick = askButton; $('modal').onclick = e => { if (e.target.id === 'modal') close(); };
 $('bDeal').onclick = () => deal(); $('bClear').onclick = () => { if (!st.busy) { clearTable(false); msg(''); } };
 $('bRebet').onclick = () => { if (st.last) { st.seats = st.last.map(s => Object.assign({}, s)); clearTable(true); deal(); } };
 $('bX2').onclick = () => { if (!st.last) return; const R = st.rules || { max: 10000, sideMax: 2500 }; st.seats = st.last.map(s => ({ bet: Math.min(R.max, s.bet * 2), pp: Math.min(R.sideMax, s.pp * 2), t3: Math.min(R.sideMax, s.t3 * 2) })); clearTable(true); deal(); };
