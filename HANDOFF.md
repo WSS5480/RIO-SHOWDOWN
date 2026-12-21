@@ -575,3 +575,17 @@ Steve on Build 10: "Don't see any improvement", picked option 1: rebuild the bat
 ### 2026-12-20 — Golf: course records + top 10
 - golf_site rebuilt from LONE-STAR-LINKS (TOP 10s on the title, records on course cards, COURSE BOARD box on the final card).
   The board lives on the games server (/golf/records, /golf/board); see LONE-STAR-LINKS HANDOFF.
+
+### 2026-12-20 — Frontier 21: live dealer (Steve: "build me a live dealer for the blackjack game. Female young and beautiful",
+then his live-dealer screen recording: "Like this look. Including the table.")
+- New look (body.live in blackjack.html): the stage is her camera. art/dealer/poster.jpg (Canva, fictional dealer "B", picked by
+  Steve from 3; Canva media MAHeULE66HU, scratch design DAHdd-wVVqA page 59; original cv_Dealer_look.png in Rio Showdown Art).
+  Dark studio, black felt; our own print on the felt (Frontier 21 · Blackjack pays 3 to 2), no other casino's name or art.
+- Layout: camera 9:16 at the top (--V = its height); the felt carries on below it to the buttons. On wide screens the camera is a
+  bit smaller (stage width = 46% of the screen height) so there's always felt under it for the buttons. Seats run along a shallow
+  arc (seatPosLive, y as a fraction of --V plus some of the extra height); cards fly from her shoe at the left.
+- dealer.js: two <video> layers (#vIdle loop, #vAct moments) + her voice through the game's sound (PREF.snd). Moments:
+  greet "Place your bets" (at most every 40 s), deal "Good luck", bj "Blackjack!", win (claps, no voice), house "Sorry, house wins".
+  CLIPS = false until the Canva video (15 s, H3 Max, Steve chose the lighter model) is cut into art/dealer/*.mp4 + *.mp3.
+- Fixed an older bug: at a friends' table the cards were wiped right after the deal (applyTable cleared st.round in every
+  non-'done' phase; now only when the table has no round).

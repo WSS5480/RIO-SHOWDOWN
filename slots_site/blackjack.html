@@ -91,9 +91,35 @@
   .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .tiles div { background: rgba(255,255,255,.07); border-radius: 10px; padding: 9px 2px; text-align: center; } .tiles b { display: block; font: 600 21px Oswald, system-ui; color: #ffe7a8; } .tiles small { font-size: 12px; color: #c8a878; }
   .mono { font: 11px ui-monospace, monospace; word-break: break-all; color: #c8e8c8; } #mx { height: 40px; font-size: 16px; margin-bottom: 10px; }
   .code { text-align: center; font: 400 44px Rye, Georgia, serif; color: #ffd86a; letter-spacing: .12em; margin: 4px 0 10px; }
+
+  /* ---- LIVE DEALER (Dec 20 2026, Steve's live-dealer screen recording: "Like this look. Including the table.") ----
+     Her camera (dealer.js plays the clips) fills the top of the stage at 9:16 (--V = its height); on tall phones the black felt carries
+     on below it down to the buttons, so the stage fills the whole screen. Table positions are fractions of --V, measured off the clip:
+     chip rack 56-61%, her cards just in front of it, seats along the front of the felt. */
+  body.live::before { background-image: url(art/dealer/poster.jpg); filter: blur(22px) brightness(.4); }
+  body.live #stage { width: min(100vw, calc(100dvh * .4613), 600px); --u: calc(min(100vw, calc(100dvh * .4613), 600px) / 100); height: 100dvh; aspect-ratio: auto; --V: calc(var(--u) * 177.78); background: var(--felt); overflow: hidden; --felt: #1c181a; }
+  #cam { left: 0; right: 0; top: 0; height: var(--V); pointer-events: none; background: url(art/dealer/poster.jpg) center / cover; }
+  #cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #vAct { opacity: 0; transition: opacity .18s; } #vAct.on { opacity: 1; }
+  #cam::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.55), transparent 9%, transparent 80%, var(--felt)); }
+  body.live #stage::after { content: ''; position: absolute; left: 0; right: 0; top: var(--V); bottom: 0; background: linear-gradient(var(--felt), #0a090c); pointer-events: none; z-index: -1; }
+  body.live #print { top: 0; height: var(--V); bottom: auto; }
+  body.live #tray, body.live #shoe { display: none; }
+  body.live #shoeTxt { left: 1%; top: calc(var(--V) * .615); width: 18%; font-size: calc(var(--u) * 2.1); }
+  body.live #dealer { top: calc(var(--V) * .612); --cw: calc(var(--u) * 9); --ch: calc(var(--u) * 12.8); }
+  body.live #msg { top: calc(var(--V) * .5); left: 14%; right: 14%; font-size: calc(var(--u) * 3.2); }
+  body.live #msg:not(:empty) { padding: calc(var(--u) * .8) calc(var(--u) * 2); border-radius: 99px; background: rgba(8,6,12,.62); }
+  body.live #coach, body.live #clock { top: calc(var(--V) * .43); }
+  body.live #ctl { top: auto; bottom: calc(var(--u) * 2 + env(safe-area-inset-bottom, 0px)); }
+  body.live #chips button { width: calc(var(--u) * 10.5); height: calc(var(--u) * 10.5); font-size: calc(var(--u) * 3.3); }
+  body.live .row .bbtn { height: calc(var(--u) * 8.6); }
+  body.live #betUI .row { margin-top: calc(var(--u) * 2.2) !important; }
+  body.live #top { top: calc(var(--u) * 1 + env(safe-area-inset-top, 0px)); }
+  body.live .spot { background: radial-gradient(circle, rgba(0,0,0,.35), rgba(0,0,0,.15)); box-shadow: inset 0 0 0 calc(var(--u) * .45) rgba(10,10,14,.9), inset 0 0 0 calc(var(--u) * .6) rgba(224,180,90,.45); }
   @media (prefers-reduced-motion: reduce) { .card.flip, .res, #chips button, .bbtn.hint { animation: none !important; transition: none !important; } }
-</style></head><body>
+</style></head><body class="live">
 <div id="stage">
+  <div class="abs" id="cam"><video id="vIdle" muted playsinline loop preload="auto" poster="art/dealer/poster.jpg"></video><video id="vAct" muted playsinline preload="auto"></video></div>
   <div class="abs" id="print"></div>
   <div class="abs" id="tray"><b></b></div><div class="abs" id="shoe"><i><b></b></i></div><div class="abs" id="shoeTxt"></div>
   <div class="abs" id="dealer"><div class="hand" id="dh"></div><div class="tot" id="dt"></div></div>
@@ -111,5 +137,6 @@
 </div>
 <div id="banner"></div><div id="modal"></div>
 <script src="blackjack.js"></script>
+<script src="dealer.js"></script>
 <script src="cashwatch.js"></script>
 </body></html>

@@ -50,12 +50,23 @@ const esc = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', 
 let coachT = 0; function coach(txt, good) { const c = $('coach'); c.textContent = txt; c.className = 'abs on ' + (good ? 'good' : 'bad'); clearTimeout(coachT); coachT = setTimeout(() => { c.className = 'abs'; }, 1800); }
 // ---------- the table geometry (measured off the art: felt edge is an ellipse centred at 50% / 22% with radii 72% x 48.7%) ----------
 const EL = { cx: 0.5, cy: 0.22, rx: 0.72, ry: 0.487 };
-function seatPos(d, n) { const k = n > 3 ? 0.86 : 0.84, gap = n > 1 ? Math.min(0.3, 0.74 / (n - 1)) : 0, xs = 0.5 + (d - (n - 1) / 2) * gap, dx = (xs - EL.cx) / (EL.rx * k);
+// live dealer view (Dec 20 2026): her camera looks across the table, so the seats run along a shallow arc at the front of the felt
+const LIVE = document.body.classList.contains('live');
+function seatPosLive(d, n) { const gap = n > 1 ? Math.min(0.3, 0.8 / (n - 1)) : 0, xs = 0.5 + (d - (n - 1) / 2) * gap, q = (xs - 0.5) / 0.4;
+  return { x: xs, y: 0.85 - 0.03 * q * q, rot: (0.5 - xs) * 28 }; }  // y: fraction of the camera height (--V)
+const camH = () => $('stage').clientWidth * 16 / 9;
+// tall phones: the felt carries on below her camera; the seats move down into some of that extra room (not past the buttons)
+const extraY = () => { const S = $('stage'); return Math.max(0, Math.min(S.clientHeight - camH(), S.clientWidth * 0.22)); };
+function seatPos(d, n) { if (LIVE) return seatPosLive(d, n); const k = n > 3 ? 0.86 : 0.84, gap = n > 1 ? Math.min(0.3, 0.74 / (n - 1)) : 0, xs = 0.5 + (d - (n - 1) / 2) * gap, dx = (xs - EL.cx) / (EL.rx * k);
   return { x: xs, y: EL.cy + EL.ry * k * Math.sqrt(Math.max(0, 1 - dx * dx)), rot: (EL.cx - xs) * (n > 3 ? 46 : 40) }; }
-const SCALE = [0.125, 0.125, 0.125, 0.125, 0.1, 0.092, 0.085, 0.077, 0.07], SPS = [0.15, 0.15, 0.15, 0.15, 0.125, 0.115, 0.105, 0.095, 0.086];
+const SCALE = LIVE ? [0.1, 0.1, 0.1, 0.1, 0.085, 0.078, 0.072, 0.066, 0.06] : [0.125, 0.125, 0.125, 0.125, 0.1, 0.092, 0.085, 0.077, 0.07], SPS = LIVE ? [0.12, 0.12, 0.12, 0.12, 0.105, 0.097, 0.09, 0.082, 0.075] : [0.15, 0.15, 0.15, 0.15, 0.125, 0.115, 0.105, 0.095, 0.086];
 function sizeTable() { const S = $('stage'), w = S.clientWidth; const m = VN(); st.vn = m; const cw = w * SCALE[m]; S.style.setProperty('--cw', cw.toFixed(1) + 'px'); S.style.setProperty('--ch', (cw * 1.42).toFixed(1) + 'px'); S.style.setProperty('--sp', (w * SPS[m]).toFixed(1) + 'px'); drawPrint(); }
 // the felt print: name and rules on gold arcs that follow the rail
 function drawPrint() { const S = $('stage'), W = S.clientWidth, H = S.clientHeight, R = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
+  if (LIVE) { const V = camH(), u = W / 100, gold = '#e8c26a', cx = W / 2, cy = V * 0.53, rx = W * 0.62, ry = V * 0.23, arc = (id, k) => `<path id="${id}" d="M ${cx - rx * k} ${cy} A ${rx * k} ${ry * k} 0 0 0 ${cx + rx * k} ${cy}" fill="none"/>`;
+    $('print').innerHTML = `<svg viewBox="0 0 ${W} ${V}" xmlns="http://www.w3.org/2000/svg"><defs>${arc('l1', 1)}${arc('l2', 1.075)}</defs>
+      <text font-family="Rye, Georgia, serif" font-size="${u * 3.6}" fill="${gold}" opacity=".85" text-anchor="middle" letter-spacing="${u * .25}"><textPath href="#l1" startOffset="50%">Frontier 21 · Blackjack pays ${R.bjPays.replace(':', ' to ')}</textPath></text>
+      <text font-family="Oswald, system-ui" font-weight="600" font-size="${u * 1.9}" fill="${gold}" opacity=".6" text-anchor="middle" letter-spacing="${u * .3}"><textPath href="#l2" startOffset="50%">DEALER ${R.h17 ? 'HITS' : 'STANDS ON ALL'} SOFT 17 · INSURANCE PAYS 2 TO 1</textPath></text></svg>`; return; }
   const arc = (k, id) => { const rx = EL.rx * W * k, ry = EL.ry * H * k, cx = EL.cx * W, cy = EL.cy * H; return `<path id="${id}" d="M ${cx - rx} ${cy} A ${rx} ${ry} 0 0 0 ${cx + rx} ${cy}" fill="none"/>`; };
   const u = W / 100, gold = '#e8c26a';
   $('print').innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs>${arc(0.36, 'a1')}${arc(0.47, 'a2')}${arc(0.53, 'a3')}</defs>
@@ -66,7 +77,7 @@ function drawPrint() { const S = $('stage'), W = S.clientWidth, H = S.clientHeig
 // ---------- cards ----------
 function cardEl(c) { const e = document.createElement('div'); if (c === '??') { e.className = 'card back'; e.innerHTML = '<span class="k"></span>'; return e; }
   const red = c[1] === 'H' || c[1] === 'D'; e.className = 'card' + (red ? ' r' : ''); e.innerHTML = `<span class="k">${RK[c[0]] || c[0]}<i>${SUITS[c[1]]}</i></span><span class="c">${SUITS[c[1]]}</span>`; return e; }
-async function fly(el) { sCard(); if (!el || !el.getBoundingClientRect) return; const s = $('shoe').getBoundingClientRect(), r = el.getBoundingClientRect(); const dx = s.left + s.width / 2 - (r.left + r.width / 2), dy = s.top + s.height / 2 - (r.top + r.height / 2);
+async function fly(el) { sCard(); if (!el || !el.getBoundingClientRect) return; const s = LIVE ? (() => { const S = $('stage').getBoundingClientRect(); return { left: S.left + S.width * 0.04, top: S.top + camH() * 0.5, width: S.width * 0.08, height: camH() * 0.05 }; })() : $('shoe').getBoundingClientRect(), r = el.getBoundingClientRect(); const dx = s.left + s.width / 2 - (r.left + r.width / 2), dy = s.top + s.height / 2 - (r.top + r.height / 2);
   if (el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = el.animate([{ transform: `translate(${dx}px,${dy}px) rotate(-30deg) scale(.5)`, opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: D(), easing: 'cubic-bezier(.2,.7,.3,1)' }); await a.finished.catch(() => {}); } else await sleep(D() / 2); }
 // ---------- seats ----------
 const chipColor = v => { let c = CHIPS[0].c; for (const x of CHIPS) if (v >= x.v) c = x.c; return c; };
@@ -75,7 +86,7 @@ function seatData(i) { if (!st.code) return Object.assign({ mine: true }, st.sea
   return s.me ? Object.assign({}, s, st.myBet, { mine: true }) : s; }
 function drawSeats() { const box = $('seats'), vis = visSeats(), n = vis.length, side = !st.rules || st.rules.side; box.innerHTML = ''; if (st.vn !== n) sizeTable();
   for (let d0 = 0; d0 < n; d0++) { const i = vis[d0], p = seatPos(d0, n), d = seatData(i), el = document.createElement('div');
-    el.className = 'seat ' + (d.mine ? 'mine' : d.open ? 'open' : 'other'); el.dataset.i = i; el.style.left = p.x * 100 + '%'; el.style.top = p.y * 100 + '%'; el.style.setProperty('--rot', p.rot + 'deg');
+    el.className = 'seat ' + (d.mine ? 'mine' : d.open ? 'open' : 'other'); el.dataset.i = i; el.style.left = p.x * 100 + '%'; el.style.top = LIVE ? p.y * camH() + extraY() * 0.55 + 'px' : p.y * 100 + '%'; el.style.setProperty('--rot', p.rot + 'deg');
     const label = d.open ? (st.code && st.table && st.table.you < 0 ? 'SIT' : '') : 'BET';
     let plate = ''; if (st.code && !d.open) { const res = st.table.results && revealed(st.round) && st.table.results[i]; plate = `<div class="plate${st.table.turn === i ? ' turn' : ''}${d.ready && st.table.phase === 'betting' ? ' ready' : ''}${res ? (res.net > 0 ? ' win' : res.net < 0 ? ' loss' : '') : ''}">${esc(d.mine ? 'You' : d.name)}${res ? ' ' + (res.net > 0 ? '+' : '') + fmt(res.net) : ''}</div>`; }
     el.innerHTML = `<div class="hands"></div>${side && !d.open && (d.mine || d.pp || d.t3) ? `<button class="spot sd" data-k="pp" aria-label="Perfect Pairs bet">${chipHTML(d.pp) || 'PAIRS'}</button><button class="spot sd" data-k="t3" aria-label="21+3 bet">${chipHTML(d.t3) || '21+3'}</button>` : ''}<button class="spot main" data-k="bet" aria-label="Main bet">${chipHTML(d.bet) || label}</button>${plate}`;
@@ -119,6 +130,7 @@ async function show(R) { if (!R) { layout(null); return; }
   if (st.shownD[1] === '??' && R.dealer[1] !== '??') { st.shownD[1] = R.dealer[1]; layout(R); const e = $('dh').children[1]; if (e) e.classList.add('flip'); sFlip(); await sleep(D() + 120); }
   while (st.shownD.length < R.dealer.length) { st.shownD.push(R.dealer[st.shownD.length]); layout(R); await fly($('dh').children[st.shownD.length - 1]); await sleep(PREF.fast ? 60 : 180); }
   layout(R); }
+const say = k => { try { DEALER.say(k); } catch (e) {} }; // live dealer (dealer.js)
 // ---------- controls ----------
 function panel(which) { ['betUI', 'playUI', 'insUI', 'waitUI'].forEach(id => { $(id).style.display = id === which ? '' : 'none'; }); }
 function controls() { const R = st.round, phase = st.code ? (st.table ? st.table.phase : 'betting') : (R ? R.phase : 'bet');
@@ -151,7 +163,7 @@ async function deal(seats) { if (st.busy) return; ac(); if (!st.t) return signIn
   if (j.shuffled) await banner('Shuffle', 'New shoe · sealed #' + j.shoe.id.slice(0, 6), 1100);
   st.last = use.map(s => Object.assign({}, s)); localStorage.setItem('bj-last', JSON.stringify(st.last)); st.seats = use.map(s => Object.assign({}, s));
   st.map = use.map((s, i) => s.bet ? i : -1).filter(i => i >= 0);
-  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); await show(j.round); await after(j); st.busy = false; controls(); }
+  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); say('deal'); await show(j.round); await after(j); st.busy = false; controls(); }
 async function move(a, on) { if (st.busy || !st.round) return; if (st.code) return tableMove(a, on); st.busy = true; controls();
   const j = await api(on ? { a, on } : { a });
   if (j.error) { st.busy = false; if (j.status === 409 || j.status === 400) return resync(esc(j.error)); controls(); return msg(esc(j.error)); }
@@ -164,10 +176,11 @@ async function after() { const R = st.round; if (R && R.phase !== 'done') st.bus
   const net = R.paid - R.wagered;
   for (const x of R.side.filter(x => x.win)) { msg(`${x.kind === 'pp' ? 'Perfect Pairs' : '21+3'}: ${x.win} pays ${fmt(x.pay - x.bet)}`); sWin(false); await sleep(900); }
   if (R.paid) await rollWin(0, R.paid);
+  say(R.hands.some(h => h.result === 'blackjack') ? 'bj' : net > 0 ? 'win' : net < 0 ? 'house' : '');
   if (R.dealerBJ) { msg('Dealer has blackjack.'); sLose(); }
   else if (net > 0) { sWin(net >= R.wagered * 2); msg(`You win ${fmt(R.paid)} · up ${fmt(net)}`); if (R.hands.some(h => h.result === 'blackjack')) await banner('Blackjack!', '+' + fmt(net), 1200); else if (net >= R.wagered * 2) await banner('Big win', '+' + fmt(net), 1200); }
   else if (net === 0) msg('Push — your bet comes back.'); else { msg(R.dealerTotal > 21 ? `Dealer busts — you're down ${fmt(-net)}.` : `Dealer has ${R.dealerTotal} — you're down ${fmt(-net)}.`); sLose(); }
-  if (st.round !== R) return; st.can = []; drawSeats(); layout(R); }
+  if (st.round !== R) return; st.can = []; drawSeats(); layout(R); setTimeout(() => { if (st.round === R) say('greet'); }, 5000); }
 function showHint() { if (!st.book) return; const id = { hit: 'bHit', stand: 'bStand', double: 'bDouble', split: 'bSplit', surrender: 'bSurr' }[st.book]; if (id) $(id).classList.add('hint'); coach('Book play: ' + st.book.toUpperCase(), true); }
 async function resync(note) { const j = await api({ a: 'state' }); if (j.error) return msg(esc(j.error)); take(j); drawSeats();
   if (j.round && j.round.phase !== 'done') { st.map = j.round.hands.map(h => h.seat); st.round = j.round; st.shown = j.round.hands.map(h => h.cards.slice()); st.shownD = j.round.dealer.slice(); layout(j.round); await after(j); if (note) msg(note); }
@@ -180,11 +193,12 @@ async function sit(i) { if (!st.t) return signIn(); const j = await tapi({ a: 'j
 let applying = false, lastTurn = -2;
 async function applyTable(T) { if (applying) return; applying = true; try {
   const prev = st.table; st.table = T; st.ver = T.ver; take({ rules: T.rules, shoe: T.shoe, prev: T.prev, can: T.can });
-  if (T.round && (!prev || !prev.round || st.rid !== T.shoe.id + ':' + T.round.start)) { st.rid = T.shoe.id + ':' + T.round.start; st.shown = null; st.shownD = []; st.round = T.round; drawSeats(); setWin(0); await show(T.round); }
+  if (T.round && (!prev || !prev.round || st.rid !== T.shoe.id + ':' + T.round.start)) { st.rid = T.shoe.id + ':' + T.round.start; st.shown = null; st.shownD = []; st.round = T.round; drawSeats(); setWin(0); if (prev) say('deal'); await show(T.round); }
   else if (T.round) { st.round = T.round; drawSeats(); await show(T.round); }
   if (T.round && T.phase === 'done') { drawSeats(); layout(T.round); }
-  else { if (st.round) { st.round = null; st.shown = null; st.shownD = []; $('dh').innerHTML = ''; $('dt').textContent = ''; } const me = T.seats[T.you]; if (me && prev && prev.phase !== 'betting') st.myBet = { bet: me.bet, pp: me.pp, t3: me.t3 }; drawSeats(); }
-  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; refreshMe(); }
+  else if (!T.round) { if (st.round) { st.round = null; st.shown = null; st.shownD = []; $('dh').innerHTML = ''; $('dt').textContent = ''; } const me = T.seats[T.you]; if (me && prev && prev.phase !== 'betting') st.myBet = { bet: me.bet, pp: me.pp, t3: me.t3 }; drawSeats(); }
+  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; say(T.round && T.round.hands.some(h => h.seat === T.you && h.result === 'blackjack') ? 'bj' : r.net > 0 ? 'win' : r.net < 0 ? 'house' : ''); refreshMe(); }
+  if (T.phase === 'betting' && prev && prev.phase !== 'betting' && T.you >= 0) setTimeout(() => say('greet'), 2500);
   if (T.phase === 'play' && T.turn === T.you && lastTurn !== T.you) sTurn(); lastTurn = T.phase === 'play' ? T.turn : -2;
   controls(); tableMsg(); } finally { applying = false; } }
 function tableMsg() { const T = st.table; if (!T) return; const me = T.you, cl = $('clock');
@@ -250,7 +264,7 @@ async function load() { sizeTable(); drawChips(); drawSeats(); controls();
   const j = await api({ a: 'state' }); if (j.error) { msg(j.status === 404 ? 'Sign in at the casino lobby to play.' : esc(j.error)); if (j.status === 404) signIn(); return; }
   take(j); drawPrint(); drawSeats();
   if (j.round && j.round.phase !== 'done') { st.map = j.round.hands.map(h => h.seat); st.round = j.round; st.shown = j.round.hands.map(h => h.cards.slice()); st.shownD = j.round.dealer.slice(); layout(j.round); await after(j); }
-  else { if (st.last) { st.seats = st.last.map(s => Object.assign({}, s)); drawSeats(); } msg(st.mode === 'cash' ? 'Cash table — tap a BET circle, then DEAL' : 'Tap a BET circle to bet, then DEAL'); }
+  else { say('greet'); if (st.last) { st.seats = st.last.map(s => Object.assign({}, s)); drawSeats(); } msg(st.mode === 'cash' ? 'Cash table — tap a BET circle, then DEAL' : 'Tap a BET circle to bet, then DEAL'); }
   controls(); }
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px Rye'), document.fonts.load('600 20px Oswald')]).then(drawPrint, () => {});
 load();
