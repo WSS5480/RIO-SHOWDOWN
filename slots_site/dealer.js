@@ -38,7 +38,8 @@ const DEALER = (() => {
   function bubble(t) { const b = document.getElementById('bubble'); if (!b) return; b.textContent = t; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), Math.max(2200, t.length * 70)); }
   // talk(text): she says it (sound on + her voice on) and it shows in her speech bubble either way
   function talk(t, quiet) { if (!t) return; bubble(t); if (quiet || typeof PREF === 'undefined' || !PREF.snd || !PREF.voice || !window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); if (V) u.voice = V; u.lang = V ? V.lang : 'en-US'; u.rate = 1.04; u.pitch = 1.08; speechSynthesis.speak(u); } catch (e) {} }
+    const go = () => { try { const u = new SpeechSynthesisUtterance(t); if (V) u.voice = V; u.lang = V ? V.lang : 'en-US'; u.rate = 1.04; u.pitch = 1.08; speechSynthesis.speak(u); } catch (e) {} };
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 90); } else go(); } catch (e) {} }
   return { init, say, talk, get clips() { return CLIPS && !still; } };
 })();
 // ---------- what she knows: totals, the book play, the rules (dealer.js uses the page's own st / total / PREF) ----------
@@ -73,7 +74,7 @@ const DLR = (() => {
     if (R.phase === 'insurance') return DEALER.talk(h && total(h.cards).t === 21 ? 'Even money?' : 'Insurance?');
     if (R.phase === 'play' && h && (!st.code || (st.table && st.table.turn === st.table.you))) { const t = total(h.cards);
       if (t.t > 21) return DEALER.talk('Bust.');
-      return DEALER.talk(h.cards.length === 2 && !h.split ? `You have ${totWord(h.cards)}. I show ${cardWord(u).replace(/^an? /, '')}.` : totWord(h.cards) + '.'); } }
+      return DEALER.talk(h.cards.length === 2 && !h.split ? `You have ${totWord(h.cards)}. I show ${cardWord(u)}.` : totWord(h.cards) + '.'); } }
   function result(R, net) { if (!R) return; const dt = R.dealerTotal, bj = mine(R).some(j => R.hands[j].result === 'blackjack');
     const d = R.dealerBJ ? 'I have blackjack.' : dt > 21 ? 'Dealer busts!' : dt ? `Dealer has ${dt}.` : '';
     DEALER.talk(d + ' ' + (bj ? (DEALER.clips ? '' : 'Blackjack! Nice.') : net > 0 ? 'You win!' : net === 0 ? 'Push.' : 'Sorry, house wins.')); last = ''; }

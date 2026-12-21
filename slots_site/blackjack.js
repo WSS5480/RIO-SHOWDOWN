@@ -253,14 +253,18 @@ function menu() { const it = (id, l) => `<button class="bbtn dk mni" data-m="${i
   document.querySelectorAll('.mni').forEach(b => b.onclick = () => act[b.dataset.m]()); }
 // ---------- ASK HER (Dec 20 2026, Steve: "Should be able to answer basic question like should I hit that") ----------
 function askSheet() { const Q = ['Should I hit?', 'What do I have?', 'What are you showing?', 'Should I take insurance?', 'When do I double?', 'When do I split?', 'What does blackjack pay?', 'What are my odds?'];
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // iPhone / iPad: the page's own listening is unreliable there and leaves the sound stuck in recording mode (her answers go
+  // silent), so the mic button opens the keyboard instead and the keyboard's own mic does the listening (Steve's iPad, Dec 20 2026)
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const SR = IOS ? null : (window.SpeechRecognition || window.webkitSpeechRecognition), MIC = SR || IOS;
   modal(`<h2>Ask the dealer</h2><div class="qa" id="qa"></div><div class="qchips">${Q.map(q => `<button class="bbtn dk qc">${q}</button>`).join('')}</div>
-    <div class="qrow"><input id="qin" placeholder="Type a question" maxlength="120" autocomplete="off">${SR ? '<button class="bbtn dk" id="qmic" aria-label="Ask out loud">&#127908;</button>' : ''}<button class="bbtn" id="qgo">ASK</button></div>`);
+    <div class="qrow"><input id="qin" placeholder="Type or talk a question" maxlength="120" autocomplete="off" enterkeyhint="send">${MIC ? '<button class="bbtn dk" id="qmic" aria-label="Ask out loud">&#127908;</button>' : ''}<button class="bbtn" id="qgo">ASK</button></div>`);
   const out = a => { $('qa').textContent = a; $('qa').style.display = 'block'; };
   const go = q => { if (!q.trim()) return; out(DLR.ask(q)); $('qin').value = ''; };
   document.querySelectorAll('.qc').forEach(b => b.onclick = () => go(b.textContent)); $('qgo').onclick = () => go($('qin').value); $('qin').onkeydown = e => { if (e.key === 'Enter') go($('qin').value); };
+  if (IOS) $('qmic').onclick = () => { $('qin').focus(); out('Tap the microphone on your keyboard, ask your question, then tap ASK.'); };
   if (SR) $('qmic').onclick = () => { try { const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; $('qmic').classList.add('rec'); out('Listening…');
-    r.onresult = e => { const t = e.results[0][0].transcript; $('qin').value = t; go(t); }; r.onerror = () => out("I didn't catch that. Try again or type it."); r.onend = () => { const m = $('qmic'); if (m) m.classList.remove('rec'); }; r.start(); } catch (e) { out("Your phone won't let me listen here. Type the question instead."); } }; }
+    r.onresult = e => { const t = e.results[0][0].transcript; $('qin').value = t; go(t); }; r.onerror = e => out(e && /not-allowed|service/.test(e.error) ? "Your browser won't let me listen. Type it, or use the mic on your keyboard." : "I didn't catch that. Try again or type it."); r.onend = () => { const m = $('qmic'); if (m) m.classList.remove('rec'); }; r.start(); } catch (e) { out("Your phone won't let me listen here. Type the question instead."); } }; }
 // ---------- wire up ----------
 $('vmenu').onclick = menu; $('ask').onclick = askSheet; $('modal').onclick = e => { if (e.target.id === 'modal') close(); };
 $('bDeal').onclick = () => deal(); $('bClear').onclick = () => { if (!st.busy) { clearTable(false); msg(''); } };

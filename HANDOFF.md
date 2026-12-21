@@ -603,3 +603,6 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   result() says the dealer's total and the outcome. book() = multi-deck basic strategy (server's st.book wins in solo).
   ASK HER button: question chips, typing, mic (SpeechRecognition where the phone has it); answers: book play with a reason,
   totals, her up card, insurance, double/split rules, pays, house edge, decks left, rules.
+- Dec 20 (Steve's iPad recording: "Not working"): the page's own listening failed on iPad and left the sound in recording
+  mode, so her answers went silent. On iPhone/iPad the mic button now opens the keyboard (use the keyboard's mic). Speech no
+  longer calls speak() right after cancel() (Safari drops it). "I show a queen" (was "I show queen").
