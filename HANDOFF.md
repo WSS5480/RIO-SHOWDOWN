@@ -608,3 +608,11 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   longer calls speak() right after cancel() (Safari drops it). "I show a queen" (was "I show queen").
 - Dec 20 (Steve: "She kept taking deep sighs"): the idle loop had her one big breath (12.3-13.5 s of the video) every loop.
   idle.mp4 is now 13.75-15.05 s (the calmest stretch, measured) forward + reversed, 2.7 s; dealer.js loads idle.mp4?v=2.
+- Dec 20 (Steve: "Only use her voice not the computer voice. Need to automate her"): phone speech removed. Three more Canva
+  videos of her saying every word the game needs (H3 Max; originals Dealer_voice_A/B/C.mp4 in Rio Showdown Art):
+  wA = 2..11, ace; wB = 12..21, blackjack; wC = you_have, i_show, dealer_has, hit, stand, double_down, split, bust,
+  dealer_busts, you_win, push, insurance, even_money, sorry_house_wins. Cut points in art/dealer/words.json (silence detect,
+  padded). dealer.js: one hidden video per recording (.wv), speak(keys, text) seeks to each word, shows that video (lips move)
+  and plays the same slice of her voice through the game's sound; clips and words share one queue; DEAL clears the queue.
+  Answers: she says the play word (Hit / Stand / Double down / Split) or "You have N" / "I show X"; the full answer is in her
+  bubble. Words with no recording show in the bubble only.

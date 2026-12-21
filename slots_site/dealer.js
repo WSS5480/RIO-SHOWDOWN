@@ -4,43 +4,52 @@
 // Two <video> layers: #vIdle loops her waiting; #vAct plays one moment over it and fades out when done. Videos are muted (phones only
 // autoplay muted video); her voice plays through the game's own sound (blackjack.js ac() / PREF.snd), so the sound switch covers her.
 'use strict';
+// Dec 20 2026 (Steve: "Only use her voice not the computer voice. Need to automate her"): she only ever speaks with her own
+// recorded voice. Every word the game needs was recorded as Canva video of her saying it (art/dealer/w*.mp4 + .mp3, cut points in
+// art/dealer/words.json); speak(['you_have','15','i_show','10']) plays those words in a row with her lips moving. Anything she
+// has no recording for shows only in her speech bubble.
 const DEALER = (() => {
-  const B = 'art/dealer/', CLIPS = true; // CLIPS: true once the Canva clips are cut into art/dealer (until then she shows as a still)
-  // a moment: video, optional voice line, rank (a bigger moment replaces a smaller one that is still playing)
-  const M = { greet: { v: 'greet.mp4', a: 'greet.mp3', r: 1 }, deal: { v: 'deal.mp4', a: 'deal.mp3', r: 2 },
-    bj: { v: 'bj.mp4', a: 'bj.mp3', r: 3 }, win: { v: 'win.mp4', r: 3 }, house: { v: 'house.mp4', r: 3 } };
+  const B = 'art/dealer/', CLIPS = true;
+  const M = { greet: { v: 'greet.mp4', a: 'greet.mp3' }, deal: { v: 'deal.mp4', a: 'deal.mp3' }, bj: { v: 'bj.mp4', a: 'bj.mp3' }, win: { v: 'win.mp4' }, house: { v: 'house.mp4' } };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
-  let vI = null, vA = null, cur = null, lastGreet = 0, voices = {}, endT = 0;
-  function init() { vI = document.getElementById('vIdle'); vA = document.getElementById('vAct'); if (!CLIPS && vI) vI.parentNode.classList.add('still'); if (!vI || still || !CLIPS) return;
+  let vI = null, vA = null, W = null, wv = {}, lastGreet = 0, gen = 0;
+  const bufs = {}; // audio file -> Promise<AudioBuffer>
+  const on = () => CLIPS && !still && vI;
+  const audioOK = () => typeof PREF !== 'undefined' && PREF.snd && PREF.voice;
+  function buf(f) { const C = typeof ac === 'function' && ac(); if (!C) return Promise.resolve(null);
+    if (!bufs[f]) bufs[f] = fetch(B + f).then(r => r.arrayBuffer()).then(x => C.decodeAudioData(x)).catch(() => { delete bufs[f]; return null; }); return bufs[f]; }
+  function playAudio(f, from, dur) { if (!audioOK()) return Promise.resolve(); return buf(f).then(b => { const C = ac(); if (!b || !C || C.state !== 'running') return;
+    const s = C.createBufferSource(), g = C.createGain(); g.gain.value = 1; s.buffer = b; s.connect(g); g.connect(C.destination); s.start(0, from || 0, dur || undefined); }); }
+  function init() { vI = document.getElementById('vIdle'); vA = document.getElementById('vAct'); if (!vI || still || !CLIPS) { if (vI) vI.parentNode.classList.add('still'); vI = null; return; }
     vI.src = B + 'idle.mp4?v=2'; vI.play().catch(() => {});
-    vA.addEventListener('ended', done); vA.addEventListener('error', done);
     document.addEventListener('visibilitychange', () => { if (document.hidden) { vI.pause(); vA.pause(); } else vI.play().catch(() => {}); });
-    // keep the idle loop alive: iOS pauses video after interruptions; the first tap anywhere restarts it
     addEventListener('pointerdown', () => { if (vI.paused && !document.hidden) vI.play().catch(() => {}); }, { passive: true });
-    Object.values(M).forEach(m => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = B + m.v; document.head.appendChild(l); }); }
-  function done() { clearTimeout(endT); vA.classList.remove('on'); cur = null; }
-  async function voice(f) { if (typeof PREF === 'undefined' || !PREF.snd || typeof ac !== 'function') return; const C = ac(); if (!C || C.state !== 'running') return;
-    try { if (!voices[f]) voices[f] = fetch(B + f).then(r => r.arrayBuffer()).then(b => C.decodeAudioData(b)); const buf = await voices[f];
-      const s = C.createBufferSource(), g = C.createGain(); g.gain.value = 0.9; s.buffer = buf; s.connect(g); g.connect(C.destination); s.start(); } catch (e) { delete voices[f]; } }
-  // say('greet' | 'deal' | 'bj' | 'win' | 'house')
-  function say(k) { const m = M[k]; if (!m || !vA || still || !CLIPS) return;
-    if (k === 'greet') { if (Date.now() - lastGreet < 40e3) return; lastGreet = Date.now(); }
-    if (cur && M[cur].r > m.r) return; cur = k;
-    vA.src = B + m.v; vA.currentTime = 0;
-    vA.play().then(() => { vA.classList.add('on'); if (m.a) voice(m.a); clearTimeout(endT); endT = setTimeout(done, 6000); }).catch(done); }
-  // ---------- her voice (Dec 20 2026, Steve: "know the numbers"): the phone's own speech, a woman's voice when the phone has one ----------
-  let V = null; const PICK = ['Samantha', 'Ava', 'Allison', 'Susan', 'Aria', 'Jenny', 'Zira', 'Google US English', 'Karen', 'Moira', 'Tessa', 'Victoria', 'Serena', 'Female'];
-  function voicePick() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if (!vs.length) return;
-    for (const n of PICK) { const v = vs.find(x => x.name.includes(n)); if (v) { V = v; return; } } V = vs.find(v => /en-US/i.test(v.lang)) || vs[0]; }
-  if (window.speechSynthesis) { voicePick(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', voicePick); }
-  let unlocked = false; addEventListener('pointerdown', () => { if (unlocked || !window.speechSynthesis) return; unlocked = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} }, { passive: true });
+    fetch(B + 'words.json?v=3').then(r => r.json()).then(j => { W = j; // one hidden video per recording, ready to seek
+      Object.keys(j.files || {}).forEach(f => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.className = 'wv'; v.src = B + f + '.mp4'; vI.parentNode.insertBefore(v, vA); wv[f] = v; }); }).catch(() => {}); }
+  // ---- one queue: reaction clips and spoken words take turns, so she never does two things at once ----
+  let Q = [], busy = false;
+  function run() { if (busy || !Q.length) return; busy = true; const job = Q.shift(), g = gen; job().catch(() => {}).then(() => { busy = false; if (g === gen) run(); }); }
+  const push = f => { Q.push(f); run(); };
+  function clip(k) { const m = M[k]; return () => new Promise(res => { if (!on()) return res(); vA.src = B + m.v; vA.currentTime = 0;
+    const end = () => { vA.classList.remove('on'); vA.onended = null; clearTimeout(t); res(); }, t = setTimeout(end, 5000);
+    vA.onended = end; vA.play().then(() => { vA.classList.add('on'); if (m.a) playAudio(m.a); }).catch(end); }); }
+  // a word: seek her recording to it, show that video, play the same slice of her voice
+  function word(key) { return new Promise(res => { const w = W && W.words[key]; if (!w) return res(); const v = wv[w.f];
+    const dur = w.e - w.s, show = !!(v && on());
+    const go = () => { if (show) { v.classList.add('on'); v.play().catch(() => {}); } playAudio(w.f + '.mp3', w.s, dur); setTimeout(() => { if (show) { v.pause(); v.classList.remove('on'); } res(); }, dur * 1000 + 40); };
+    if (!show) return go(); v.pause(); if (Math.abs(v.currentTime - w.s) < 0.02) return go(); let done = false; const ok = () => { if (done) return; done = true; v.removeEventListener('seeked', ok); go(); };
+    v.addEventListener('seeked', ok); setTimeout(ok, 350); v.currentTime = w.s; }); }
+  function words(keys) { return async () => { for (const k of keys) { await word(k); await new Promise(r => setTimeout(r, 70)); } }; }
+  // say(clip): a reaction (greet at most every 40 s); 'deal' clears anything still waiting
+  function say(k) { if (!M[k]) return; if (k === 'greet') { if (Date.now() - lastGreet < 40e3) return; lastGreet = Date.now(); }
+    if (k === 'deal') { Q = []; gen++; busy = false; } push(clip(k)); }
   let bubT = 0;
-  function bubble(t) { const b = document.getElementById('bubble'); if (!b) return; b.textContent = t; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), Math.max(2200, t.length * 70)); }
-  // talk(text): she says it (sound on + her voice on) and it shows in her speech bubble either way
-  function talk(t, quiet) { if (!t) return; bubble(t); if (quiet || typeof PREF === 'undefined' || !PREF.snd || !PREF.voice || !window.speechSynthesis) return;
-    const go = () => { try { const u = new SpeechSynthesisUtterance(t); if (V) u.voice = V; u.lang = V ? V.lang : 'en-US'; u.rate = 1.04; u.pitch = 1.08; speechSynthesis.speak(u); } catch (e) {} };
-    try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 90); } else go(); } catch (e) {} }
-  return { init, say, talk, get clips() { return CLIPS && !still; } };
+  function bubble(t) { const b = document.getElementById('bubble'); if (!b || !t) return; b.textContent = t; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), Math.max(2200, t.length * 70)); }
+  // speak(keys, text): her recorded words out loud (lips moving), the text in her bubble
+  function speak(keys, text) { bubble(text); if (keys && keys.length) push(words(keys)); }
+  // unlock the phone's sound on the first tap (her voice goes through the game's own sound)
+  addEventListener('pointerdown', () => { try { typeof ac === 'function' && ac(); } catch (e) {} }, { passive: true });
+  return { init, say, speak, bubble, get clips() { return !!on(); }, get ready() { return !!W; } };
 })();
 // ---------- what she knows: totals, the book play, the rules (dealer.js uses the page's own st / total / PREF) ----------
 const DLR = (() => {
@@ -67,17 +76,25 @@ const DLR = (() => {
     const a = (!st.code && st.book) || book(h, R), t = total(h.cards);
     const why = { hit: t.t <= 11 ? "you can't bust with one more card" : 'my ' + upVal(up(R)) + " is strong, so you need more", stand: upVal(up(R)) <= 6 ? "let me take the risk of busting" : 'you have enough', double: "you're in great shape for one more card", split: 'two hands are better than this one', surrender: 'save half your bet on this one' }[a];
     return `${say1[a]}. You have ${totWord(h.cards)} against my ${cardWord(up(R)).replace(/^an? /, '')}, ${why}.`; }
+  // her recorded words: '2'..'21', 'ace', 'blackjack', 'you_have', 'i_show', 'dealer_has', 'hit', 'stand', 'double_down', 'split',
+  // 'bust', 'dealer_busts', 'you_win', 'push', 'insurance', 'even_money', 'sorry_house_wins'
+  const nk = cards => { const t = total(cards); return cards.length === 2 && t.t === 21 ? 'blackjack' : String(t.t); };
+  const ck = c => c[0] === 'A' ? 'ace' : String(upVal(c));
+  const vk = { hit: 'hit', stand: 'stand', double: 'double_down', split: 'split' };
   // ---------- calling the game ----------
   let last = '';
   function call(R) { if (!R) return; const h = curHand(R), u = up(R), key = R.phase + '|' + R.cur + '|' + (h ? h.cards.length : 0) + '|' + R.dealer.length;
     if (key === last) return; last = key;
-    if (R.phase === 'insurance') return DEALER.talk(h && total(h.cards).t === 21 ? 'Even money?' : 'Insurance?');
+    if (R.phase === 'insurance') { const em = h && total(h.cards).t === 21; return DEALER.speak([em ? 'even_money' : 'insurance'], em ? 'Even money?' : 'Insurance?'); }
     if (R.phase === 'play' && h && (!st.code || (st.table && st.table.turn === st.table.you))) { const t = total(h.cards);
-      if (t.t > 21) return DEALER.talk('Bust.');
-      return DEALER.talk(h.cards.length === 2 && !h.split ? `You have ${totWord(h.cards)}. I show ${cardWord(u)}.` : totWord(h.cards) + '.'); } }
+      if (t.t > 21) return DEALER.speak(['bust'], 'Bust.');
+      if (h.cards.length === 2 && !h.split) return DEALER.speak(['you_have', nk(h.cards), 'i_show', ck(u)], `You have ${totWord(h.cards)}. I show ${cardWord(u)}.`);
+      return DEALER.speak([nk(h.cards)], totWord(h.cards) + '.'); } }
   function result(R, net) { if (!R) return; const dt = R.dealerTotal, bj = mine(R).some(j => R.hands[j].result === 'blackjack');
-    const d = R.dealerBJ ? 'I have blackjack.' : dt > 21 ? 'Dealer busts!' : dt ? `Dealer has ${dt}.` : '';
-    DEALER.talk(d + ' ' + (bj ? (DEALER.clips ? '' : 'Blackjack! Nice.') : net > 0 ? 'You win!' : net === 0 ? 'Push.' : 'Sorry, house wins.')); last = ''; }
+    const k = R.dealerBJ ? ['dealer_has', 'blackjack'] : dt > 21 ? ['dealer_busts'] : dt ? ['dealer_has', String(dt)] : [];
+    const d = R.dealerBJ ? 'Dealer has blackjack.' : dt > 21 ? 'Dealer busts!' : dt ? `Dealer has ${dt}.` : '';
+    if (!bj) k.push(net > 0 ? 'you_win' : net === 0 ? 'push' : 'sorry_house_wins');
+    DEALER.speak(k, d + ' ' + (bj ? 'Blackjack!' : net > 0 ? 'You win!' : net === 0 ? 'Push.' : 'Sorry, house wins.')); last = ''; }
   // ---------- questions ----------
   function answer(q) { q = String(q || '').toLowerCase(); const R = st.round, h = curHand(R), u = up(R), rules = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
     const has = (...w) => w.some(x => q.includes(x));
@@ -101,7 +118,13 @@ const DLR = (() => {
     if (has('hello', 'hi ', 'hey', 'how are you')) return 'Hi! Glad you sat down at my table. Good luck!';
     if (has('name', 'who are you')) return "I'm your dealer here at Frontier 21.";
     return 'I can tell you the book play, your total, my card, the pays and the rules. Try: should I hit?'; }
-  function ask(q) { const a = answer(q); DEALER.talk(a); return a; }
+  // what she says out loud for an answer (her recorded words only); the full answer is in her bubble
+  function keysFor(q, a) { const R = st.round, h = curHand(R), u = up(R); q = String(q || '').toLowerCase();
+    const v = Object.keys(vk).find(x => a.startsWith({ hit: 'Hit', stand: 'Stand', double: 'Double down', split: 'Split' }[x])); if (v) return [vk[v]];
+    if (/^You have/.test(a) && h) return ['you_have', nk(h.cards)];
+    if (/^I'm showing/.test(a) && u) return ['i_show', ck(u)];
+    if (/^The book says no insurance/.test(a)) return []; return []; }
+  function ask(q) { const a = answer(q); DEALER.speak(keysFor(q, a), a); return a; }
   return { call, result, answer, ask, book };
 })();
 DEALER.init();
