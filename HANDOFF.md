@@ -626,3 +626,5 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   If the device can't listen it opens the ASK box with the reason (home-screen app on iPad, Siri & Dictation off, mic blocked,
   no speech). After listening on iPhone/iPad the audio context is closed and remade (listening leaves the sound in recording
   mode). House wins = her silent shrug clip; the recorded "Sorry, house wins" had long gaps and sounded cut off.
+- Dec 20 (Steve: "Say blackjack claps and say sorry and cuts off"): bj clip/voice now 6.05-9.65 s (was cut 0.6 s early,
+  chopping her laugh). Script tags carry ?v=14 so phones load the new code at once.

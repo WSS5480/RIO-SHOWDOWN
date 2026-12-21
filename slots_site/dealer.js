@@ -10,7 +10,7 @@
 // has no recording for shows only in her speech bubble.
 const DEALER = (() => {
   const B = 'art/dealer/', CLIPS = true;
-  const M = { greet: { v: 'greet.mp4', a: 'greet.mp3' }, deal: { v: 'deal.mp4', a: 'deal.mp3' }, bj: { v: 'bj.mp4', a: 'bj.mp3' }, win: { v: 'win.mp4' }, house: { v: 'house.mp4' } };
+  const M = { greet: { v: 'greet.mp4', a: 'greet.mp3' }, deal: { v: 'deal.mp4', a: 'deal.mp3' }, bj: { v: 'bj.mp4?v=2', a: 'bj.mp3?v=2' }, win: { v: 'win.mp4' }, house: { v: 'house.mp4' } };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
   let vI = null, vA = null, W = null, wv = {}, lastGreet = 0, gen = 0;
   const bufs = {}; // audio file -> Promise<AudioBuffer>
