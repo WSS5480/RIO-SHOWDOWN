@@ -616,3 +616,8 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   and plays the same slice of her voice through the game's sound; clips and words share one queue; DEAL clears the queue.
   Answers: she says the play word (Hit / Stand / Double down / Split) or "You have N" / "I show X"; the full answer is in her
   bubble. Words with no recording show in the bubble only.
+- Dec 20 (Steve: "Not good at all" -> picked: voice choppy, too slow / in the way, looks fake; direction "Fewer, smoother
+  lines"): no stitched words any more. One whole line from one take per moment: greet / deal / blackjack clips, and from wC:
+  insurance, even_money, bust, you_win, dealer_busts, push, sorry_house_wins; ASK answers say only the play word. A new line
+  replaces any line still waiting. No speech bubble (answers stay in the ASK box). DEAL no longer waits 1.5 s for her.
+  "Place your bets" at most every 90 s. Numbers stay on screen (the numbers recordings wA/wB stay in art/dealer, unused).

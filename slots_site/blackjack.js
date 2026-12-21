@@ -163,7 +163,7 @@ async function deal(seats) { if (st.busy) return; ac(); if (!st.t) return signIn
   if (j.shuffled) await banner('Shuffle', 'New shoe · sealed #' + j.shoe.id.slice(0, 6), 1100);
   st.last = use.map(s => Object.assign({}, s)); localStorage.setItem('bj-last', JSON.stringify(st.last)); st.seats = use.map(s => Object.assign({}, s));
   st.map = use.map((s, i) => s.bet ? i : -1).filter(i => i >= 0);
-  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); say('deal'); if (DEALER.clips && !PREF.fast) await sleep(1500); await show(j.round); await after(j); st.busy = false; controls(); }
+  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); say('deal'); await show(j.round); await after(j); st.busy = false; controls(); }
 async function move(a, on) { if (st.busy || !st.round) return; if (st.code) return tableMove(a, on); st.busy = true; controls();
   const j = await api(on ? { a, on } : { a });
   if (j.error) { st.busy = false; if (j.status === 409 || j.status === 400) return resync(esc(j.error)); controls(); return msg(esc(j.error)); }
@@ -177,7 +177,7 @@ async function after() { const R = st.round; if (R && R.phase !== 'done') st.bus
   const net = R.paid - R.wagered;
   for (const x of R.side.filter(x => x.win)) { msg(`${x.kind === 'pp' ? 'Perfect Pairs' : '21+3'}: ${x.win} pays ${fmt(x.pay - x.bet)}`); sWin(false); await sleep(900); }
   if (R.paid) await rollWin(0, R.paid);
-  say(R.hands.some(h => h.result === 'blackjack') ? 'bj' : net > 0 ? 'win' : net < 0 ? 'house' : ''); try { DLR.result(R, net); } catch (e) {}
+  if (R.hands.some(h => h.result === 'blackjack')) say('bj'); try { DLR.result(R, net); } catch (e) {}
   if (R.dealerBJ) { msg('Dealer has blackjack.'); sLose(); }
   else if (net > 0) { sWin(net >= R.wagered * 2); msg(`You win ${fmt(R.paid)} · up ${fmt(net)}`); if (R.hands.some(h => h.result === 'blackjack')) await banner('Blackjack!', '+' + fmt(net), 1200); else if (net >= R.wagered * 2) await banner('Big win', '+' + fmt(net), 1200); }
   else if (net === 0) msg('Push — your bet comes back.'); else { msg(R.dealerTotal > 21 ? `Dealer busts — you're down ${fmt(-net)}.` : `Dealer has ${R.dealerTotal} — you're down ${fmt(-net)}.`); sLose(); }
@@ -198,7 +198,7 @@ async function applyTable(T) { if (applying) return; applying = true; try {
   else if (T.round) { st.round = T.round; drawSeats(); await show(T.round); }
   if (T.round && T.phase === 'done') { drawSeats(); layout(T.round); }
   else if (!T.round) { if (st.round) { st.round = null; st.shown = null; st.shownD = []; $('dh').innerHTML = ''; $('dt').textContent = ''; } const me = T.seats[T.you]; if (me && prev && prev.phase !== 'betting') st.myBet = { bet: me.bet, pp: me.pp, t3: me.t3 }; drawSeats(); }
-  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; say(T.round && T.round.hands.some(h => h.seat === T.you && h.result === 'blackjack') ? 'bj' : r.net > 0 ? 'win' : r.net < 0 ? 'house' : ''); try { DLR.result(T.round, r.net); } catch (e) {} refreshMe(); }
+  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; if (T.round && T.round.hands.some(h => h.seat === T.you && h.result === 'blackjack')) say('bj'); try { DLR.result(T.round, r.net); } catch (e) {} refreshMe(); }
   if (T.phase === 'betting' && prev && prev.phase !== 'betting' && T.you >= 0) setTimeout(() => say('greet'), 2500);
   if (T.phase === 'play' && T.turn === T.you && lastTurn !== T.you) sTurn(); lastTurn = T.phase === 'play' ? T.turn : -2;
   if (T.round && (T.phase === 'play' || T.phase === 'insurance')) { try { DLR.call(st.round); } catch (e) {} }

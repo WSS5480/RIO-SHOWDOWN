@@ -41,12 +41,14 @@ const DEALER = (() => {
     v.addEventListener('seeked', ok); setTimeout(ok, 350); v.currentTime = w.s; }); }
   function words(keys) { return async () => { for (const k of keys) { await word(k); await new Promise(r => setTimeout(r, 70)); } }; }
   // say(clip): a reaction (greet at most every 40 s); 'deal' clears anything still waiting
-  function say(k) { if (!M[k]) return; if (k === 'greet') { if (Date.now() - lastGreet < 40e3) return; lastGreet = Date.now(); }
+  function say(k) { if (!M[k]) return; if (k === 'greet') { if (Date.now() - lastGreet < 90e3) return; lastGreet = Date.now(); }
     if (k === 'deal') { Q = []; gen++; busy = false; } push(clip(k)); }
   let bubT = 0;
   function bubble(t) { const b = document.getElementById('bubble'); if (!b || !t) return; b.textContent = t; b.classList.add('on'); clearTimeout(bubT); bubT = setTimeout(() => b.classList.remove('on'), Math.max(2200, t.length * 70)); }
   // speak(keys, text): her recorded words out loud (lips moving), the text in her bubble
-  function speak(keys, text) { bubble(text); if (keys && keys.length) push(words(keys)); }
+  // speak([key]): one whole line from one take (Dec 20 2026, Steve: choppy / slow / "Fewer, smoother lines"): never stitched,
+  // never queued behind old lines, no bubble over her face
+  function speak(keys) { if (!keys || !keys.length) return; Q = Q.filter(f => !f.line); const f = words([keys[0]]); f.line = true; push(f); }
   // unlock the phone's sound on the first tap (her voice goes through the game's own sound)
   addEventListener('pointerdown', () => { try { typeof ac === 'function' && ac(); } catch (e) {} }, { passive: true });
   return { init, say, speak, bubble, get clips() { return !!on(); }, get ready() { return !!W; } };
@@ -85,16 +87,11 @@ const DLR = (() => {
   let last = '';
   function call(R) { if (!R) return; const h = curHand(R), u = up(R), key = R.phase + '|' + R.cur + '|' + (h ? h.cards.length : 0) + '|' + R.dealer.length;
     if (key === last) return; last = key;
-    if (R.phase === 'insurance') { const em = h && total(h.cards).t === 21; return DEALER.speak([em ? 'even_money' : 'insurance'], em ? 'Even money?' : 'Insurance?'); }
-    if (R.phase === 'play' && h && (!st.code || (st.table && st.table.turn === st.table.you))) { const t = total(h.cards);
-      if (t.t > 21) return DEALER.speak(['bust'], 'Bust.');
-      if (h.cards.length === 2 && !h.split) return DEALER.speak(['you_have', nk(h.cards), 'i_show', ck(u)], `You have ${totWord(h.cards)}. I show ${cardWord(u)}.`);
-      return DEALER.speak([nk(h.cards)], totWord(h.cards) + '.'); } }
-  function result(R, net) { if (!R) return; const dt = R.dealerTotal, bj = mine(R).some(j => R.hands[j].result === 'blackjack');
-    const k = R.dealerBJ ? ['dealer_has', 'blackjack'] : dt > 21 ? ['dealer_busts'] : dt ? ['dealer_has', String(dt)] : [];
-    const d = R.dealerBJ ? 'Dealer has blackjack.' : dt > 21 ? 'Dealer busts!' : dt ? `Dealer has ${dt}.` : '';
-    if (!bj) k.push(net > 0 ? 'you_win' : net === 0 ? 'push' : 'sorry_house_wins');
-    DEALER.speak(k, d + ' ' + (bj ? 'Blackjack!' : net > 0 ? 'You win!' : net === 0 ? 'Push.' : 'Sorry, house wins.')); last = ''; }
+    if (R.phase === 'insurance') { const em = h && total(h.cards).t === 21; return DEALER.speak([em ? 'even_money' : 'insurance']); }
+    if (R.phase === 'play' && h && total(h.cards).t > 21 && (!st.code || (st.table && st.table.turn === st.table.you))) return DEALER.speak(['bust']); }
+  // one line for the result; her blackjack clip (with its own "Blackjack!") is played by the page
+  function result(R, net) { if (!R) return; last = ''; if (mine(R).some(j => R.hands[j].result === 'blackjack')) return;
+    DEALER.speak([net > 0 ? (R.dealerTotal > 21 ? 'dealer_busts' : 'you_win') : net === 0 ? 'push' : 'sorry_house_wins']); }
   // ---------- questions ----------
   function answer(q) { q = String(q || '').toLowerCase(); const R = st.round, h = curHand(R), u = up(R), rules = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
     const has = (...w) => w.some(x => q.includes(x));
@@ -124,7 +121,7 @@ const DLR = (() => {
     if (/^You have/.test(a) && h) return ['you_have', nk(h.cards)];
     if (/^I'm showing/.test(a) && u) return ['i_show', ck(u)];
     if (/^The book says no insurance/.test(a)) return []; return []; }
-  function ask(q) { const a = answer(q); DEALER.speak(keysFor(q, a), a); return a; }
+  function ask(q) { const a = answer(q), k = keysFor(q, a); if (k.length === 1) DEALER.speak(k); return a; }
   return { call, result, answer, ask, book };
 })();
 DEALER.init();
