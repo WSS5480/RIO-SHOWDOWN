@@ -51,7 +51,12 @@ const DEALER = (() => {
   function speak(keys) { if (!keys || !keys.length) return; Q = Q.filter(f => !f.line); const f = words([keys[0]]); f.line = true; push(f); }
   // unlock the phone's sound on the first tap (her voice goes through the game's own sound)
   addEventListener('pointerdown', () => { try { typeof ac === 'function' && ac(); } catch (e) {} }, { passive: true });
-  return { init, say, speak, bubble, get clips() { return !!on(); }, get ready() { return !!W; } };
+  // seq([{ k, clip?, j? }]): results one by one (Dec 20 2026, Steve: "Should speak to each win unless it is for the entire table
+  // like dealer busts. To each player"); while a line plays, that player's hand (.ph[data-j]) lights up
+  function seq(items) { if (!items.length) return; Q = []; gen++; busy = false;
+    items.forEach(it => { const lit = on => { const e = it.j == null ? null : document.querySelector(`.ph[data-j="${it.j}"]`); if (e) e.classList.toggle('call', on); };
+      const f = it.clip ? clip(it.k) : words([it.k]); push(() => { lit(true); return f().then(() => { lit(false); return new Promise(r => setTimeout(r, 160)); }); }); }); }
+  return { init, say, speak, seq, bubble, get clips() { return !!on(); }, get ready() { return !!W; } };
 })();
 // ---------- what she knows: totals, the book play, the rules (dealer.js uses the page's own st / total / PREF) ----------
 const DLR = (() => {
@@ -89,11 +94,14 @@ const DLR = (() => {
     if (key === last) return; last = key;
     if (R.phase === 'insurance') { const em = h && total(h.cards).t === 21; return DEALER.speak([em ? 'even_money' : 'insurance']); }
     if (R.phase === 'play' && h && total(h.cards).t > 21 && (!st.code || (st.table && st.table.turn === st.table.you))) return DEALER.speak(['bust']); }
-  // one line for the result; her blackjack clip (with its own "Blackjack!") is played by the page
-  function result(R, net) { if (!R) return; last = ''; if (mine(R).some(j => R.hands[j].result === 'blackjack')) return;
-    // house wins: her sympathetic shrug, no words (the recorded "Sorry, house wins" came out broken up: Steve, Dec 20 2026)
-    if (net < 0) return DEALER.say('house');
-    DEALER.speak([net > 0 ? (R.dealerTotal > 21 ? 'dealer_busts' : 'you_win') : 'push']); }
+  // results, player by player: a table-wide call once (dealer busts), then each hand's own line in seat order
+  function result(R) { if (!R) return; last = ''; const H = R.hands.map((h, j) => ({ h, j })), items = [];
+    const bust = R.dealerTotal > 21 && !R.dealerBJ;
+    if (bust) items.push({ k: 'dealer_busts' });
+    H.forEach(({ h, j }) => { if (h.result === 'blackjack') items.push({ k: 'bj', clip: true, j });
+      else if (h.result === 'win' && !bust) items.push({ k: 'you_win', j }); else if (h.result === 'push') items.push({ k: 'push', j }); });
+    if (!items.length && H.some(x => x.h.result === 'lose' || x.h.result === 'bust' || x.h.result === 'surrender')) items.push({ k: 'house', clip: true });
+    DEALER.seq(items); }
   // ---------- questions ----------
   function answer(q) { q = String(q || '').toLowerCase(); const R = st.round, h = curHand(R), u = up(R), rules = st.rules || { bjPays: '3:2', h17: false, decks: 6 };
     const has = (...w) => w.some(x => q.includes(x));

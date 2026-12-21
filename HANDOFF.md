@@ -628,3 +628,8 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   mode). House wins = her silent shrug clip; the recorded "Sorry, house wins" had long gaps and sounded cut off.
 - Dec 20 (Steve: "Say blackjack claps and say sorry and cuts off"): bj clip/voice now 6.05-9.65 s (was cut 0.6 s early,
   chopping her laugh). Script tags carry ?v=14 so phones load the new code at once.
+- Dec 20 (Steve: "Should speak to each win unless it is for the entire table like dealer busts. To each player"):
+  DLR.result(R) builds a sequence: "Dealer busts!" once when she busts, then each hand in seat order: blackjack = her
+  blackjack clip, win = "You win!" (only when she didn't bust), push = "Push"; that hand glows (.ph.call) while she says it.
+  Losses: no line per hand; one shrug only if nothing else was said. Friends' tables: every phone calls every seat when the
+  round turns 'done'. DEALER.seq() clears anything still waiting first.

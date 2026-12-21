@@ -49,6 +49,7 @@
   .ph { display: flex; flex-direction: column; align-items: center; position: relative; } .ph.cur .hand { filter: drop-shadow(0 0 calc(var(--u) * 1.6) #ffd25a); } .ph.cur .tot { background: #ffd25a; color: #2a1704; }
   .res { position: absolute; left: 50%; top: 24%; transform: translate(-50%, -50%) rotate(-6deg); font: 600 calc(var(--u) * 3.3) Oswald, system-ui; padding: calc(var(--u) * .5) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); white-space: nowrap; z-index: 6; box-shadow: 0 3px 8px rgba(0,0,0,.5); animation: pop .35s; }
   @keyframes pop { from { transform: translate(-50%, -50%) scale(.2) rotate(-6deg); } }
+  .ph.call .hand { filter: drop-shadow(0 0 calc(var(--u) * 2.2) #ffe07a) brightness(1.08); } .ph.call .res { transform: translate(-50%, -50%) rotate(-6deg) scale(1.25); transition: transform .15s; } /* she's calling this hand */
   .res.win { background: #ffd23a; color: #2a1704; } .res.blackjack { background: linear-gradient(#fff3b0, #ffad1f); color: #2a1704; } .res.push { background: #e6ddcc; color: #2a1f14; } .res.lose, .res.bust { background: #4a0909; color: #ffd6d0; } .res.surrender { background: #3a3a3a; color: #eee; }
   .spot { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font: 600 calc(var(--u) * 2.1)/1.05 Oswald, system-ui; letter-spacing: .04em; color: rgba(255,226,160,.8);
     border: 1.5px solid rgba(224,180,90,.75); background: radial-gradient(circle, rgba(0,0,0,.2), rgba(0,0,0,.06)); box-shadow: inset 0 0 0 calc(var(--u) * .5) rgba(20,82,54,.9), inset 0 0 0 calc(var(--u) * .65) rgba(224,180,90,.4); padding: 0; }
@@ -156,7 +157,7 @@
   </div>
 </div>
 <div id="banner"></div><div id="modal"></div>
-<script src="blackjack.js?v=14"></script>
-<script src="dealer.js?v=14"></script>
+<script src="blackjack.js?v=15"></script>
+<script src="dealer.js?v=15"></script>
 <script src="cashwatch.js"></script>
 </body></html>
