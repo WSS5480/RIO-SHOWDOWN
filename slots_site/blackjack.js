@@ -15,7 +15,7 @@ function visSeats() { if (!st.code) return [0, 1, 2]; const T = st.table; if (!T
   for (let i = 0; i < 8; i++) if (T.seats[i]) v.push(i); const open = T.seats.findIndex((x, i) => i < 8 && !x); if (open >= 0) v.push(open); return v.sort((a, b) => a - b); }
 const VN = () => visSeats().length;
 st.seats = Array.from({ length: 3 }, () => ({ bet: 0, pp: 0, t3: 0 }));
-const PREF = { snd: localStorage.getItem('bj-snd') !== '0', coach: localStorage.getItem('bj-coach') !== '0', count: localStorage.getItem('bj-count') === '1', fast: localStorage.getItem('bj-fast') === '1' };
+const PREF = { snd: localStorage.getItem('bj-snd') !== '0', coach: localStorage.getItem('bj-coach') !== '0', count: localStorage.getItem('bj-count') === '1', fast: localStorage.getItem('bj-fast') === '1', voice: localStorage.getItem('bj-voice') !== '0' };
 try { const c = +localStorage.getItem('bj-chip'); if (CHIPS.some(x => x.v === c)) st.chip = c; const l = JSON.parse(localStorage.getItem('bj-last') || 'null'); if (Array.isArray(l) && l.length === 3) st.last = l; } catch (e) {}
 const fmt = c => (c < 0 ? '-$' : '$') + (Math.abs(c) / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const SUITS = { S: '♠', H: '♥', D: '♦', C: '♣' }, RK = { T: '10' };
@@ -163,7 +163,7 @@ async function deal(seats) { if (st.busy) return; ac(); if (!st.t) return signIn
   if (j.shuffled) await banner('Shuffle', 'New shoe · sealed #' + j.shoe.id.slice(0, 6), 1100);
   st.last = use.map(s => Object.assign({}, s)); localStorage.setItem('bj-last', JSON.stringify(st.last)); st.seats = use.map(s => Object.assign({}, s));
   st.map = use.map((s, i) => s.bet ? i : -1).filter(i => i >= 0);
-  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); say('deal'); await show(j.round); await after(j); st.busy = false; controls(); }
+  st.round = null; st.shown = null; setWin(0); take(j); st.round = j.round; drawSeats(); setBal(j.player.balance); say('deal'); if (DEALER.clips && !PREF.fast) await sleep(1500); await show(j.round); await after(j); st.busy = false; controls(); }
 async function move(a, on) { if (st.busy || !st.round) return; if (st.code) return tableMove(a, on); st.busy = true; controls();
   const j = await api(on ? { a, on } : { a });
   if (j.error) { st.busy = false; if (j.status === 409 || j.status === 400) return resync(esc(j.error)); controls(); return msg(esc(j.error)); }
@@ -171,12 +171,13 @@ async function move(a, on) { if (st.busy || !st.round) return; if (st.code) retu
   if (PREF.coach && j.round.coach && a !== 'insure') { const c = j.round.coach; c.did === c.said ? coach('✓ Book play', true) : coach('Book play: ' + c.said.toUpperCase(), false); }
   await show(j.round); await after(j); st.busy = false; controls(); }
 async function after() { const R = st.round; if (R && R.phase !== 'done') st.busy = false; controls(); shoeUI();
+  if (R.phase !== 'done') { try { DLR.call(R); } catch (e) {} }
   if (R.phase === 'insurance') { msg(R.hands.some(h => total(h.cards).t === 21) ? 'Dealer shows an ace — take even money?' : 'Dealer shows an ace — insurance?'); return; }
   if (R.phase === 'play') { const h = R.hands[R.cur]; msg(`Hand ${R.cur + 1}${R.hands.length > 1 ? ' of ' + R.hands.length : ''}: ${totText(h.cards)} against the dealer's ${totText([R.dealer[0]])}`); return; }
   const net = R.paid - R.wagered;
   for (const x of R.side.filter(x => x.win)) { msg(`${x.kind === 'pp' ? 'Perfect Pairs' : '21+3'}: ${x.win} pays ${fmt(x.pay - x.bet)}`); sWin(false); await sleep(900); }
   if (R.paid) await rollWin(0, R.paid);
-  say(R.hands.some(h => h.result === 'blackjack') ? 'bj' : net > 0 ? 'win' : net < 0 ? 'house' : '');
+  say(R.hands.some(h => h.result === 'blackjack') ? 'bj' : net > 0 ? 'win' : net < 0 ? 'house' : ''); try { DLR.result(R, net); } catch (e) {}
   if (R.dealerBJ) { msg('Dealer has blackjack.'); sLose(); }
   else if (net > 0) { sWin(net >= R.wagered * 2); msg(`You win ${fmt(R.paid)} · up ${fmt(net)}`); if (R.hands.some(h => h.result === 'blackjack')) await banner('Blackjack!', '+' + fmt(net), 1200); else if (net >= R.wagered * 2) await banner('Big win', '+' + fmt(net), 1200); }
   else if (net === 0) msg('Push — your bet comes back.'); else { msg(R.dealerTotal > 21 ? `Dealer busts — you're down ${fmt(-net)}.` : `Dealer has ${R.dealerTotal} — you're down ${fmt(-net)}.`); sLose(); }
@@ -197,9 +198,10 @@ async function applyTable(T) { if (applying) return; applying = true; try {
   else if (T.round) { st.round = T.round; drawSeats(); await show(T.round); }
   if (T.round && T.phase === 'done') { drawSeats(); layout(T.round); }
   else if (!T.round) { if (st.round) { st.round = null; st.shown = null; st.shownD = []; $('dh').innerHTML = ''; $('dt').textContent = ''; } const me = T.seats[T.you]; if (me && prev && prev.phase !== 'betting') st.myBet = { bet: me.bet, pp: me.pp, t3: me.t3 }; drawSeats(); }
-  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; say(T.round && T.round.hands.some(h => h.seat === T.you && h.result === 'blackjack') ? 'bj' : r.net > 0 ? 'win' : r.net < 0 ? 'house' : ''); refreshMe(); }
+  if (T.phase === 'done' && T.results && T.you >= 0 && T.results[T.you] && (!prev || prev.phase !== 'done')) { const r = T.results[T.you]; if (r.paid) rollWin(0, r.paid); r.net > 0 ? sWin(r.net >= 2000) : r.net < 0 ? sLose() : 0; say(T.round && T.round.hands.some(h => h.seat === T.you && h.result === 'blackjack') ? 'bj' : r.net > 0 ? 'win' : r.net < 0 ? 'house' : ''); try { DLR.result(T.round, r.net); } catch (e) {} refreshMe(); }
   if (T.phase === 'betting' && prev && prev.phase !== 'betting' && T.you >= 0) setTimeout(() => say('greet'), 2500);
   if (T.phase === 'play' && T.turn === T.you && lastTurn !== T.you) sTurn(); lastTurn = T.phase === 'play' ? T.turn : -2;
+  if (T.round && (T.phase === 'play' || T.phase === 'insurance')) { try { DLR.call(st.round); } catch (e) {} }
   controls(); tableMsg(); } finally { applying = false; } }
 function tableMsg() { const T = st.table; if (!T) return; const me = T.you, cl = $('clock');
   const secs = Math.ceil((T.left || 0) / 1000); cl.style.display = secs > 0 && T.phase !== 'done' ? 'block' : 'none';
@@ -244,13 +246,23 @@ async function shoeSheet() { const s = st.shoe, p = st.prev; let check = '';
   ${p ? `<p><b>Last shoe</b> — seal <span class="mono">${p.hash}</span><br>${check}<br><span style="font-size:13px;color:#c8a878">First cards: ${p.cards.slice(0, 20).map(c => (RK[c[0]] || c[0]) + SUITS[c[1]]).join(' ')} …</span></p>` : '<p>When this shoe runs out, its full order and key show here so you can check it.</p>'}`); }
 function menu() { const it = (id, l) => `<button class="bbtn dk mni" data-m="${id}">${l}</button>`;
   modal(`<h2>Menu</h2><div class="mnu">${st.code ? it('invite', 'Invite friends · ' + st.code) + it('solo', 'Leave the table, play solo') : it('friends', 'Play with friends (up to 6)')}${it('lobby', '&#9664; Casino lobby')}${it('buy', st.mode === 'cash' ? 'Add money' : 'Buy in or account')}${it('rules', 'How to play and pays')}${it('stats', 'Your stats')}
-  ${it('coach', 'Coach: ' + (PREF.coach ? 'on' : 'off'))}${it('count', 'Count trainer: ' + (PREF.count ? 'on' : 'off'))}${it('fast', 'Deal speed: ' + (PREF.fast ? 'fast' : 'normal'))}${it('snd', 'Sound: ' + (PREF.snd ? 'on' : 'off'))}${it('shoe', 'Check the shoe')}</div>`);
+  ${it('coach', 'Coach: ' + (PREF.coach ? 'on' : 'off'))}${it('count', 'Count trainer: ' + (PREF.count ? 'on' : 'off'))}${it('fast', 'Deal speed: ' + (PREF.fast ? 'fast' : 'normal'))}${it('snd', 'Sound: ' + (PREF.snd ? 'on' : 'off'))}${it('voice', 'Dealer voice: ' + (PREF.voice ? 'on' : 'off'))}${it('shoe', 'Check the shoe')}</div>`);
   const tog = k => { PREF[k] = !PREF[k]; localStorage.setItem('bj-' + k, PREF[k] ? '1' : '0'); shoeUI(); menu(); };
   const act = { friends: friendsSheet, invite: inviteSheet, solo: async () => { await tapi({ a: 'leave' }); location.href = 'blackjack.html'; }, lobby: () => { location.href = './'; }, buy: () => { location.href = './'; },
-    rules: rulesSheet, stats: statsSheet, shoe: shoeSheet, coach: () => tog('coach'), count: () => tog('count'), fast: () => tog('fast'), snd: () => tog('snd') };
+    rules: rulesSheet, stats: statsSheet, shoe: shoeSheet, coach: () => tog('coach'), count: () => tog('count'), fast: () => tog('fast'), snd: () => tog('snd'), voice: () => tog('voice') };
   document.querySelectorAll('.mni').forEach(b => b.onclick = () => act[b.dataset.m]()); }
+// ---------- ASK HER (Dec 20 2026, Steve: "Should be able to answer basic question like should I hit that") ----------
+function askSheet() { const Q = ['Should I hit?', 'What do I have?', 'What are you showing?', 'Should I take insurance?', 'When do I double?', 'When do I split?', 'What does blackjack pay?', 'What are my odds?'];
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  modal(`<h2>Ask the dealer</h2><div class="qa" id="qa"></div><div class="qchips">${Q.map(q => `<button class="bbtn dk qc">${q}</button>`).join('')}</div>
+    <div class="qrow"><input id="qin" placeholder="Type a question" maxlength="120" autocomplete="off">${SR ? '<button class="bbtn dk" id="qmic" aria-label="Ask out loud">&#127908;</button>' : ''}<button class="bbtn" id="qgo">ASK</button></div>`);
+  const out = a => { $('qa').textContent = a; $('qa').style.display = 'block'; };
+  const go = q => { if (!q.trim()) return; out(DLR.ask(q)); $('qin').value = ''; };
+  document.querySelectorAll('.qc').forEach(b => b.onclick = () => go(b.textContent)); $('qgo').onclick = () => go($('qin').value); $('qin').onkeydown = e => { if (e.key === 'Enter') go($('qin').value); };
+  if (SR) $('qmic').onclick = () => { try { const r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; $('qmic').classList.add('rec'); out('Listening…');
+    r.onresult = e => { const t = e.results[0][0].transcript; $('qin').value = t; go(t); }; r.onerror = () => out("I didn't catch that. Try again or type it."); r.onend = () => { const m = $('qmic'); if (m) m.classList.remove('rec'); }; r.start(); } catch (e) { out("Your phone won't let me listen here. Type the question instead."); } }; }
 // ---------- wire up ----------
-$('vmenu').onclick = menu; $('modal').onclick = e => { if (e.target.id === 'modal') close(); };
+$('vmenu').onclick = menu; $('ask').onclick = askSheet; $('modal').onclick = e => { if (e.target.id === 'modal') close(); };
 $('bDeal').onclick = () => deal(); $('bClear').onclick = () => { if (!st.busy) { clearTable(false); msg(''); } };
 $('bRebet').onclick = () => { if (st.last) { st.seats = st.last.map(s => Object.assign({}, s)); clearTable(true); deal(); } };
 $('bX2').onclick = () => { if (!st.last) return; const R = st.rules || { max: 10000, sideMax: 2500 }; st.seats = st.last.map(s => ({ bet: Math.min(R.max, s.bet * 2), pp: Math.min(R.sideMax, s.pp * 2), t3: Math.min(R.sideMax, s.t3 * 2) })); clearTable(true); deal(); };

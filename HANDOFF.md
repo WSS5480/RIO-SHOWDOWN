@@ -589,3 +589,17 @@ then his live-dealer screen recording: "Like this look. Including the table.")
   CLIPS = false until the Canva video (15 s, H3 Max, Steve chose the lighter model) is cut into art/dealer/*.mp4 + *.mp3.
 - Fixed an older bug: at a friends' table the cards were wiped right after the deal (applyTable cleared st.round in every
   non-'done' phase; now only when the table has no round).
+
+### 2026-12-20 (later) — Frontier 21 dealer: video, dealing, numbers, ASK HER (Steve: "She not animated at all", then
+"I want her to deal also. And know the numbers. Should be able to answer basic question like should I hit that")
+- Canva video VAHeUeY6SuI (H3 Max, 15 s, 768x1344; original Dealer_clips.mp4 in Rio Showdown Art) cut into art/dealer:
+  greet 0-2.9 s ("Place your bets"), deal 2.9-5.95 (she draws from the shoe and slides a card; "Good luck"), bj/win 6-9
+  (claps, "Blackjack!"), house 9-12 (no voice in the video), idle 12.1-14.95 played forward+reversed (seamless loop).
+  greet/deal/bj .mp3 = her own voice from the video. Her dealt card stays at the bottom edge of the video: #cam::after fades it.
+  Solo DEAL waits 1.5 s so her slide lands with the first card (not in fast mode).
+- Her voice for numbers and answers: the phone's speech (speechSynthesis, prefers a woman's voice), shown in #bubble too.
+  Menu: "Dealer voice". Kokoro Bella was blocked in this cloud box (auto mode), so the phone voice is used for now.
+- DLR (dealer.js): call(R) says "You have 15. I show 9.", each new total after a hit, Bust, Insurance?/Even money?;
+  result() says the dealer's total and the outcome. book() = multi-deck basic strategy (server's st.book wins in solo).
+  ASK HER button: question chips, typing, mic (SpeechRecognition where the phone has it); answers: book play with a reason,
+  totals, her up card, insurance, double/split rules, pays, house edge, decks left, rules.
