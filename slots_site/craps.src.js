@@ -21,7 +21,7 @@ const REG = [];   // {k, x, y, w, h, end}  end: 0 = left (mine), 1 = right (frie
 function reg(k, x, y, w, h, end, label) { REG.push({ k, x, y, w, h, end, label }); }
 const NUMS = [4, 5, 6, 8, 9, 10];
 for (const end of [0, 1]) { const X = (x, w) => end ? W - x - w : x;
-  NUMS.forEach((n, i) => reg('p' + n, X(110 + i * 113, 113), 40, 113, 170, end));
+  reg('dc', X(110, 90), 40, 90, 170, end); NUMS.forEach((n, i) => reg('p' + n, X(200 + i * 98, 98), 40, 98, 170, end));
   reg('come', X(110, 678), 220, 678, 160, end); reg('field', X(110, 678), 390, 678, 140, end); reg('dp', X(110, 678), 540, 678, 70, end);
   reg('pass', X(110, 678), 620, 678, 140, end); reg('pass', X(30, 70), 40, 70, 720, end); }
 reg('any7', 830, 40, 388, 70, 2); reg('h6', 830, 120, 194, 140, 2); reg('h10', 1024, 120, 194, 140, 2); reg('h8', 830, 260, 194, 140, 2); reg('h4', 1024, 260, 194, 140, 2);
@@ -40,8 +40,9 @@ function drawFelt() { const cv = document.createElement('canvas'); cv.width = W;
   for (const end of [0, 1]) { const X = x => end ? W - x : x; c.beginPath(); c.moveTo(X(788), 760); c.lineTo(X(30), 760); c.lineTo(X(30), 40); c.lineTo(X(100), 40); c.lineTo(X(100), 620); c.lineTo(X(788), 620); c.stroke();
     c.save(); c.translate(X(65), 330); c.rotate(end ? Math.PI / 2 : -Math.PI / 2); txt('PASS LINE', 0, 0, 44, LINE); c.restore(); }
   for (const r of REG) { const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-    if (r.k[0] === 'p' && r.k !== 'pass' && r.end !== 2) { const n = +r.k.slice(1); txt(n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), cx, cy - 18, n === 6 || n === 9 ? 46 : 78, LINE, '900 '); txt(n === 6 || n === 8 ? '7 to 6' : n === 5 || n === 9 ? '7 to 5' : '9 to 5', cx, cy + 50, 22, GOLD, '700 '); }
+    if (r.k[0] === 'p' && r.k !== 'pass' && r.end !== 2) { const n = +r.k.slice(1); txt(n === 6 ? 'SIX' : n === 9 ? 'NINE' : String(n), cx, cy - 18, n === 6 || n === 9 ? 34 : 70, LINE, '900 '); txt(n === 6 || n === 8 ? '7 to 6' : n === 5 || n === 9 ? '7 to 5' : '9 to 5', cx, cy + 50, 22, GOLD, '700 '); }
     if (r.k === 'come') txt('COME', cx, cy, 104, '#ff4a4a', 'italic 900 ');
+    if (r.k === 'dc') { c.save(); c.translate(cx, cy); c.rotate(r.end ? Math.PI / 2 : -Math.PI / 2); txt("DON'T COME", 0, -14, 30, LINE); txt('BAR ⚀⚀', 0, 22, 26, LINE); c.restore(); }
     if (r.k === 'field') { txt('2 · 3 · 4 · 9 · 10 · 11 · 12', cx, cy - 22, 52, LINE, '900 '); txt('FIELD', cx, cy + 38, 54, GOLD, 'italic 900 '); for (const [s, dx] of [['2', -268], ['12', 278]]) { c.beginPath(); c.arc(cx + dx, cy - 22, 36, 0, 7); c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke(); } c.strokeStyle = LINE; c.lineWidth = 5; txt('pays double', cx - 200, cy + 44, 20, GOLD); txt('pays triple', cx + 200, cy + 44, 20, GOLD); }
     if (r.k === 'dp') txt("DON'T PASS BAR  ⚀⚀", cx, cy + 2, 38, LINE);
     if (r.k === 'pass' && r.w > 100) txt('PASS LINE', cx, cy, 92, LINE, 'italic 900 '); }
@@ -152,11 +153,11 @@ function puck(on, pos) { const cv = document.createElement('canvas'); cv.width =
 const spotOf = (k, end) => REG.find(r => r.k === k && r.w > 100 && (r.end === end || r.end === 2)) || REG.find(r => r.k === k);
 function drawChips() { chipGroup.children.slice().forEach(m => { chipGroup.remove(m); m.geometry.dispose(); }); if (!st.v) return;
   for (const [k, v] of Object.entries(st.mine)) { if (!v) continue; let r, off = new THREE.Vector3();
-    if (/^c\d+$/.test(k)) { r = spotOf('p' + k.slice(1), 0); off.set(-.06, 0, -.06); } else if (k === 'podds') { r = spotOf('pass', 0); off.set(.16, 0, -.07); } else if (k === 'dodds') { r = spotOf('dp', 0); off.set(.16, 0, 0); } else r = spotOf(k, 0);
-    if (!r) continue; const p = center(r).add(off); if (/^p\d+$/.test(k)) p.z += .07; chip(v, p); }
+    const nb = /^[codl](\d+)$/.exec(k); if (nb) { r = spotOf('p' + nb[1], 0); off.set({ c: -.035, o: .055, d: -.035, l: .055 }[k[0]], 0, k[0] === 'c' || k[0] === 'o' ? -.075 : .005); } else if (k === 'podds') { r = spotOf('pass', 0); off.set(.16, 0, -.07); } else if (k === 'dodds') { r = spotOf('dp', 0); off.set(.16, 0, 0); } else r = spotOf(k, 0);
+    if (!r) continue; const p = center(r).add(off); if (/^p\d+$/.test(k)) p.z += .1; chip(v, p); }
   // friends: small gold chips on the far end, one per bet
-  st.v.seats.forEach((s, i) => { if (!s || i === st.me) return; let j = 0; for (const k of Object.keys(s.bets || {})) { const kk = /^c\d+$/.test(k) ? 'p' + k.slice(1) : k === 'podds' ? 'pass' : k === 'dodds' ? 'dp' : k; const r = spotOf(kk, 1); if (!r) continue; const p = center(r); p.x += ((i * 3 + j++) % 5 - 2) * .05; p.z += .05; chip(100, p, true); } });
-  const P = st.v.point; for (const end of [0, 1]) { if (P) puck(true, center(spotOf('p' + P, end)).add(new THREE.Vector3(0, 0, -.11))); else { const r = spotOf('p4', end); puck(false, center(r).add(new THREE.Vector3(end ? .2 : -.2, 0, 0)).setX(end ? (FW / 2 - .12) : (-FW / 2 + .12)).setZ(center(r).z - .05)); } } }
+  st.v.seats.forEach((s, i) => { if (!s || i === st.me) return; let j = 0; for (const k of Object.keys(s.bets || {})) { const kk = /^[codl]\d+$/.test(k) ? 'p' + k.slice(1) : k === 'podds' ? 'pass' : k === 'dodds' ? 'dp' : k; const r = spotOf(kk, 1); if (!r) continue; const p = center(r); p.x += ((i * 3 + j++) % 5 - 2) * .05; p.z += .05; chip(100, p, true); } });
+  const P = st.v.point; for (const end of [0, 1]) { if (P) puck(true, center(spotOf('p' + P, end)).add(new THREE.Vector3(0, 0, -.16))); else { const r = spotOf('p4', end); puck(false, center(r).add(new THREE.Vector3(end ? .2 : -.2, 0, 0)).setX(end ? (FW / 2 - .12) : (-FW / 2 + .12)).setZ(center(r).z - .05)); } } }
 // win / lose glow on a spot
 const glows = [];
 function glow(k, win) { for (const end of [0, 2]) { const r = REG.find(q => q.k === k && (q.end === end)); if (!r) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(r.w / W * FW, r.h / H * FH), new THREE.MeshBasicMaterial({ color: win ? '#ffd23a' : '#ff1a1a', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -212,19 +213,21 @@ function freeApi(body) { const F = freeLoad(), a = body.a || 'state', view = () 
   return view(); }
 async function api(body) { if (st.free) return freeApi(body); try { const r = await fetch(API + '/casino/crt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t: st.t, code: st.code }, body)) });
     const j = await r.json().catch(() => ({})); j.status = r.status; return j; } catch (e) { return { status: 0, error: 'Could not reach the casino — check your signal.' }; } }
-function toast(html, ms) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 3200); }
+function toast(html, ms) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); t.classList.add('fresh'); clearTimeout(toast.f); toast.f = setTimeout(() => t.classList.remove('fresh'), 450); /* the tap that opened it can't press its buttons */ clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 3200); }
 window.__betPass = () => { $('toast').classList.remove('on'); bet('pass'); };
+window.__betK = k => { $('toast').classList.remove('on'); bet(k); };
 function msg(s, ms) { $('msg').textContent = s || ''; clearTimeout(msg.t); if (s && ms !== 0) msg.t = setTimeout(() => { $('msg').textContent = ''; }, ms || 3500); }
 function modal(h) { $('modal').innerHTML = `<div class="card">${h}</div>`; $('modal').className = 'show'; }
 window.closeModal = () => { $('modal').className = ''; };
 $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.querySelectorAll('#chips .ck').forEach(c => c.onclick = () => { document.querySelectorAll('#chips .ck').forEach(x => x.classList.remove('on')); c.classList.add('on'); st.chip = +c.dataset.v * 100; });
-$('clr').onclick = () => { if (st.rolling) return; const keep = {}; for (const [k, v] of Object.entries(st.mine)) if (/^c\d+$/.test(k) || (st.v && st.v.point && (k === 'pass' || k === 'dp'))) keep[k] = v; st.mine = keep; drawChips(); queueSend(); };
+$('clr').onclick = () => { if (st.rolling) return; const keep = {}; for (const [k, v] of Object.entries(st.mine)) if (/^[cd]\d+$/.test(k) || (st.v && st.v.point && (k === 'pass' || k === 'dp'))) keep[k] = v; st.mine = keep; drawChips(); queueSend(); };
 
 function bet(k) { if (!st.v || st.me < 0) return; if (st.rolling) return toast('<b>No more bets</b><span>The dice are rolling.</span>', 1500);
   const P = st.v.point;
   if (P && k === 'pass') { if (!st.mine.pass) return toast(`<b>The point is ${P}</b><span>The Pass Line is for the come-out roll. Tap COME — it works the same way now.</span>`); k = 'podds'; }
-  else if (P && k === 'dp') { if (!st.mine.dp) return msg("Don't Pass is for the come-out roll."); k = 'dodds'; }
+  else if (P && k === 'dp') { if (!st.mine.dp) return toast(`<b>The point is ${P}</b><span>Don't Pass is for the come-out roll. Bet against the dice now with DON'T COME, then lay odds on it.</span><button onclick="__betK('dc')">Bet ${fmt(st.chip)} on Don't Come</button>`, 6000); k = 'dodds'; }
+  else if (!P && k === 'dc') { k = 'dp'; toast(`<b>Don't Come on the come-out = Don't Pass</b><span>No point yet, so your ${fmt(st.chip)} went on Don't Pass — it's the same bet.</span>`, 3800); }
   else if (!P && k === 'come') { k = 'pass'; toast(`<b>Come bet on the come-out = Pass Line</b><span>No point yet, so your ${fmt(st.chip)} went on the Pass Line — it's the same bet. Once a point is set, COME takes chips.</span>`, 3800); }
   st.mine[k] = (st.mine[k] || 0) + st.chip; tone(1300, .03, .04, 'triangle'); drawChips(); queueSend();
   if (k === 'podds' || k === 'dodds') msg(k === 'podds' ? 'Odds behind the Pass Line (true odds, no house edge).' : "Lay odds behind Don't Pass.", 2200); }
@@ -245,7 +248,9 @@ canvas.addEventListener('pointerdown', e => { if (!st.v) return; hit(e); rings.f
   if (nearDice && !play) { const v = st.v; if (v.shooter !== st.me) return msg(`${v.seats[v.shooter] ? v.seats[v.shooter].name : 'The shooter'} has the dice.`);
     if (st.rolling) return; if (!v.point && !st.mine.pass && !st.mine.dp) return msg("Bet the Pass Line (or Don't Pass) to come out.");
     canvas.setPointerCapture(e.pointerId); const p = new THREE.Vector3(); ray.ray.intersectPlane(liftPlane, p); held = { target: p, pts: [{ x: e.clientX, y: e.clientY, t: performance.now() }] }; tone(260, .05, .05); return; }
-  if (fh) { const u = fh.uv, x = u.x * W, y = (1 - u.y) * H; const r = REG.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); if (r) bet(r.k); } });
+  if (fh) { const u = fh.uv, x = u.x * W, y = (1 - u.y) * H; const r = REG.find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h); if (r) { const m = /^p(\d+)$/.exec(r.k), n = m && +m[1];
+      if (n && (st.mine['c' + n] || st.mine['d' + n]) && !st.rolling) return toast(`<b>The ${n}</b><span>Where does your ${fmt(st.chip)} go?</span>${st.mine['c' + n] ? `<button onclick="__betK('o${n}')">Odds on my Come ${n}</button>` : ''}${st.mine['d' + n] ? `<button onclick="__betK('l${n}')">Lay odds on my Don't Come ${n}</button>` : ''}<button class="alt" onclick="__betK('p${n}')">Place the ${n}</button>`, 7000);
+      bet(r.k); } } });
 canvas.addEventListener('pointermove', e => { if (!held) return; hit(e); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(liftPlane, p)) { p.x = THREE.MathUtils.clamp(p.x, -FW / 2 + .1, FW / 2 - .1); p.z = THREE.MathUtils.clamp(p.z, -FH / 2 + .1, FH / 2 + .1); held.target.copy(p); }
   held.pts.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (held.pts.length > 10) held.pts.shift(); });
 canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', () => { held = null; restDice(); });
@@ -276,8 +281,8 @@ function readout(d) { const pip = n => { const P = { 1: [5], 2: [3, 7], 3: [3, 5
 async function showResult(L) { const sum = L.sum, mine = L.per && L.per[st.me]; readout(L.dice);
   if (L.comeOut && sum === 7) say('win7'); else if (sum === 11) say('yo'); else if (L.comeOut && (sum === 2 || sum === 3 || sum === 12)) say('craps'); else if (L.sevenOut) say('sevenout');
   call(L.call, 3600);
-  if (mine) { let won = 0, lost = 0; for (const r of mine.res) { const k = r.k === 'podds' ? 'pass' : r.k === 'dodds' ? 'dp' : /^c\d+$/.test(r.k) ? 'p' + r.k.slice(1) : r.k;
-      if (r.r === 'move') { glow('p' + r.to, true); setTimeout(() => toast(`<b>Come bet moved to ${r.to}</b><span>It wins if ${r.to} rolls again before a 7.</span>`, 2600), 900); }
+  if (mine) { let won = 0, lost = 0; for (const r of mine.res) { const k = r.k === 'podds' ? 'pass' : r.k === 'dodds' ? 'dp' : /^[codl]\d+$/.test(r.k) ? 'p' + r.k.slice(1) : r.k;
+      if (r.r === 'move') { glow('p' + r.to, true); const dc = r.k === 'dc'; setTimeout(() => toast(dc ? `<b>Don't Come moved to ${r.to}</b><span>It wins if a 7 rolls before ${r.to}. Tap the ${r.to} box to lay odds on it.</span>` : `<b>Come bet moved to ${r.to}</b><span>It wins if ${r.to} rolls again before a 7. Tap the ${r.to} box to put odds on it.</span>`, 3200), 900); }
       if (r.r === 'win') { won += r.pay; glow(k, true); } else if (r.r === 'lose') { lost += r.stake; glow(k, false); } }
     if (won) { msg(`You win ${fmt(won)}` + (lost ? ` · lost ${fmt(lost)}` : ''), 4200); [660, 880, 1100].forEach((f, i) => setTimeout(() => tone(f, .12, .05, 'triangle'), i * 90)); }
     else if (lost) msg(`Lost ${fmt(lost)}`, 3500); }
@@ -338,7 +343,7 @@ function help() { modal(`<h2>How to play</h2><ul>
   <li><b>Coming out:</b> Pass Line wins on 7 or 11 and loses on 2, 3 or 12. Any other number becomes <b>the point</b> (the ON puck).</li>
   <li><b>Point on:</b> Pass Line wins if the point rolls again before a 7. A 7 first is a <b>seven-out</b>. Don't Pass is the opposite (12 on the come-out is a push).</li>
   <li><b>Odds:</b> once a point is on, tap the Pass Line again to put odds behind it (true odds: 2 to 1 on 4/10, 3 to 2 on 5/9, 6 to 5 on 6/8, up to 3-4-5x). Tap Don't Pass for lay odds (up to 6x).</li>
-  <li><b>Come</b> works like a new Pass Line once a point is on; it moves to the next number rolled (blue-edged chip on the number).</li>
+  <li><b>Come</b> works like a new Pass Line once a point is on; it moves to the next number rolled (your chip sits at the top of that number box). Tap that number to put <b>odds</b> on it (true odds, up to 3-4-5x; off on the come-out roll).</li><li><b>Don't Come</b> is the opposite (12 pushes): it moves to the number and wins if a 7 rolls first. Tap the number to <b>lay odds</b> on it (up to 6x).</li>
   <li><b>Place</b> a number (4 5 6 8 9 10): wins every time it rolls before a 7. Pays 9 to 5 (4, 10), 7 to 5 (5, 9), 7 to 6 (6, 8). Off on the come-out.</li>
   <li><b>Field</b> is one roll: 2, 3, 4, 9, 10, 11, 12 win; 2 pays double, 12 triple.</li>
   <li><b>Center of the table:</b> hardways and one-roll bets (Any 7, Any Craps, Yo 11, 2, 3, 12).</li>
