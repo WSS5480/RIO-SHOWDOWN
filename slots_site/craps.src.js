@@ -6,13 +6,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as CANNON from 'cannon-es';
+import CR from './craps-rules.js'; // a copy of server/casino-craps.js (LONE-STAR-LINKS) for FREE PLAY; keep the two in step
 
 const API = location.hostname === 'localhost' || location.hostname.endsWith('.local') ? (window.__API || '') : 'https://games-server-g12o.onrender.com';
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmt = c => '$' + (c / 100).toLocaleString(undefined, { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CASH = localStorage.getItem('sg-mode') === 'cash';
-const st = { t: localStorage.getItem('sg-t') || '', code: '', v: null, ver: 0, me: -1, mine: {}, chip: 500, sendT: 0, sending: false, rolling: false, lastN: -1 };
+const st = { free: false, t: localStorage.getItem('sg-t') || '', code: '', v: null, ver: 0, me: -1, mine: {}, chip: 500, sendT: 0, sending: false, rolling: false, lastN: -1 };
 
 // ---------------------------------------------------------------- the layout (felt texture, 2048 x 900 px)
 const W = 2048, H = 900, FW = 4.2, FH = FW * H / W;   // felt size in world units
@@ -163,7 +164,7 @@ function glow(k, win) { for (const end of [0, 2]) { const r = REG.find(q => q.k 
 // ---------------------------------------------------------------- render loop
 const _q = new THREE.Quaternion();
 function frame(now) { requestAnimationFrame(frame);
-  if (play) { const F = play.plan.frames, i = Math.min(F.length - 1, Math.floor((now - play.t0) / (1000 / 60))); F[i].forEach((f, j) => { dice[j].position.set(f[0], f[1], f[2]); dice[j].quaternion.set(f[3], f[4], f[5], f[6]); });
+  if (play) { const F = play.plan.frames, i = Math.max(0, Math.min(F.length - 1, Math.floor((now - play.t0) / (1000 / 60)))); F[i].forEach((f, j) => { dice[j].position.set(f[0], f[1], f[2]); dice[j].quaternion.set(f[3], f[4], f[5], f[6]); });
     if (i > 0 && i % 6 === 0 && i !== play.last) { play.last = i; const a = F[i], b = F[i - 6]; for (let j = 0; j < 2; j++) { const dz = Math.abs(a[j][2] - b[j][2]) + Math.abs(a[j][0] - b[j][0]), hy = a[j][1]; if (dz > .05 && hy < DS * .8) clack(.03); } }
     if (i >= F.length - 1) { const r = play.res; play = null; r(); } }
   if (held) { dice.forEach((d, i) => { d.position.lerp(held.target.clone().add(new THREE.Vector3(i ? .07 : -.07, 0, 0)), .5); _q.setFromEuler(new THREE.Euler(now / 300 + i, now / 410, 0)); d.quaternion.slerp(_q, .2); }); }
@@ -189,7 +190,26 @@ function say(clip) { saying = saying.then(() => new Promise(res => { const end =
 function call(text, ms) { const c = $('call'); c.textContent = text; c.classList.add('on'); clearTimeout(call.t); call.t = setTimeout(() => c.classList.remove('on'), ms || 3400); }
 
 // ---------------------------------------------------------------- talking to the table
-async function api(body) { try { const r = await fetch(API + '/casino/crt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t: st.t, code: st.code }, body)) });
+// FREE PLAY (Dec 21 2026, Steve: "Make it also free to play"): no sign-in, no casino balance. $1,000 practice chips kept on this phone,
+// you are the shooter, the dice are rolled here with the same rules as the live table. Refill any time.
+const FREE_KEY = 'cr-free', FREE_START = 100000;
+function freeLoad() { try { const j = JSON.parse(localStorage.getItem(FREE_KEY) || 'null'); if (j && typeof j.bal === 'number') return j; } catch (e) {} return { bal: FREE_START, bets: {}, point: null, n: 0, hist: [], last: null, net: 0 }; }
+function freeSave(F) { try { localStorage.setItem(FREE_KEY, JSON.stringify(F)); } catch (e) {} }
+function freeView(F) { return { code: 'FREE', ver: F.n * 2 + 1, you: 0, host: true, point: F.point, shooter: 0, n: F.n, hist: F.hist, last: F.last, free: true,
+  seats: [{ name: 'You', bets: F.bets, net: F.net, away: false, me: true }], feed: [], limits: CR.LIMITS, oddsMax: CR.ODDS_MAX, balance: F.bal }; }
+function freeApi(body) { const F = freeLoad(), a = body.a || 'state', view = () => Object.assign(freeView(F), { status: 200 });
+  const setBets = want => { const c = CR.check({ point: F.point, bets: F.bets }, want || {}); if (c.error) return c.error; const d = Object.values(c.want).reduce((x, y) => x + y, 0) - Object.values(F.bets).reduce((x, y) => x + y, 0);
+    if (d > F.bal) return 'Not enough practice chips — tap MENU → Refill.'; F.bal -= d; F.bets = c.want; return null; };
+  if (a === 'bets') { const e = setBets(body.bets); freeSave(F); return e ? Object.assign(view(), { error: e, status: 400 }) : view(); }
+  if (a === 'roll') { const e = body.bets ? setBets(body.bets) : null; if (e) return Object.assign(view(), { error: e, status: 400 });
+    if (!F.point && !F.bets.pass && !F.bets.dp) return Object.assign(view(), { error: "Bet the Pass Line (or Don't Pass) to come out.", status: 400 });
+    const rnd = () => { const u = new Uint32Array(1); crypto.getRandomValues(u); return 1 + u[0] % 6; }, d1 = rnd(), d2 = rnd(), P = F.point, had = Object.values(F.bets).reduce((x, y) => x + y, 0);
+    const R = CR.resolve({ point: P, bets: F.bets }, d1, d2); F.bets = R.bets; F.bal += R.paid; F.net += R.paid - (had - Object.values(R.bets).reduce((x, y) => x + y, 0)); F.point = R.point; F.n++; F.hist = [[d1, d2]].concat(F.hist).slice(0, 12);
+    F.last = { n: F.n, dice: [d1, d2], sum: R.sum, hard: R.hard, call: R.call, shooter: 0, per: R.res.length ? { 0: { res: R.res, paid: R.paid } } : {}, sevenOut: !!(P && R.sum === 7), madePoint: !!(P && R.sum === P), comeOut: !P };
+    freeSave(F); return view(); }
+  if (a === 'leave' || a === 'pass') return Object.assign(view(), { error: a === 'pass' ? 'Free play is just you — you keep the dice.' : null });
+  return view(); }
+async function api(body) { if (st.free) return freeApi(body); try { const r = await fetch(API + '/casino/crt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t: st.t, code: st.code }, body)) });
     const j = await r.json().catch(() => ({})); j.status = r.status; return j; } catch (e) { return { status: 0, error: 'Could not reach the casino — check your signal.' }; } }
 function msg(s, ms) { $('msg').textContent = s || ''; clearTimeout(msg.t); if (s && ms !== 0) msg.t = setTimeout(() => { $('msg').textContent = ''; }, ms || 3500); }
 function modal(h) { $('modal').innerHTML = `<div class="card">${h}</div>`; $('modal').className = 'show'; }
@@ -256,14 +276,14 @@ async function showResult(L) { const sum = L.sum, mine = L.per && L.per[st.me];
   if (L.madePoint || L.sevenOut) setTimeout(() => say('out'), 1800);
   await sleep(600); }
 
-function apply(v, force) { if (!v || !v.code) return; st.v = v; st.ver = v.ver; st.me = v.you; st.code = v.code; localStorage.setItem('cr-code', v.code);
-  $('codeP').textContent = 'TABLE ' + v.code; if (v.balance != null) $('bal').textContent = fmt(v.balance);
+function apply(v, force) { if (!v || !v.code) return; st.v = v; st.ver = v.ver; st.me = v.you; st.code = v.code;
+  $('codeP').textContent = v.code === 'FREE' ? 'FREE PLAY' : (v.free ? 'FREE TABLE ' : 'TABLE ') + v.code; if (v.code !== 'FREE' && !v.free) localStorage.setItem('cr-code', v.code); $('wagB').style.display = v.code === 'FREE' ? 'none' : ''; if (v.balance != null) $('bal').textContent = fmt(v.balance);
   const seat = v.seats[st.me]; if (seat && !st.sending && (!st.rolling || force)) st.mine = Object.assign({}, seat.bets);
   drawChips(); drawSeats(); if (!st.rolling) drawTip();
   const n = v.last ? v.last.n : 0; if (st.lastN < 0) { st.lastN = n; if (v.last) dice.forEach((d, i) => { /* show the last roll on the felt */ }); }
   else if (n > st.lastN) { st.lastN = n; if (v.last.shooter !== st.me && !st.rolling) { const from = [new THREE.Vector3(BOAT.x - .08, .3, BOAT.z - .1), new THREE.Vector3(BOAT.x + .08, .3, BOAT.z - .1)];
       throwDice(from, { x: (Math.random() - .5) * 1.6, y: 1.4, z: -(4.4 + Math.random() * 1.6) }, false); } } }
-async function poll() { if (!st.code || document.hidden || st.rolling) return; const r = await api({ a: 'state', v: st.ver }); if (r.same) return; if (r.status === 404) { st.code = ''; localStorage.removeItem('cr-code'); return start(); } if (r.code) apply(r); }
+async function poll() { if (st.free || !st.code || document.hidden || st.rolling) return; const r = await api({ a: 'state', v: st.ver }); if (r.same) return; if (r.status === 404) { st.code = ''; localStorage.removeItem('cr-code'); return start(); } if (r.code) apply(r); }
 setInterval(poll, 1000);
 
 async function start(code) { code = (code || '').toUpperCase().replace(/[^A-Z]/g, '');
@@ -271,20 +291,40 @@ async function start(code) { code = (code || '').toUpperCase().replace(/[^A-Z]/g
   const r = await api({ a: 'create', code: '' }); if (r.code) { st.lastN = -1; apply(r); say('out'); return true; } msg(r.error || 'Could not open a table — check your signal.', 0); return false; }
 
 // ---------------------------------------------------------------- menu
-$('menuB').onclick = () => { const v = st.v; modal(`<h2>Frontier Craps</h2>
+$('menuB').onclick = () => { const v = st.v; if (st.free) return modal(`<h2>Free Play</h2><p style="text-align:center">Practice chips on this phone — no sign-in, no casino balance.</p>
+  <button class="gbtn" id="mFriends">Play free with friends (wagers like golf)</button><button class="gbtn alt" id="mJoin">Join a friend's table</button><button class="gbtn alt" id="mRefill">Refill to $1,000</button>${localStorage.getItem('sg-t') && !CASH ? '<button class="gbtn alt" id="mLive">Play with your casino balance</button>' : '<a class="gbtn alt" href="./">Sign in to play with your casino balance</a>'}
+  <button class="gbtn alt" id="mHelp">How to play</button><a class="gbtn alt" href="./">Back to the casino lobby</a>`) || freeMenu();
+  modal(`<h2>Frontier Craps</h2>
   ${v ? `<p style="text-align:center;margin:0">Your table code</p><div class="bigcode">${v.code}</div>` : ''}
   <button class="gbtn" id="mInv">Invite friends (up to 8 at the table)</button>
   <button class="gbtn alt" id="mJoin">Join a friend's table</button>
   ${v && v.shooter === st.me && !v.point ? '<button class="gbtn alt" id="mPass">Pass the dice to the next player</button>' : ''}
-  <button class="gbtn alt" id="mNew">Open a new table</button>
+  <button class="gbtn alt" id="mWag">Wagers with friends</button>
+  ${v && v.free ? '<button class="gbtn alt" id="mRef">Refill my practice chips</button>' : ''}
+  <button class="gbtn alt" id="mNewF">Open a new free table for friends</button>
+  ${localStorage.getItem('sg-t') && !CASH ? '<button class="gbtn alt" id="mNew">Open a new table with my casino balance</button>' : ''}
+  <button class="gbtn alt" id="mFree">Practice alone (free)</button>
   <button class="gbtn alt" id="mHelp">How to play</button>
   <a class="gbtn alt" href="./">Back to the casino lobby</a>`);
-  $('mInv').onclick = invite; $('mJoin').onclick = joinBox; $('mNew').onclick = async () => { closeModal(); const r = await api({ a: 'leave' }); if (r.error) return msg(r.error); localStorage.removeItem('cr-code'); st.code = ''; start(); };
-  $('mHelp').onclick = help; if ($('mPass')) $('mPass').onclick = async () => { closeModal(); const r = await api({ a: 'pass' }); if (r.error) msg(r.error); if (r.code) apply(r); }; };
-function invite() { const v = st.v; if (!v) return; const url = location.origin + location.pathname + '?table=' + v.code, text = `Shoot craps with me at Frontier Casino — table ${v.code}`;
+  $('mInv').onclick = invite; $('mJoin').onclick = joinBox; const leaveThen = async fn => { closeModal(); const r = await api({ a: 'leave' }); if (r.error) return msg(r.error); localStorage.removeItem('cr-code'); fn(); };
+  if ($('mNew')) $('mNew').onclick = () => leaveThen(() => goTable('', false)); $('mNewF').onclick = () => leaveThen(() => goTable('', true)); $('mWag').onclick = wagers;
+  if ($('mRef')) $('mRef').onclick = async () => { closeModal(); const r = await api({ a: 'refill' }); if (r.error) msg(r.error); if (r.code) apply(r, true); };
+  $('mFree').onclick = () => leaveThen(goFree); $('mHelp').onclick = help; if ($('mPass')) $('mPass').onclick = async () => { closeModal(); const r = await api({ a: 'pass' }); if (r.error) msg(r.error); if (r.code) apply(r); }; };
+function freeMenu() { $('mRefill').onclick = async () => { closeModal(); const F = freeLoad(); F.bal = FREE_START; F.net = 0; F.bets = {}; F.point = null; freeSave(F); st.lastN = -1; apply(await api({ a: 'state' }), true); msg('Practice chips refilled: $1,000'); };
+  if ($('mLive')) $('mLive').onclick = () => { closeModal(); goLive(); }; $('mHelp').onclick = help; $('mFriends').onclick = () => { closeModal(); goTable('', true); }; $('mJoin').onclick = joinBox; }
+function wagers() { const v = st.v; if (!v || v.code === 'FREE') return; const nm = i => v.seats[i] ? esc(v.seats[i].name) : '';
+  const T = v.tally || { lines: [], seats: [] }, ln = id => (T.lines.find(l => l.id === id) || {}).s || '';
+  modal(`<h2>Wagers</h2><p style="text-align:center;margin:0 0 6px">Side bets between friends, tracked here — no money moves (like golf).</p>
+  ${(v.wagers || []).length ? (v.wagers).map(w => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(233,197,106,.3)"><div style="flex:1"><b>$${w.amt}</b> · ${esc(w.label)}<br><small style="opacity:.75">by ${esc(w.by)} · ${esc(ln(w.id))}</small></div>${w.mine || v.host ? `<button class="pill" data-del="${w.id}">✕</button>` : ''}</div>`).join('') : '<p style="text-align:center;opacity:.8">No wagers yet.</p>'}
+  <h2 style="font-size:17px;margin-top:10px">Who's up</h2>${v.seats.map((s, i) => s ? `<div style="display:flex;justify-content:space-between"><span>${nm(i)}${s.me ? ' (you)' : ''}</span><b style="color:${(T.seats[i] || 0) >= 0 ? '#8aff9a' : '#ff9a8a'}">${(T.seats[i] || 0) >= 0 ? '+' : '−'}$${Math.abs(T.seats[i] || 0).toFixed(2)}</b></div>` : '').join('')}
+  <h2 style="font-size:17px;margin-top:10px">Add a wager</h2><select id="wT" style="width:100%;padding:10px;border-radius:10px;background:#071a0f;color:#fff;border:2px solid #e9c56a;font:700 14px system-ui">${Object.entries(v.wtypes || {}).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select>
+  <input id="wA" inputmode="decimal" placeholder="Amount $" style="margin-top:6px;width:100%;padding:10px;border-radius:10px;background:#071a0f;color:#fff;border:2px solid #e9c56a;font:800 16px system-ui"><button class="gbtn" id="wGo">Add wager</button><button class="gbtn alt" onclick="closeModal()">Done</button>`);
+  $('wGo').onclick = async () => { const r = await api({ a: 'wager_add', type: $('wT').value, amt: +String($('wA').value).replace(/[^0-9.]/g, '') }); if (r.code) apply(r, true); if (r.error) return msg(r.error); wagers(); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const r = await api({ a: 'wager_del', id: +b.dataset.del }); if (r.code) apply(r, true); if (r.error) msg(r.error); wagers(); }); }
+function invite() { const v = st.v; if (!v) return; const url = location.origin + location.pathname + '?table=' + v.code, text = v.free ? `Shoot craps with me — free table ${v.code} (practice chips, side wagers like golf)` : `Shoot craps with me at Frontier Casino — table ${v.code}`;
   if (navigator.share) navigator.share({ title: 'Frontier Craps', text, url }).catch(() => {}); else { try { navigator.clipboard.writeText(text + ' ' + url); } catch (e) {} modal(`<h2>Invite friends</h2><div class="bigcode">${v.code}</div><p style="text-align:center;word-break:break-all">${url}</p><p style="text-align:center">Link copied. Send it in a text.</p><button class="gbtn" onclick="closeModal()">Done</button>`); } }
 function joinBox() { modal(`<h2>Join a table</h2><input id="codeIn" maxlength="5" autocomplete="off" placeholder="CODE"><button class="gbtn" id="jGo">Join</button>`); $('codeIn').focus();
-  $('jGo').onclick = async () => { const c = $('codeIn').value; closeModal(); const r = await api({ a: 'leave' }); if (r.error && r.status !== 404) return msg(r.error); start(c); }; }
+  $('jGo').onclick = async () => { const c = $('codeIn').value; closeModal(); if (!st.free) { const r = await api({ a: 'leave' }); if (r.error && r.status !== 404) return msg(r.error); } goTable(c.toUpperCase()); }; }
 function help() { modal(`<h2>How to play</h2><ul>
   <li><b>The shooter</b> holds the dice. Grab them at the near rail, drag and flick them up the table so they hit the far wall. Everybody's bets ride on that roll. After a seven-out the dice go to the next player.</li>
   <li><b>Coming out:</b> Pass Line wins on 7 or 11 and loses on 2, 3 or 12. Any other number becomes <b>the point</b> (the ON puck).</li>
@@ -298,11 +338,24 @@ function help() { modal(`<h2>How to play</h2><ul>
   <li>Play money only. Bets $1 to $500 ($100 on one-roll bets).</li></ul><button class="gbtn" onclick="closeModal()">Got it</button>`); }
 
 // ---------------------------------------------------------------- go
-(async () => { if (CASH) return modal(`<h2>Play money only</h2><p style="text-align:center">Frontier Craps is play money for now. Switch to your play-money account in the lobby to shoot.</p><a class="gbtn" href="./">Go to the lobby</a>`);
-  const want = new URLSearchParams(location.search).get('table');
-  if (!st.t) { if (want) localStorage.setItem('cr-join', want.toUpperCase()); return modal(`<h2>Sign in first</h2><p style="text-align:center">Frontier Craps uses your Frontier Casino account and balance. Sign in at the casino lobby${want ? ' — you will come right back to table ' + esc(want.toUpperCase()) : ''}.</p><a class="gbtn" href="./">Go to the lobby</a>`); }
-  const pend = localStorage.getItem('cr-join'); localStorage.removeItem('cr-join');
-  if (want) history.replaceState(null, '', location.pathname);
-  await start(want || pend || localStorage.getItem('cr-code') || '');
-  if (!localStorage.getItem('cr-seen2')) { localStorage.setItem('cr-seen2', '1'); help(); } })();
+// who am I at a table: the casino sign-in, or a guest name for free tables (no casino balance)
+async function guestToken() { const g = localStorage.getItem('cr-gt'); if (g) return g;
+  const name = await new Promise(res => { modal(`<h2>Your name at the table</h2><p style="text-align:center">Free tables use practice chips — no sign-in needed.</p><input id="codeIn" maxlength="18" style="letter-spacing:1px;text-transform:none" placeholder="Name"><button class="gbtn" id="gGo">Sit down</button>`);
+    $('codeIn').focus(); $('gGo').onclick = () => { const v = $('codeIn').value.trim(); if (v) { closeModal(); res(v); } }; });
+  const r = await fetch(API + '/casino/join', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) }).then(x => x.json()).catch(() => ({}));
+  if (r.t) { localStorage.setItem('cr-gt', r.t); return r.t; } msg('Could not reach the casino — check your signal.', 0); return ''; }
+async function goTable(code, free) { const t = (!CASH && localStorage.getItem('sg-t')) || await guestToken(); if (!t) return;
+  st.t = t; st.free = false; localStorage.removeItem('cr-mode'); st.code = ''; st.lastN = -1;
+  if (code) return start(code);
+  const r = await api({ a: 'create', code: '', free: !!free }); if (r.code) { apply(r); say('out'); if (free) setTimeout(invite, 600); } else msg(r.error || 'Could not open a table.', 0); }
+(async () => { const want = new URLSearchParams(location.search).get('table');
+  if (want) { history.replaceState(null, '', location.pathname); return goTable(want.toUpperCase()); }
+  const pend = localStorage.getItem('cr-join'); localStorage.removeItem('cr-join'); if (pend) return goTable(pend);
+  if (!localStorage.getItem('cr-seen2')) { localStorage.setItem('cr-seen2', '1'); setTimeout(help, 400); }
+  if (CASH || !st.t || localStorage.getItem('cr-mode') === 'free') return goFree();
+  await start(localStorage.getItem('cr-code') || ''); })();
+async function goFree() { st.free = true; st.code = 'FREE'; localStorage.setItem('cr-mode', 'free'); st.lastN = -1; apply(await api({ a: 'state' })); }
+async function goLive() { localStorage.removeItem('cr-mode'); st.free = false; st.t = localStorage.getItem('sg-t') || ''; st.lastN = -1; if (!st.t) return; start(localStorage.getItem('cr-code') || ''); }
+$('wagB').onclick = () => wagers();
+window.__goFree = () => { closeModal(); goFree(); };
 window.__craps = { st, dice, camera, REG, center, W, H, shown: () => dice.map(d => d.userData.map[topFace(d.quaternion).i]), throwTest: v => throwDice(dice.map(d => d.position.clone().setY(.3)), v, true) }; // test hook
