@@ -212,6 +212,8 @@ function freeApi(body) { const F = freeLoad(), a = body.a || 'state', view = () 
   return view(); }
 async function api(body) { if (st.free) return freeApi(body); try { const r = await fetch(API + '/casino/crt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t: st.t, code: st.code }, body)) });
     const j = await r.json().catch(() => ({})); j.status = r.status; return j; } catch (e) { return { status: 0, error: 'Could not reach the casino — check your signal.' }; } }
+function toast(html, ms) { const t = $('toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 3200); }
+window.__betPass = () => { $('toast').classList.remove('on'); bet('pass'); };
 function msg(s, ms) { $('msg').textContent = s || ''; clearTimeout(msg.t); if (s && ms !== 0) msg.t = setTimeout(() => { $('msg').textContent = ''; }, ms || 3500); }
 function modal(h) { $('modal').innerHTML = `<div class="card">${h}</div>`; $('modal').className = 'show'; }
 window.closeModal = () => { $('modal').className = ''; };
@@ -219,15 +221,15 @@ $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeMo
 document.querySelectorAll('#chips .ck').forEach(c => c.onclick = () => { document.querySelectorAll('#chips .ck').forEach(x => x.classList.remove('on')); c.classList.add('on'); st.chip = +c.dataset.v * 100; });
 $('clr').onclick = () => { if (st.rolling) return; const keep = {}; for (const [k, v] of Object.entries(st.mine)) if (/^c\d+$/.test(k) || (st.v && st.v.point && (k === 'pass' || k === 'dp'))) keep[k] = v; st.mine = keep; drawChips(); queueSend(); };
 
-function bet(k) { if (!st.v || st.me < 0) return; if (st.rolling) return msg('No more bets — the dice are rolling.');
+function bet(k) { if (!st.v || st.me < 0) return; if (st.rolling) return toast('<b>No more bets</b><span>The dice are rolling.</span>', 1500);
   const P = st.v.point;
-  if (P && k === 'pass') { if (!st.mine.pass) return msg('The Pass Line is for the come-out roll. Use Come now.'); k = 'podds'; }
+  if (P && k === 'pass') { if (!st.mine.pass) return toast(`<b>The point is ${P}</b><span>The Pass Line is for the come-out roll. Tap COME — it works the same way now.</span>`); k = 'podds'; }
   else if (P && k === 'dp') { if (!st.mine.dp) return msg("Don't Pass is for the come-out roll."); k = 'dodds'; }
-  else if (!P && k === 'come') return msg('Come bets open once a point is on. Use the Pass Line now.');
+  else if (!P && k === 'come') return toast(`<b>Come opens after the point is set</b><span>Right now it's the come-out roll — the Pass Line is the same bet.</span><button onclick="__betPass()">Bet ${fmt(st.chip)} on the Pass Line</button>`, 6500);
   st.mine[k] = (st.mine[k] || 0) + st.chip; tone(1300, .03, .04, 'triangle'); drawChips(); queueSend();
   if (k === 'podds' || k === 'dodds') msg(k === 'podds' ? 'Odds behind the Pass Line (true odds, no house edge).' : "Lay odds behind Don't Pass.", 2200); }
 function queueSend() { clearTimeout(st.sendT); st.sendT = setTimeout(sendBets, 350); }
-async function sendBets() { if (st.rolling) return; st.sending = true; const r = await api({ a: 'bets', bets: st.mine }); st.sending = false; if (r.error) msg(r.error); if (r.code) apply(r, true); }
+async function sendBets() { if (st.rolling) return; st.sending = true; const r = await api({ a: 'bets', bets: st.mine }); st.sending = false; if (r.error) toast(`<b>Bet not taken</b><span>${esc(r.error)}</span>`, 4000); if (r.code) apply(r, true); }
 
 function drawSeats() { const v = st.v; if (!v) return; $('seats').innerHTML = v.seats.map((s, i) => s ? `<div class="${i === v.shooter ? 'sh' : ''} ${s.me ? 'me' : ''} ${s.away ? 'away' : ''}">${i === v.shooter ? '&#127922; ' : ''}${esc(s.name)}${s.me ? ' (you)' : ''} <span style="color:${s.net >= 0 ? '#8aff9a' : '#ff9a8a'}">${s.net >= 0 ? '+' : '−'}${fmt(Math.abs(s.net))}</span></div>` : '').join(''); }
 function drawTip() { const v = st.v; if (!v) return; const mine = v.shooter === st.me;
@@ -275,6 +277,7 @@ async function showResult(L) { const sum = L.sum, mine = L.per && L.per[st.me]; 
   if (L.comeOut && sum === 7) say('win7'); else if (sum === 11) say('yo'); else if (L.comeOut && (sum === 2 || sum === 3 || sum === 12)) say('craps'); else if (L.sevenOut) say('sevenout');
   call(L.call, 3600);
   if (mine) { let won = 0, lost = 0; for (const r of mine.res) { const k = r.k === 'podds' ? 'pass' : r.k === 'dodds' ? 'dp' : /^c\d+$/.test(r.k) ? 'p' + r.k.slice(1) : r.k;
+      if (r.r === 'move') { glow('p' + r.to, true); setTimeout(() => toast(`<b>Come bet moved to ${r.to}</b><span>It wins if ${r.to} rolls again before a 7.</span>`, 2600), 900); }
       if (r.r === 'win') { won += r.pay; glow(k, true); } else if (r.r === 'lose') { lost += r.stake; glow(k, false); } }
     if (won) { msg(`You win ${fmt(won)}` + (lost ? ` · lost ${fmt(lost)}` : ''), 4200); [660, 880, 1100].forEach((f, i) => setTimeout(() => tone(f, .12, .05, 'triangle'), i * 90)); }
     else if (lost) msg(`Lost ${fmt(lost)}`, 3500); }
