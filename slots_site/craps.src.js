@@ -225,7 +225,7 @@ function bet(k) { if (!st.v || st.me < 0) return; if (st.rolling) return toast('
   const P = st.v.point;
   if (P && k === 'pass') { if (!st.mine.pass) return toast(`<b>The point is ${P}</b><span>The Pass Line is for the come-out roll. Tap COME — it works the same way now.</span>`); k = 'podds'; }
   else if (P && k === 'dp') { if (!st.mine.dp) return msg("Don't Pass is for the come-out roll."); k = 'dodds'; }
-  else if (!P && k === 'come') return toast(`<b>Come opens after the point is set</b><span>Right now it's the come-out roll — the Pass Line is the same bet.</span><button onclick="__betPass()">Bet ${fmt(st.chip)} on the Pass Line</button>`, 6500);
+  else if (!P && k === 'come') { k = 'pass'; toast(`<b>Come bet on the come-out = Pass Line</b><span>No point yet, so your ${fmt(st.chip)} went on the Pass Line — it's the same bet. Once a point is set, COME takes chips.</span>`, 3800); }
   st.mine[k] = (st.mine[k] || 0) + st.chip; tone(1300, .03, .04, 'triangle'); drawChips(); queueSend();
   if (k === 'podds' || k === 'dodds') msg(k === 'podds' ? 'Odds behind the Pass Line (true odds, no house edge).' : "Lay odds behind Don't Pass.", 2200); }
 function queueSend() { clearTimeout(st.sendT); st.sendT = setTimeout(sendBets, 350); }
