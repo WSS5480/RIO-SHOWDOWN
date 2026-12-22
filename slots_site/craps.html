@@ -13,6 +13,10 @@
   #vAct { opacity: 0; transition: opacity .15s; } #vAct.on { opacity: 1; }
   #call { position: fixed; z-index: 4; left: 50%; top: calc(27dvh + 8px); transform: translateX(-50%); white-space: nowrap; font: italic 900 clamp(16px, 2.6vw, 26px) Georgia, serif; color: #fff4c4; text-shadow: 0 2px 8px #000, 0 0 16px rgba(255,190,60,.7); opacity: 0; transition: opacity .25s; pointer-events: none; }
   #call.on { opacity: 1; }
+  #roll { position: fixed; z-index: 4; left: 0; right: 0; margin: 0 auto; width: max-content; top: calc(27dvh + 42px); display: none; align-items: center; gap: 10px; padding: 6px 14px; border-radius: 16px; background: rgba(0,0,0,.7); border: 1.5px solid #e9c56a; pointer-events: none; }
+  #roll.on { display: flex; }
+  #roll .d2 { width: 46px; height: 46px; border-radius: 9px; background: radial-gradient(circle at 35% 30%, #ff3a3a, #b0000c 75%); box-shadow: inset 0 -3px 6px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.6); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; }
+  #roll .d2 b { width: 9px; height: 9px; border-radius: 50%; background: #fff; align-self: center; justify-self: center; } #roll em { font: 900 34px system-ui; font-style: normal; color: #fff; min-width: 42px; text-align: center; }
   .pill { background: rgba(0,0,0,.62); border: 1px solid rgba(255,214,120,.55); border-radius: 18px; padding: 5px 11px; font: 800 13px system-ui; color: #ffe7a6; }
   #tl { position: fixed; z-index: 5; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
   #tr { position: fixed; z-index: 5; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
@@ -42,12 +46,12 @@
 <body>
 <canvas id="gl"></canvas>
 <div id="cam"><video id="vIdle" muted playsinline loop preload="auto" poster="art/craps/poster.jpg"></video><video id="vAct" muted playsinline preload="auto"></video></div>
-<div id="call"></div>
+<div id="call"></div><div id="roll"></div>
 <div id="tl"><div class="pill" id="menuB">&#9776; MENU</div><div class="pill" id="codeP">TABLE —</div><div class="pill" id="wagB" style="cursor:pointer;display:none">&#129309; WAGERS</div></div>
 <div id="tr"><div class="pill"><span id="bal">—</span></div><div id="seats"></div></div>
 <div id="bot"><div id="chips"><div class="ck" data-v="1">$1</div><div class="ck on" data-v="5">$5</div><div class="ck" data-v="25">$25</div><div class="ck" data-v="100">$100</div><button id="clr">CLEAR</button></div>
   <div id="mid"><div id="msg"></div><div id="tip"></div></div></div>
 <div id="rot"><div class="ph"></div>Turn your phone sideways to play craps</div>
 <div id="modal"></div>
-<script src="craps.js?v=4"></script>
+<script src="craps.js?v=6"></script>
 </body></html>

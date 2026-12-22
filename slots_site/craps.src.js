@@ -96,7 +96,7 @@ const FACE_TEX = {}; for (let n = 1; n <= 6; n++) { const cv = document.createEl
   const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n];
   for (const [a, b] of P) { c.fillStyle = '#ddd'; c.beginPath(); c.arc(64 + a * 33, 64 + b * 33, 12, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(63 + a * 33, 63 + b * 33, 10, 0, 7); c.fill(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; FACE_TEX[n] = t; }
-const DS = .12;   // die size (bigger than life so it reads on a phone)
+const DS = .16;   // die size (bigger than life so it reads on a phone)
 const dieGeo = new RoundedBoxGeometry(DS, DS, DS, 4, DS * .14);
 function dieMats(map) { return map.map(n => new THREE.MeshPhysicalMaterial({ map: FACE_TEX[n], roughness: .18, clearcoat: 1, clearcoatRoughness: .08, sheen: 0 })); }
 const BASE = [3, 4, 5, 2, 1, 6]; // +x -x +y -y +z -z  (opposites add to 7)
@@ -121,17 +121,18 @@ function simulate(p0, v0) { const world = new CANNON.World({ gravity: new CANNON
   let hitBack = false; const T = .5;
   const walls = [[0, -FH / 2 - T, FW / 2 + T, T, 'back'], [0, FH / 2 + T, FW / 2 + T, T], [-FW / 2 - T, 0, T, FH / 2 + T], [FW / 2 + T, 0, T, FH / 2 + T]];
   for (const [x, z, hx, hz, tag] of walls) { const b = new CANNON.Body({ mass: 0, material: mWall, shape: new CANNON.Box(new CANNON.Vec3(hx, 1, hz)) }); b.position.set(x, 1 - .02, z); if (tag) b.addEventListener('collide', () => { hitBack = true; }); world.addBody(b); }
-  const bodies = [0, 1].map(i => { const b = new CANNON.Body({ mass: 1, material: mDie, shape: new CANNON.Box(new CANNON.Vec3(DS / 2, DS / 2, DS / 2)), linearDamping: .05, angularDamping: .08 });
+  const bodies = [0, 1].map(i => { const b = new CANNON.Body({ mass: 1, material: mDie, shape: new CANNON.Box(new CANNON.Vec3(DS / 2, DS / 2, DS / 2)), linearDamping: .12, angularDamping: .12 });
     b.position.set(p0[i].x, p0[i].y, p0[i].z); b.quaternion.set(...p0[i].q); b.velocity.set(v0[i].x, v0[i].y, v0[i].z); b.angularVelocity.set(...v0[i].w); world.addBody(b); return b; });
   const frames = []; let calm = 0;
   for (let s = 0; s < 120 * 6; s++) { world.step(1 / 120); if (s % 2 === 0) frames.push(bodies.map(b => [b.position.x, b.position.y, b.position.z, b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w]));
     const still = bodies.every(b => b.velocity.length() < .03 && b.angularVelocity.length() < .08); calm = still ? calm + 1 : 0; if (calm > 30 && hitBack) break; }
   const tops = bodies.map(b => topFace(new THREE.Quaternion(b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w)));
-  return { frames, tops, hitBack, flat: tops.every(t => t.flat > .96) }; }
+  const seen = bodies.every(b => b.position.z < FH / 2 - .4 && Math.abs(b.position.x) < FW / 2 - .15); // stops where the rail doesn't hide it
+  return { frames, tops, hitBack, flat: tops.every(t => t.flat > .96) && seen }; }
 function planThrow(pos, vel) { // re-roll the physics (not the numbers) until both dice hit the back wall and lie flat
-  for (let k = 0; k < 8; k++) { const p0 = pos.map((p, i) => ({ x: p.x, y: p.y, z: p.z, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)).toArray() }));
+  for (let k = 0; k < 14; k++) { const p0 = pos.map((p, i) => ({ x: p.x, y: p.y, z: p.z, q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6)).toArray() }));
     const v0 = [0, 1].map(i => ({ x: vel.x * (1 + (i ? .06 : -.06)) + (Math.random() - .5) * .3, y: vel.y, z: vel.z * (1 + (i ? -.04 : .04)) * (1 + k * .06), w: [(Math.random() - .5) * 40, (Math.random() - .5) * 40, (Math.random() - .5) * 40] }));
-    const r = simulate(p0, v0); if (r.hitBack && r.flat) return r; if (k === 7) return r; } }
+    const r = simulate(p0, v0); if (r.hitBack && r.flat) return r; if (k === 13) return r; } }
 let play = null;   // {frames, i, done}
 function playThrow(plan) { return new Promise(res => { play = { plan, i: 0, res, t0: performance.now() }; }); }
 
@@ -236,7 +237,7 @@ function drawTip() { const v = st.v; if (!v) return; const mine = v.shooter === 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), liftPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -.3);
 let held = null;
 function hit(e) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
-canvas.addEventListener('pointerdown', e => { if (!st.v) return; hit(e);
+canvas.addEventListener('pointerdown', e => { if (!st.v) return; hit(e); rings.forEach(r => { r.visible = false; });
   const dh = ray.intersectObjects(dice)[0], fh = ray.intersectObject(felt)[0];
   const nearDice = dh || (fh && dice.some(d => d.position.distanceTo(fh.point) < .2));
   if (nearDice && !play) { const v = st.v; if (v.shooter !== st.me) return msg(`${v.seats[v.shooter] ? v.seats[v.shooter].name : 'The shooter'} has the dice.`);
@@ -266,7 +267,11 @@ async function throwDice(from, vel, mine) { st.rolling = true; drawTip(); let re
   await anim; const L = mine ? result.last : st.v.last; if (mine) apply(result, true);
   await showResult(L); st.rolling = false; drawTip(); }
 
-async function showResult(L) { const sum = L.sum, mine = L.per && L.per[st.me];
+const ringMat = new THREE.MeshBasicMaterial({ color: '#ffe27a', transparent: true, opacity: .9, depthWrite: false }); const rings = dice.map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(DS * .85, DS * 1.05, 40), ringMat); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
+function readout(d) { const pip = n => { const P = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[n]; return `<i class="d2">${Array.from({ length: 9 }, (_, i) => P.includes(i + 1) ? '<b></b>' : '<span></span>').join('')}</i>`; };
+  const el = $('roll'); el.innerHTML = pip(d[0]) + pip(d[1]) + `<em>${d[0] + d[1]}</em>`; el.classList.add('on'); clearTimeout(readout.t); readout.t = setTimeout(() => el.classList.remove('on'), 5000);
+  dice.forEach((m, i) => { rings[i].position.set(m.position.x, .003, m.position.z); rings[i].visible = true; }); clearTimeout(readout.r); readout.r = setTimeout(() => rings.forEach(r => { r.visible = false; }), 5000); }
+async function showResult(L) { const sum = L.sum, mine = L.per && L.per[st.me]; readout(L.dice);
   if (L.comeOut && sum === 7) say('win7'); else if (sum === 11) say('yo'); else if (L.comeOut && (sum === 2 || sum === 3 || sum === 12)) say('craps'); else if (L.sevenOut) say('sevenout');
   call(L.call, 3600);
   if (mine) { let won = 0, lost = 0; for (const r of mine.res) { const k = r.k === 'podds' ? 'pass' : r.k === 'dodds' ? 'dp' : /^c\d+$/.test(r.k) ? 'p' + r.k.slice(1) : r.k;
@@ -358,4 +363,4 @@ async function goFree() { st.free = true; st.code = 'FREE'; localStorage.setItem
 async function goLive() { localStorage.removeItem('cr-mode'); st.free = false; st.t = localStorage.getItem('sg-t') || ''; st.lastN = -1; if (!st.t) return; start(localStorage.getItem('cr-code') || ''); }
 $('wagB').onclick = () => wagers();
 window.__goFree = () => { closeModal(); goFree(); };
-window.__craps = { st, dice, camera, REG, center, W, H, shown: () => dice.map(d => d.userData.map[topFace(d.quaternion).i]), throwTest: v => throwDice(dice.map(d => d.position.clone().setY(.3)), v, true) }; // test hook
+window.__craps = { scene, renderer, st, dice, camera, REG, center, W, H, shown: () => dice.map(d => d.userData.map[topFace(d.quaternion).i]), throwTest: v => throwDice(dice.map(d => d.position.clone().setY(.3)), v, true) }; // test hook
