@@ -97,5 +97,13 @@
     a.textContent = 'Join your friend\'s blackjack table ' + c; document.body.appendChild(a); }
   check(); setInterval(check, 1500); })();
 </script>
+<script>
+// a friend's craps invite waits through sign-in too (craps.js cr-join)
+(function () { let shown = false; function check() { const c = (localStorage.getItem('cr-join') || '').replace(/[^A-Z]/g, ''); if (!c || !localStorage.getItem('sg-t') || shown || document.getElementById('bjjoin')) return; shown = true;
+    const a = document.createElement('a'); a.href = 'craps.html?table=' + encodeURIComponent(c); a.id = 'crjoin';
+    a.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:block;text-align:center;text-decoration:none;padding:14px 10px;border-radius:14px;font:600 18px Oswald,system-ui;color:#2a1704;background:linear-gradient(#ffe9a6,#d9a23c 55%,#a8721e);box-shadow:0 6px 18px rgba(0,0,0,.6)';
+    a.textContent = 'Join your friend\'s craps table ' + c; document.body.appendChild(a); }
+  check(); setInterval(check, 1500); })();
+</script>
 <script src="cashwatch.js"></script>
 </body></html>

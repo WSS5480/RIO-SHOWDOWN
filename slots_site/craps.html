@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Frontier Craps</title>
+<meta name="theme-color" content="#07040a"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/slots/apple-touch-icon.png?v=2"><link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  /* FRONTIER CRAPS · LIVE (Dec 21 2026): played sideways. The whole table in 3D, her camera on top, real dice. */
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #07040a; color: #fff; font-family: system-ui, sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; overscroll-behavior: none; touch-action: none; }
+  #gl { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; }
+  #cam { position: fixed; z-index: 3; top: max(4px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); height: 27dvh; aspect-ratio: 640 / 516; border-radius: 0 0 14px 14px; overflow: hidden; background: #000 url(art/craps/poster.jpg) center/cover; box-shadow: 0 6px 20px rgba(0,0,0,.7); border: 1px solid rgba(233,197,106,.45); border-top: 0; }
+  #cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #vAct { opacity: 0; transition: opacity .15s; } #vAct.on { opacity: 1; }
+  #call { position: fixed; z-index: 4; left: 50%; top: calc(27dvh + 8px); transform: translateX(-50%); white-space: nowrap; font: italic 900 clamp(16px, 2.6vw, 26px) Georgia, serif; color: #fff4c4; text-shadow: 0 2px 8px #000, 0 0 16px rgba(255,190,60,.7); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #call.on { opacity: 1; }
+  .pill { background: rgba(0,0,0,.62); border: 1px solid rgba(255,214,120,.55); border-radius: 18px; padding: 5px 11px; font: 800 13px system-ui; color: #ffe7a6; }
+  #tl { position: fixed; z-index: 5; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  #tr { position: fixed; z-index: 5; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+  #menuB { cursor: pointer; } #bal { font: 900 16px system-ui; color: #fff; }
+  #seats { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; max-height: 22dvh; overflow: hidden; }
+  #seats div { padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.5); font: 700 11px system-ui; color: #f0e2bc; border: 1px solid transparent; }
+  #seats div.sh { border-color: #ffd84a; color: #fff; } #seats div.me { background: rgba(255,214,90,.2); } #seats div.away { opacity: .5; }
+  #bot { position: fixed; z-index: 5; left: max(8px, env(safe-area-inset-left)); right: max(8px, env(safe-area-inset-right)); bottom: max(5px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; }
+  #chips { display: flex; gap: 6px; align-items: center; pointer-events: auto; }
+  #chips .ck { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 12px system-ui; color: #fff; border: 2px dashed rgba(255,255,255,.85); box-shadow: 0 3px 6px rgba(0,0,0,.6); text-shadow: 0 1px 2px #000; cursor: pointer; transition: transform .1s; }
+  #chips .ck.on { transform: translateY(-6px); box-shadow: 0 0 0 3px #ffe27a, 0 6px 10px rgba(0,0,0,.6); }
+  #chips .ck:nth-child(1) { background: #e9e9e9; color: #222; text-shadow: none; border-color: #1c62d6; } #chips .ck:nth-child(2) { background: #c8141e; } #chips .ck:nth-child(3) { background: #138a3a; } #chips .ck:nth-child(4) { background: #111; border-color: #e9c56a; }
+  #clr { height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #e9c56a; background: rgba(19,50,31,.9); color: #ffe7a6; font: 800 12px system-ui; }
+  #mid { flex: 1; text-align: center; pointer-events: none; padding-bottom: 2px; }
+  #tip { font: 700 12px system-ui; color: #ffe7a6; text-shadow: 0 1px 3px #000; } #msg { min-height: 16px; font: 800 13px system-ui; color: #fff; text-shadow: 0 1px 4px #000; }
+  #rot { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(5,3,8,.94); text-align: center; padding: 30px; font: 800 20px system-ui; color: #ffe7a6; }
+  #rot .ph { width: 64px; height: 104px; border: 4px solid #ffe7a6; border-radius: 12px; animation: tilt 2s infinite ease-in-out; } @keyframes tilt { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  #modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 12px; } #modal.show { display: flex; }
+  #modal .card { width: 100%; max-width: 460px; max-height: 92dvh; overflow: auto; background: linear-gradient(#173a25, #0a2114); border: 2px solid #e9c56a; border-radius: 14px; padding: 14px; }
+  #modal h2 { margin: 0 0 8px; text-align: center; font: italic 900 22px Georgia, serif; color: #ffe08a; }
+  #modal p, #modal li { font-size: 14px; line-height: 1.4; } #modal ul { padding-left: 18px; margin: 6px 0; }
+  .gbtn { display: block; width: 100%; margin-top: 8px; padding: 11px; border-radius: 10px; border: 0; background: linear-gradient(#ffe27a, #d9a21a); color: #2a1600; font: 900 15px system-ui; text-align: center; text-decoration: none; }
+  .gbtn.alt { background: #1d4a30; color: #ffe7a6; border: 1.5px solid #e9c56a; }
+  #codeIn { width: 100%; padding: 12px; font: 900 22px system-ui; letter-spacing: 6px; text-align: center; text-transform: uppercase; border-radius: 10px; border: 2px solid #e9c56a; background: #071a0f; color: #fff; }
+  .bigcode { text-align: center; font: 900 34px system-ui; letter-spacing: 8px; color: #fff; margin: 6px 0; }
+</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div id="cam"><video id="vIdle" muted playsinline loop preload="auto" poster="art/craps/poster.jpg"></video><video id="vAct" muted playsinline preload="auto"></video></div>
+<div id="call"></div>
+<div id="tl"><div class="pill" id="menuB">&#9776; MENU</div><div class="pill" id="codeP">TABLE —</div></div>
+<div id="tr"><div class="pill"><span id="bal">—</span></div><div id="seats"></div></div>
+<div id="bot"><div id="chips"><div class="ck" data-v="1">$1</div><div class="ck on" data-v="5">$5</div><div class="ck" data-v="25">$25</div><div class="ck" data-v="100">$100</div><button id="clr">CLEAR</button></div>
+  <div id="mid"><div id="msg"></div><div id="tip"></div></div></div>
+<div id="rot"><div class="ph"></div>Turn your phone sideways to play craps</div>
+<div id="modal"></div>
+<script src="craps.js?v=2"></script>
+</body></html>
