@@ -38,21 +38,25 @@
   #sum .q.yes { animation: starpop .6s; color: #2b9a3e; }
   #pond { position: relative; z-index: 2; flex: 1; min-height: 0; }
   #line { position: absolute; left: 7%; right: 7%; top: 58%; height: 0; }
-  body.v #line { left: 30%; right: auto; width: 0; top: 6%; bottom: 7%; height: auto; }
+  body.v #line { left: 20%; right: auto; width: 0; top: 9%; bottom: 9%; height: auto; }
   .pad { position: absolute; width: 8.2%; aspect-ratio: 1; transform: translate(-50%, -50%); cursor: pointer; }
-  body.v .pad { width: auto; height: 8.3%; }
+  body.v .pad { width: var(--ps, 44px); height: var(--ps, 44px); }
   .pad .leaf { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 42% 36%, #9ff08c, #47b956 62%, #2e8f3c); box-shadow: 0 5px 0 rgba(0,70,60,.35), inset 0 -4px 6px rgba(0,60,20,.25);
     -webkit-mask: conic-gradient(from 62deg, transparent 0 34deg, #000 34deg); mask: conic-gradient(from 62deg, transparent 0 34deg, #000 34deg); }
   .pad .vein { position: absolute; inset: 18%; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); }
-  .pad .n { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 62%; aspect-ratio: 1; border-radius: 50%; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: clamp(16px, 3.6vw, 36px); color: #1e6b2e; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
-  body.v .pad .n { font-size: clamp(16px, 3.2vh, 32px); }
+  .pad .n { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 68%; height: 68%; line-height: 1; border-radius: 50%; background: rgba(255,255,255,.92); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: clamp(16px, 3.6vw, 36px); color: #1e6b2e; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  body.v .pad .n { font-size: calc(var(--ps, 44px) * .46); }
+  #picks { display: flex; gap: 14px; justify-content: center; width: 100%; }
+  #picks .big { min-width: 0; flex: 1; max-width: 170px; padding: 10px 0; font-size: clamp(34px, 9vw, 54px); background: linear-gradient(#ffd84a, #ffb01f); color: #5a3400; }
+  #picks.wait .big { animation: pulse 1s infinite; } @keyframes pulse { 50% { transform: scale(1.07); } }
+  #picks.busy { opacity: .45; }
   .pad.lit .n { background: #ffe27a; color: #7a4a00; } .pad.from .n { background: #ffd0bd; color: #a0340f; }
   .pad.hint { animation: glow 1s infinite; } @keyframes glow { 50% { transform: translate(-50%, -50%) scale(1.14); filter: drop-shadow(0 0 10px #ffe27a); } }
   .pad.no { animation: shake .4s; } @keyframes shake { 25% { margin-left: -7px; } 75% { margin-left: 7px; } }
   .pad .flower { position: absolute; right: -8%; top: -14%; font-size: 2.4vmin; }
   .ring { position: absolute; border: 3px solid rgba(255,255,255,.85); border-radius: 50%; transform: translate(-50%, -50%) scale(.4); animation: ring .8s ease-out forwards; pointer-events: none; z-index: 1; }
   @keyframes ring { to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
-  #frog { position: absolute; z-index: 4; width: 9.5%; max-width: 130px; pointer-events: none; overflow: visible; transform: translate(-50%, -100%); transition: left .42s cubic-bezier(.3,.7,.4,1), top .42s cubic-bezier(.3,.7,.4,1); }
+  #frog { position: absolute; z-index: 4; width: 9.5%; max-width: 130px; cursor: pointer; overflow: visible; transform: translate(-50%, -100%); transition: left .42s cubic-bezier(.3,.7,.4,1), top .42s cubic-bezier(.3,.7,.4,1); }
   body.v #frog { width: 22vw; transform: translate(0, -55%); }
   #frogIn { transform-origin: 50% 100%; animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 50% { transform: scaleY(.96) scaleX(1.03); } }
@@ -70,6 +74,7 @@
   .big:active { transform: translateY(5px); box-shadow: 0 3px 0 rgba(0,0,0,.22); }
   #hop { background: linear-gradient(#45d064, #22a743); } #back { background: linear-gradient(#ffa25a, #ff7a2a); } #again { background: linear-gradient(#5aa2ff, #2f7ef0); }
   .hide { display: none !important; }
+  @media (max-height: 480px) and (orientation: landscape) { #card { padding: 4px 34px 6px; margin-top: -40px; min-width: 0; } #say { font-size: 17px; } #sum { font-size: 32px; } #line { top: 70%; } #lvl { display: none; } #top { justify-content: flex-start; } #stars { font-size: 15px; letter-spacing: 0; min-height: 0; } #gear { margin-left: auto; } #picks .big { padding: 4px 0; font-size: 32px; } .big { padding: 8px 26px; font-size: 24px; } }
   #hand { position: fixed; z-index: 9; font-size: 54px; pointer-events: none; display: none; animation: tap 1s ease-in-out infinite; filter: drop-shadow(0 3px 2px rgba(0,0,0,.3)); }
   #hand.on { display: block; } @keyframes tap { 50% { transform: translate(6px, 14px) scale(.92); } }
   #cele { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; text-align: center; }
@@ -114,7 +119,7 @@
       <ellipse cx="30" cy="32" rx="13" ry="10" fill="#3a3f4a"/><circle cx="41" cy="28" r="7" fill="#3a3f4a"/><circle cx="44" cy="26" r="3" fill="#e84a4a"/><circle cx="40" cy="24" r="2.5" fill="#e84a4a"/>
     </g></svg>
   </div>
-  <div id="btns"><button class="big" id="back">⬅ Hop back</button><button class="big" id="hop">Hop ➡</button><button class="big hide" id="again">Next ➡</button></div>
+  <div id="btns"><button class="big" id="back">⬅ Hop back</button><button class="big" id="hop">Hop ➡</button><div id="picks" class="hide"></div><button class="big hide" id="again">Next ➡</button></div>
 </div>
 <div id="hand">👆</div>
 <div id="start"><h1>🐸 Number<br>Line Hop</h1><button class="big" id="play">▶ Play</button></div>
@@ -166,18 +171,21 @@ const line = $('line'), frog = $('frog'), fly = $('fly'), pond = $('pond');
 const FLOWERS = { 2: '🌸', 5: '🌼', 9: '🌸' };
 for (let n = 0; n <= MAX; n++) { const p = document.createElement('div'); p.className = 'pad'; p.dataset.n = n; p.innerHTML = `<div class="leaf"></div><div class="vein"></div>${FLOWERS[n] ? `<span class="flower">${FLOWERS[n]}</span>` : ''}<div class="n">${n}</div>`; line.appendChild(p); p.onclick = () => padTap(n); }
 const pad = n => line.children[n], vert = () => innerHeight > innerWidth * 1.1;
-function layout() { document.body.classList.toggle('v', vert()); [...line.children].forEach((p, n) => { if (vert()) { p.style.left = '0'; p.style.top = ((1 - n / MAX) * 100) + '%'; } else { p.style.top = (n % 2 ? 3 : -3) + '%'; p.style.left = (n / MAX * 100) + '%'; } });
+let colOff = 0;
+function layout() { document.body.classList.toggle('v', vert());
+  if (vert()) { const ps = Math.min(74, line.getBoundingClientRect().height / MAX * 1.85); colOff = ps * .92; document.body.style.setProperty('--ps', ps + 'px'); } /* two staggered columns: pads nearly twice as big to tap */ [...line.children].forEach((p, n) => { if (vert()) { p.style.left = (n % 2 ? colOff : 0) + 'px'; p.style.top = ((1 - n / MAX) * 100) + '%'; } else { p.style.top = (n % 2 ? 3 : -3) + '%'; p.style.left = (n / MAX * 100) + '%'; } });
   $('hop').textContent = vert() ? 'Hop up ⬆' : 'Hop ➡'; $('back').textContent = vert() ? '⬇ Hop down' : '⬅ Hop back'; }
 layout();
 function pt(n) { const r = pad(n).getBoundingClientRect(), pr = pond.getBoundingClientRect(); return { x: r.left + r.width / 2 - pr.left, y: r.top + r.height / 2 - pr.top, w: r.width, h: r.height }; }
+const sideX = () => line.getBoundingClientRect().left - pond.getBoundingClientRect().left + colOff + pad(0).offsetWidth * .55; // just right of both columns
 let at = 0;
-function placeFrog(n, jump) { at = n; const p = pt(n); frog.style.left = (vert() ? p.x + p.w * .45 : p.x) + 'px'; frog.style.top = (vert() ? p.y : p.y - p.h * .36) + 'px';
+function placeFrog(n, jump) { at = n; const p = pt(n); frog.style.left = (vert() ? sideX() : p.x) + 'px'; frog.style.top = (vert() ? p.y : p.y - p.h * .36) + 'px';
   if (jump) { frog.classList.remove('jump'); void frog.offsetWidth; frog.classList.add('jump'); } }
-function flyTo(n, show) { const p = pt(n); fly.style.left = (vert() ? p.x + p.w * 1.9 : p.x) + 'px'; fly.style.top = (vert() ? p.y - p.h * .3 : p.y - p.h * 1.45) + 'px'; fly.style.opacity = show ? 1 : 0; }
+function flyTo(n, show) { const p = pt(n); fly.style.left = (vert() ? Math.min(innerWidth - 34, sideX() + innerWidth * .32) : p.x) + 'px'; fly.style.top = (vert() ? p.y - p.h * .3 : p.y - p.h * 1.45) + 'px'; fly.style.opacity = show ? 1 : 0; }
 function ring(n) { const p = pt(n), d = document.createElement('div'); d.className = 'ring'; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; d.style.width = d.style.height = p.w + 'px'; pond.appendChild(d); setTimeout(() => d.remove(), 900); }
-function popNum(n, txt) { const p = pt(n), d = document.createElement('div'); d.className = 'pop'; d.textContent = txt; d.style.left = (vert() ? p.x + p.w * 1.6 : p.x) + 'px'; d.style.top = (vert() ? p.y : p.y - p.h * 1.3) + 'px'; pond.appendChild(d); setTimeout(() => d.remove(), 1100); }
+function popNum(n, txt) { const p = pt(n), d = document.createElement('div'); d.className = 'pop'; d.textContent = txt; d.style.left = (vert() ? Math.min(innerWidth - 50, sideX() + innerWidth * .34) : p.x) + 'px'; d.style.top = (vert() ? p.y : p.y - p.h * 1.3) + 'px'; pond.appendChild(d); setTimeout(() => d.remove(), 1100); }
 function arc(a, b) { const t = $('trail'), A = pt(a), B = pt(b), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  if (vert()) { const x = A.x - A.w * .62; p.setAttribute('d', `M${x} ${A.y} Q${x - Math.abs(B.y - A.y) * .7} ${(A.y + B.y) / 2} ${x} ${B.y}`); }
+  if (vert()) { const x = line.getBoundingClientRect().left - pond.getBoundingClientRect().left - A.w * .56; p.setAttribute('d', `M${x} ${A.y} Q${x - Math.abs(B.y - A.y) * .7} ${(A.y + B.y) / 2} ${x} ${B.y}`); }
   else { const y = A.y - A.h * .55, h = Math.abs(B.x - A.x) * .55; p.setAttribute('d', `M${A.x} ${y} Q${(A.x + B.x) / 2} ${y - h} ${B.x} ${y}`); }
   p.setAttribute('stroke', b > a ? '#ffffff' : '#ffe0c8'); p.setAttribute('stroke-width', '5'); p.setAttribute('fill', 'none'); p.setAttribute('stroke-dasharray', '9 9'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('opacity', '.9'); t.appendChild(p); }
 async function hopTo(n) { arc(at, n); boing(); placeFrog(n, true); await sleep(380); plop(); ring(n); pad(n).classList.add('lit'); }
@@ -199,44 +207,48 @@ function makeRound() { const L = S.lvl === 3 ? (Math.random() < .5 ? 1 : 2) : S.
 const sym = R => R.dir > 0 ? '+' : '−';
 function sum(q, yes) { $('sum').innerHTML = `<span class="a">${R.a}</span> <span class="b">${sym(R)} ${R.b}</span> = <span class="q ${yes ? 'yes' : ''}">${q}</span>`; }
 function clearPads() { document.querySelectorAll('.pad').forEach(p => p.classList.remove('hint', 'no', 'lit', 'from')); }
+function picks() { const c = new Set([R.ans]); while (c.size < 3) { const n = R.ans + rnd(-3, 3); if (n >= 0 && n <= MAX) c.add(n); }
+  $('picks').innerHTML = [...c].sort((a, b) => a - b).map(n => `<button class="big" data-p="${n}">${n}</button>`).join(''); $('picks').querySelectorAll('button').forEach(b => b.onclick = () => padTap(+b.dataset.p)); }
 async function newRound() { busy = true; stopIdle(); R = makeRound(); R.hops = 0; R.wrong = 0; $('trail').innerHTML = ''; clearPads(); pad(R.a).classList.add('from');
-  $('again').classList.add('hide'); placeFrog(R.a); drawTop(); sum('?');
+  $('again').classList.add('hide'); $('picks').className = R.kind === 'guess' ? '' : 'hide'; if (R.kind === 'guess') picks(); const me = R; layout(); placeFrog(R.a); drawTop(); sum('?');
   const word = R.dir > 0 ? 'more' : 'back';
   if (R.kind === 'count') { flyTo(R.ans, true); $('say').textContent = `Frog is on ${R.a}. Hop ${R.b} ${word} to catch the fly!`;
-    $('hop').classList.toggle('hide', R.dir < 0); $('back').classList.toggle('hide', R.dir > 0); ribbit(); await speak(`Frog is on ${R.a}. Hop ${R.b} ${word} to catch the fly!`); }
-  else { flyTo(R.ans, false); $('say').textContent = `Frog is on ${R.a} and hops ${R.b} ${word}. Where will Frog land?`; $('hop').classList.add('hide'); $('back').classList.add('hide');
-    ribbit(); await speak(`Frog is on ${R.a}, and hops ${R.b} ${word}. Where will Frog land? Tap the lily pad!`); }
-  busy = false; startIdle(); }
+    $('hop').classList.toggle('hide', R.dir < 0); $('back').classList.toggle('hide', R.dir > 0); layout(); placeFrog(R.a); flyTo(R.ans, true); busy = false; ribbit(); await speak(`Frog is on ${R.a}. Hop ${R.b} ${word} to catch the fly! Tap Hop!`); }
+  else { flyTo(R.ans, false); $('say').textContent = `Frog is on ${R.a} and hops ${R.b} ${word}. Tap where Frog lands!`; $('hop').classList.add('hide'); $('back').classList.add('hide');
+    layout(); placeFrog(R.a); flyTo(R.ans, false); busy = false; ribbit(); await speak(`Frog is on ${R.a}, and hops ${R.b} ${word}. Where will Frog land? Tap the number!`); }
+  if (R === me && !busy && !R.hops && !R.wrong) startIdle(); }
 async function hopBtn(dir) { if (busy || !R || R.kind !== 'count') return; ac(); stopIdle(); if (dir !== R.dir) { ribbit(); speak(R.dir > 0 ? 'Hop the other way!' : 'Hop back the other way!'); startIdle(); return; }
   busy = true; R.hops++; await hopTo(at + dir); popNum(at, at); speak(String(at)); sum(R.hops < R.b ? '?' : at, R.hops >= R.b);
   if (R.hops >= R.b) { await sleep(350); await win(); } else { busy = false; startIdle(); } }
 async function padTap(n) { if (busy || !R) return; ac(); stopIdle();
+  if (R.kind === 'count' && n === at + R.dir) return hopBtn(R.dir); // tapping the next pad hops too
   if (R.kind === 'count') { pad(n).classList.add('no'); setTimeout(() => pad(n).classList.remove('no'), 400); speak(R.dir > 0 ? 'Tap the green Hop button!' : 'Tap the orange Hop back button!'); startIdle(); return; }
-  busy = true; S.tries++; const right = n === R.ans; pad(n).classList.add('hint');
+  busy = true; $('picks').classList.add('busy'); S.tries++; const right = n === R.ans; pad(n).classList.add('hint');
   await speak(right ? `${n}? Let's see!` : `${n}? Let's count the hops together!`); pad(n).classList.remove('hint');
   for (let i = 1; i <= R.b; i++) { await hopTo(R.a + i * R.dir); popNum(at, at); await speak(String(at)); }
   sum(R.ans, right);
   if (right) { fly.style.transition = 'none'; flyTo(R.ans, true); await sleep(60); fly.style.transition = ''; await win(); }
   else { R.wrong++; S.wrong++; oops(); pad(R.ans).classList.add('hint'); await speak(`Frog landed on ${R.ans}! ${R.a} ${R.dir > 0 ? 'and' : 'take away'} ${R.b} is ${R.ans}. Now you try!`);
-    pad(R.ans).classList.remove('hint'); clearPads(); pad(R.a).classList.add('from'); placeFrog(R.a); $('trail').innerHTML = ''; sum('?'); busy = false; startIdle(); } }
+    pad(R.ans).classList.remove('hint'); clearPads(); pad(R.a).classList.add('from'); placeFrog(R.a); $('trail').innerHTML = ''; sum('?'); $('picks').classList.remove('busy'); busy = false; startIdle(); } }
 async function win() { stopIdle(); if (fly.style.opacity !== '0') await tongue(); S.stars++; S.total++; cheer(); confetti(); flyStar();
   const t = `${R.a} ${R.dir > 0 ? 'and' : 'take away'} ${R.b} ${R.dir > 0 ? 'more ' : ''}is ${R.ans}!`;
   $('celeT').textContent = R.ans + '!'; $('celeS').textContent = ['Yum!', 'Got it!', 'Ribbit!', 'Super!'][rnd(0, 3)]; $('cele').classList.add('on'); drawTop();
   await speak(['Yum yum!', 'You did it!', 'Great job!', 'Ribbit! Super!', 'Wow, you are smart!'][rnd(0, 4)] + ' ' + t); $('cele').classList.remove('on');
   if (S.stars >= 5) { S.stars = 0; S.stickers++; save(); await showBook(true); if (S.lvl < 3) { S.lvl++; await speak(`Level ${S.lvl + 1}: ${LV[S.lvl]}!`); } }
-  save(); drawTop(); $('again').classList.remove('hide'); $('hop').classList.add('hide'); $('back').classList.add('hide'); busy = false; startIdle(); }
+  save(); drawTop(); $('picks').className = 'hide'; $('again').classList.remove('hide'); $('hop').classList.add('hide'); $('back').classList.add('hide'); busy = false; startIdle(); }
 function confetti() { const C = ['#ff6a3d', '#ffc83d', '#2bb34a', '#3d8bff', '#ff5fa2']; for (let i = 0; i < 46; i++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = C[i % 5]; d.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 2700); } }
 function flyStar() { const s = document.createElement('div'); s.className = 'fstar'; s.textContent = '⭐'; s.style.left = innerWidth / 2 + 'px'; s.style.top = innerHeight / 2 + 'px'; document.body.appendChild(s);
   const slot = $('stars').children[Math.min(4, Math.max(0, S.stars - 1))]; requestAnimationFrame(() => requestAnimationFrame(() => { const r = slot ? slot.getBoundingClientRect() : { left: 20, top: 10 }; s.style.left = r.left + 'px'; s.style.top = r.top + 'px'; s.style.transform = 'scale(.6)'; })); setTimeout(() => s.remove(), 900); }
 function drawTop() { $('stars').innerHTML = Array.from({ length: 5 }, (_, i) => `<span class="${i < S.stars ? 'got' : ''}">${i < S.stars ? '⭐' : '☆'}</span>`).join(''); $('lvl').textContent = 'Level ' + (S.lvl + 1) + (innerWidth > 600 ? ' · ' + LV[S.lvl] : ''); }
 // idle helper: a finger shows what to tap after a few quiet seconds
-function stopIdle() { clearTimeout(idleT); $('hand').classList.remove('on'); }
+function stopIdle() { clearTimeout(idleT); $('hand').classList.remove('on'); $('picks').classList.remove('wait'); }
 function startIdle() { stopIdle(); idleT = setTimeout(() => { if (busy || !R) return; let el = null;
   if (!$('again').classList.contains('hide')) el = $('again'); else if (R.kind === 'count') el = R.dir > 0 ? $('hop') : $('back');
   if (el) { const r = el.getBoundingClientRect(), h = $('hand'); h.style.left = (r.left + r.width / 2 - 10) + 'px'; h.style.top = (r.top + 6) + 'px'; h.classList.add('on'); }
-  else speak('Tap a lily pad!'); }, 6500); }
+  else { $('picks').classList.add('wait'); speak('Tap a number, and watch Frog hop!'); } }, 6500); }
 
 // ---------- buttons
+frog.onclick = () => { if (busy || !R || !$('again').classList.contains('hide')) return; if (R.kind === 'count') hopBtn(R.dir); else { ribbit(); speak('Tap the number where I will land!'); } };
 $('hop').onclick = () => hopBtn(1); $('back').onclick = () => hopBtn(-1); $('again').onclick = () => { stopIdle(); newRound(); };
 $('card').onclick = () => { ac(); if (R) speak($('say').textContent); };
 $('play').onclick = () => { ac(); music(); $('start').remove(); newRound(); };
