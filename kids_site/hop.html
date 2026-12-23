@@ -24,7 +24,7 @@
   .reed { position: absolute; bottom: 0; width: 1.4vmin; border-radius: 2vmin 2vmin 0 0; background: linear-gradient(#5aa83a, #2f7a27); transform-origin: bottom center; animation: sway 4s ease-in-out infinite; }
   .reed b { position: absolute; top: 8%; left: -0.8vmin; width: 3vmin; height: 9vmin; border-radius: 2vmin; background: #8a5326; }
   @keyframes sway { 50% { transform: rotate(4deg); } }
-  #top { position: relative; z-index: 5; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 4px; }
+  #top { position: relative; z-index: 26; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: max(8px, env(safe-area-inset-top)) 12px 4px; }
   #stars { font-size: 28px; letter-spacing: 1px; min-height: 36px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.15)); white-space: nowrap; }
   #stars span.got { animation: starpop .6s; display: inline-block; } @keyframes starpop { 40% { transform: scale(1.8) rotate(20deg); } }
   #lvl { font-weight: 800; font-size: 14px; background: rgba(255,255,255,.8); border-radius: 16px; padding: 5px 12px; text-align: center; }
@@ -99,7 +99,7 @@
 <div id="ptr">↻ Release to refresh</div>
 <div id="app">
   <div id="scene"><div id="sun"></div></div>
-  <div id="top"><button class="tb" id="bookB" aria-label="Sticker book">📒</button><div id="stars"></div><div id="lvl"></div><button class="tb" id="gear" aria-label="Grown-ups (hold)">⚙️<i></i></button></div>
+  <div id="top"><button class="tb" id="bookB" aria-label="Sticker book">📒</button><div id="stars"></div><div id="lvl"></div><button class="tb" id="gear" aria-label="Grown-ups settings">⚙️</button></div>
   <div id="card"><div id="say">Tap Play!</div><div id="sum"></div></div>
   <div id="pond"><svg id="trail"></svg><div id="line"></div>
     <svg id="frog" viewBox="0 0 120 104" aria-hidden="true"><g id="frogIn">
@@ -125,6 +125,7 @@
 <div id="start"><h1>🐸 Number<br>Line Hop</h1><button class="big" id="play">▶ Play</button></div>
 <div id="cele"><h1 id="celeT">5!</h1><h2 id="celeS">Yum!</h2></div>
 <div class="sheet" id="book"><div class="card"><h2>📒 My Sticker Book</h2><p id="bookP"></p><div class="grid" id="grid"></div><button class="close" id="bookX">Back to the pond</button></div></div>
+<div class="sheet" id="gate"><div class="card"><h2>Grown-ups only</h2><p id="gateQ" style="font-size:30px;font-weight:900;margin:8px 0"></p><div id="gateA" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div><button class="close" id="gateX">Back to the game</button></div></div>
 <div class="sheet" id="parent"><div class="card"><h2>Grown-ups</h2>
   <p>Pick a level. The game moves up by itself after 5 stars.</p>
   <button data-l="0">1 · Hop and count (adding, up to 5)</button>
@@ -256,15 +257,17 @@ async function showBook(isNew) { $('grid').innerHTML = STICKERS.map((s, i) => `<
   $('bookP').textContent = S.stickers ? `You have ${Math.min(S.stickers, STICKERS.length)} pond friends!` : 'Get 5 stars to earn your first sticker!';
   $('book').classList.add('on'); if (isNew) { cheer(); await speak('New sticker! You found a pond friend!'); await sleep(900); $('book').classList.remove('on'); } }
 $('bookB').onclick = () => showBook(false); $('bookX').onclick = () => $('book').classList.remove('on');
-let holdT = 0; const gi = $('gear').querySelector('i');
-$('gear').addEventListener('pointerdown', () => { gi.style.transition = 'width 2s linear'; gi.style.width = '100%'; holdT = setTimeout(openParent, 2000); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(e => $('gear').addEventListener(e, () => { clearTimeout(holdT); gi.style.transition = 'none'; gi.style.width = '0'; }));
-function openParent() { document.querySelectorAll('#parent [data-l]').forEach(b => { b.classList.toggle('on', +b.dataset.l === S.lvl); b.onclick = () => { S.lvl = +b.dataset.l; S.stars = 0; save(); $('parent').classList.remove('on'); if (document.getElementById('start')) $('start').remove(); newRound(); }; });
+// one tap on the gear -> a quick times-table question keeps little hands out -> settings
+$('gear').onclick = () => { ac(); stopIdle(); if ('speechSynthesis' in window) speechSynthesis.cancel(); const a = rnd(3, 9), b = rnd(3, 9), ans = a * b, c = new Set([ans]); while (c.size < 4) c.add(Math.max(4, ans + rnd(-9, 9)));
+  $('gateQ').textContent = `${a} × ${b} = ?`; $('gateA').innerHTML = [...c].sort((x, y) => x - y).map(n => `<button class="close" data-g="${n}" style="font-size:26px;margin:0">${n}</button>`).join('');
+  $('gateA').querySelectorAll('button').forEach(q => q.onclick = () => { $('gate').classList.remove('on'); if (+q.dataset.g === ans) openParent(); else startIdle(); }); $('gate').classList.add('on'); };
+$('gateX').onclick = () => { $('gate').classList.remove('on'); startIdle(); };
+function openParent() { document.querySelectorAll('#parent [data-l]').forEach(b => { b.classList.toggle('on', +b.dataset.l === S.lvl); b.onclick = () => { S.lvl = +b.dataset.l; S.stars = 0; save(); if (busy) return location.reload(); /* mid-hop: start clean at the new level */ $('parent').classList.remove('on'); if (document.getElementById('start')) { $('start').remove(); music(); } newRound(); }; });
   $('stats').textContent = `Problems solved: ${S.total} · Guesses that needed a second try: ${S.wrong} · Stickers: ${S.stickers}`; $('voiceB').textContent = 'Voice: ' + (S.voice ? 'on' : 'off'); $('musicB').textContent = 'Music: ' + (S.music ? 'on' : 'off'); $('parent').classList.add('on'); }
 $('voiceB').onclick = () => { S.voice = !S.voice; save(); $('voiceB').textContent = 'Voice: ' + (S.voice ? 'on' : 'off'); };
 $('musicB').onclick = () => { S.music = !S.music; save(); $('musicB').textContent = 'Music: ' + (S.music ? 'on' : 'off'); music(); };
 $('resetB').onclick = () => { if (!confirm('Clear all stars and stickers?')) return; Object.assign(S, { lvl: 0, stars: 0, total: 0, tries: 0, stickers: 0, wrong: 0 }); save(); drawTop(); openParent(); };
-$('pClose').onclick = () => $('parent').classList.remove('on');
+$('pClose').onclick = () => { $('parent').classList.remove('on'); startIdle(); };
 let py = null; $('top').addEventListener('touchstart', e => { py = e.touches[0].clientY; }, { passive: true });
 $('top').addEventListener('touchmove', e => { if (py == null) return; const d = e.touches[0].clientY - py; $('ptr').style.transform = `translate(-50%, ${Math.min(0, d - 120)}%)`; $('ptr').dataset.go = d > 90 ? 1 : ''; }, { passive: true });
 $('top').addEventListener('touchend', () => { if ($('ptr').dataset.go) location.reload(); $('ptr').style.transform = ''; py = null; });
