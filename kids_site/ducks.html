@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Count the Ducks</title><meta name="theme-color" content="#8fdcfa"><link rel="stylesheet" href="kids.css?v=1">
+<style>
+  /* COUNT THE DUCKS (Dec 23 2026, ages 2-4): ducks swim in, the child taps each one to count it, then picks how many. */
+  body { background: linear-gradient(#9fe2fb 0, #d6f3ff 150px, #9bd672 150px, #78bf52 178px, #58c4e2 178px, #2a93bd); }
+  .w { position: absolute; height: 4px; border-radius: 4px; background: rgba(255,255,255,.32); animation: sh 4s ease-in-out infinite; } @keyframes sh { 50% { opacity: .15; transform: translateX(14px); } }
+  #play { display: flex; flex-direction: column; } #pond { position: relative; flex: 1; min-height: 0; }
+  .dk { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; transition: transform 1.3s cubic-bezier(.25,.6,.35,1); touch-action: manipulation; }
+  .dk .b { display: block; animation: bob 2s ease-in-out infinite; } @keyframes bob { 50% { transform: translateY(5px) rotate(2deg); } } .dk svg { display: block; width: 100%; overflow: visible; pointer-events: none; }
+  .dk.hop .b { animation: hop .5s; } @keyframes hop { 40% { transform: translateY(-28%) rotate(-8deg); } } .dk.hint .b { animation: hin .8s infinite; } @keyframes hin { 50% { transform: scale(1.13); } }
+  .dk em { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); min-width: 46%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 4px solid #ff6a3d; display: none; align-items: center; justify-content: center; font-style: normal; font-weight: 900; line-height: 1; } .dk.c em { display: flex; animation: starpop .4s; }
+  #btns { flex: none; height: 104px; display: flex; gap: 14px; justify-content: center; align-items: center; padding: 0 14px max(10px, env(safe-area-inset-bottom)); }
+  #btns button { flex: 1; max-width: 180px; height: 82px; border: 0; border-radius: 24px; background: linear-gradient(#ffd84a, #ffb01f); box-shadow: 0 7px 0 #c47f0c; color: #5a3400; font-weight: 900; font-size: 46px; line-height: 1; } #btns button:active { transform: translateY(4px); box-shadow: 0 3px 0 #c47f0c; } #btns.pulse button { animation: beat .9s infinite; } #btns.off { opacity: .4; pointer-events: none; }
+  @media (max-height: 480px) and (orientation: landscape) { body { background: linear-gradient(#9fe2fb 0, #d6f3ff 54px, #9bd672 54px, #78bf52 66px, #58c4e2 66px, #2a93bd); } #btns { height: 76px; } #btns button { height: 58px; font-size: 36px; } }
+</style></head><body>
+<div id="app"><div id="top"><button class="tb" id="bookB" aria-label="Sticker book">📒</button><div id="stars"></div><button class="tb" id="gear" aria-label="Grown-ups settings">⚙️</button></div>
+<button id="card" aria-label="Say it again">Tap Play!</button><div id="play"><div id="pond"></div><div id="btns"></div></div></div>
+<script src="kids.js?v=1"></script><script>
+'use strict';
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'], pond = $('pond'), RANGE = [[1, 3], [2, 5], [4, 10], [2, 6]];
+const DUCK = `<svg viewBox="0 0 120 104"><ellipse cx="60" cy="92" rx="52" ry="8" fill="rgba(255,255,255,.35)"/><path d="M12 56 Q2 44 8 36 Q22 46 34 50Z" fill="#ffc21a"/><path d="M12 58 Q14 90 56 90 Q100 90 100 62 Q100 48 84 50 Q50 58 34 48 Q16 44 12 58Z" fill="#ffd93b"/><path d="M36 62 Q58 56 70 68 Q58 84 42 78 Q34 72 36 62Z" fill="#ffc21a"/><circle cx="82" cy="34" r="25" fill="#ffd93b"/><path d="M78 11 q-2 -10 6 -10 q-2 5 4 9Z" fill="#ffc21a"/><path d="M101 32 Q120 34 119 41 Q110 47 100 45Z" fill="#ff8a1f"/><circle cx="90" cy="28" r="6.5" fill="#fff"/><circle cx="92" cy="28.5" r="4" fill="#173048"/><circle cx="93.4" cy="27" r="1.4" fill="#fff"/><circle cx="80" cy="42" r="5" fill="#ff9f7a" opacity=".7"/></svg>`;
+for (let i = 0; i < 10; i++) { const w = document.createElement('div'); w.className = 'w'; w.style.cssText = `left:${rnd(3, 85)}%;top:${rnd(4, 94)}%;width:${rnd(5, 14)}%;animation-delay:-${Math.random() * 4}s`; pond.appendChild(w); }
+let R = null, idleT = 0, lastN = 0;
+const quack = () => { K.tone(520, 300, .11, 'sawtooth', .07); K.tone(480, 260, .13, 'sawtooth', .07, .13); };
+function fit(n) { const W = pond.clientWidth - 12, H = pond.clientHeight - 8; let best = { w: 0 }; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(W / c * .92, H / r / .92, 190); if (w > best.w) best = { w, c, r }; } return best; }
+function lay() { const f = fit(R.n), W = pond.clientWidth, H = pond.clientHeight; R.d.forEach((d, i) => { const row = Math.floor(i / f.c), inRow = row === f.r - 1 ? R.n - row * f.c : f.c, col = i - row * f.c, cw = W / inRow; const x = cw * (col + .5) - f.w / 2, y = H / f.r * (row + .5) - f.w * .44; d.el.style.width = f.w + 'px'; d.el.querySelector('em').style.fontSize = f.w * .3 + 'px'; d.to = `translate(${x}px,${y}px)`; if (d.inn) d.el.style.transform = d.to; else d.el.style.transform = `translate(${-f.w - 60 - i * 10}px,${y}px)`; }); }
+const hop = d => { d.el.classList.remove('hop'); void d.el.offsetWidth; d.el.classList.add('hop'); };
+const card = t => { $('card').textContent = t; };
+function idle() { clearTimeout(idleT); $('btns').classList.remove('pulse'); if (!R) return; R.d.forEach(d => d.el.classList.remove('hint')); const g = K.gen; idleT = setTimeout(() => { if (!K.live(g) || !R || R.done) return; if (K.paused()) return idle(); K.speak(R.say); if (R.phase === 'tap') { const d = R.d.find(d => !d.num); if (d) d.el.classList.add('hint'); } else if (R.phase === 'ask') $('btns').classList.add('pulse'); idleT = setTimeout(idle, 6000); }, 6000); }
+async function round(g) { clearTimeout(idleT); if (R) R.d.forEach(d => d.el.remove()); $('btns').innerHTML = ''; $('btns').className = ''; const [lo, hi] = RANGE[K.S.lvl]; let n; do n = rnd(lo, hi); while (n === lastN); lastN = n;
+  const self = K.S.lvl === 3; R = { n, k: 0, d: [], phase: self ? 'ask' : 'tap', say: self ? 'How many ducks do you see?' : n === 1 ? 'Tap the duck to count!' : 'Tap each duck to count!' };
+  for (let i = 0; i < n; i++) { const el = document.createElement('button'); el.className = 'dk'; el.setAttribute('aria-label', 'duck'); el.style.transition = 'none'; el.innerHTML = `<span class="b" style="animation-delay:-${Math.random() * 2}s">${DUCK}</span><em></em>`; const d = { el, inn: false, num: 0 }; el.onclick = () => tap(d); pond.appendChild(el); R.d.push(d); } lay(); void pond.offsetWidth;
+  card(self ? 'How many ducks?' : 'Tap the ducks! 👆'); if (self) choices(); K.speak(R.say); idle();
+  for (const d of R.d) { await sleep(130); if (!K.live(g)) return; d.el.style.transition = ''; d.inn = true; d.el.style.transform = d.to; K.tone(380, 520, .08, 'sine', .06); } }
+async function tap(d) { if (!R || R.done || R.show || K.paused()) return; K.ac(); hop(d); quack(); if (R.phase !== 'tap') return idle(); if (d.num) { K.speak(WORDS[d.num]); return idle(); }
+  d.num = ++R.k; d.el.querySelector('em').textContent = d.num; d.el.classList.add('c'); card(R.k); idle(); const g = K.gen; if (R.k < R.n) return K.speak(WORDS[d.num] + '!');
+  R.phase = 'wait'; await Promise.all([K.speak(WORDS[d.num] + '!'), sleep(500)]); if (!K.live(g)) return; R.phase = 'ask'; R.say = 'How many ducks?'; card('How many ducks?'); choices(); K.speak(R.say); idle(); }
+function choices() { const c = new Set([R.n]), hi = Math.max(3, RANGE[K.S.lvl][1]); while (c.size < 3) { const n = R.n + rnd(-2, 2); if (n >= 1 && n <= hi) c.add(n); } $('btns').innerHTML = [...c].sort((a, b) => a - b).map(n => `<button data-n="${n}">${n}</button>`).join(''); $('btns').querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.n)); }
+async function pick(n) { if (!R || R.done || R.show || K.paused()) return; K.ac(); clearTimeout(idleT); const g = K.gen, r = R; $('btns').classList.remove('pulse');
+  if (n === r.n) { r.done = true; $('btns').classList.add('off'); card(`${n} duck${n > 1 ? 's' : ''}!`); r.d.forEach((d, i) => setTimeout(() => { if (K.live(g)) { hop(d); quack(); } }, i * 110)); return K.win(g, n + '!', `Yes! ${WORDS[n]} duck${n > 1 ? 's' : ''}! Quack quack!`); }
+  r.show = true; $('btns').classList.add('off'); K.tone(330, 250, .2, 'sine', .14); await K.speak("Let's count together!"); if (!K.live(g)) return; r.d.forEach(d => d.el.classList.remove('c'));
+  for (let i = 0; i < r.n; i++) { const d = r.d[i]; d.num = i + 1; d.el.querySelector('em').textContent = i + 1; d.el.classList.add('c'); hop(d); card(i + 1); await Promise.all([K.speak(WORDS[i + 1]), sleep(550)]); if (!K.live(g)) return; }
+  r.show = false; $('btns').classList.remove('off'); card('How many ducks?'); K.speak('How many ducks?'); idle(); }
+$('card').onclick = () => { if (R && !R.done && !R.show) K.speak(R.say); }; addEventListener('resize', () => { if (R) lay(); });
+K.init({ key: 'duck-save', title: 'Count<br>the Ducks', emoji: '🦆', round, resume: () => { if (R && !R.done && !R.show) { K.speak(R.say); idle(); } }, levels: ['Count to 3', 'Count to 5', 'Count to 10', 'How many? (count without tapping)'], stickers: ['🦆', '🐥', '🐸', '🐢', '🐟', '🦢', '🐌', '🦋', '🐞', '🪷', '🦫', '👑'], tune: [392, 440, 494, 523, 587, 0, 587, 0, 659, 659, 587, 0, 523, 494, 440, 0] });
+window.__g = { get R() { return R; }, K };
+</script></body></html>

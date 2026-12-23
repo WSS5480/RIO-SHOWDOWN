@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Balloon Pop Colors</title><meta name="theme-color" content="#8fdcfa"><link rel="stylesheet" href="kids.css?v=1">
+<style>
+  /* BALLOON POP COLORS (Dec 23 2026, ages 2-4): "Pop the red balloons!" A wrong color only wiggles and says its name. */
+  body { background: linear-gradient(#7fd3f7, #d9f4ff 72%, #a5dc7c 72.2%, #6fbf55); }
+  .cl { position: absolute; width: 24vmin; height: 7vmin; border-radius: 9vmin; background: #fff; opacity: .85; box-shadow: 6vmin -3vmin 0 -.4vmin #fff, 11vmin -1vmin 0 -1vmin #fff; animation: dr 60s linear infinite; } @keyframes dr { from { transform: translateX(-40vw); } to { transform: translateX(125vw); } }
+  .bl { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; touch-action: none; will-change: transform; }
+  .bl svg { display: block; width: 100%; overflow: visible; pointer-events: none; } .bl.no svg { animation: wig .45s; } @keyframes wig { 20%, 60% { transform: rotate(-13deg); } 40%, 80% { transform: rotate(13deg); } }
+  .bl.hint svg { animation: hint .8s infinite; } @keyframes hint { 50% { transform: scale(1.14); } }
+  .bit { position: absolute; z-index: 3; width: 14px; height: 14px; border-radius: 50% 50% 50% 0; pointer-events: none; transition: transform .55s ease-out, opacity .55s; }
+  .word { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: clamp(30px, 9vmin, 60px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 rgba(0,40,70,.55), 0 0 10px rgba(0,40,70,.45); pointer-events: none; animation: up .9s forwards; } @keyframes up { to { transform: translate(-50%, -170%); opacity: 0; } }
+  #card svg { width: 40px; flex: none; } #dots { display: flex; gap: 5px; } #dots i { width: 15px; height: 15px; border-radius: 50%; border: 3px solid #b9cbd6; } #dots i.on { border-color: #173048; background: #173048; } #cw { padding: 0 10px; border-radius: 12px; }
+</style></head><body>
+<div class="cl" style="top:12%"></div><div class="cl" style="top:34%;animation-delay:-28s;animation-duration:80s"></div>
+<div id="app"><div id="top"><button class="tb" id="bookB" aria-label="Sticker book">📒</button><div id="stars"></div><button class="tb" id="gear" aria-label="Grown-ups settings">⚙️</button></div>
+<button id="card" aria-label="Say it again">Tap Play!</button><div id="play"></div></div>
+<script src="kids.js?v=1"></script><script>
+'use strict';
+const COL = { red: ['#e8262d', '#fff'], blue: ['#1f6fe5', '#fff'], yellow: ['#ffd21f', '#173048'], green: ['#23a03c', '#fff'], orange: ['#ff8417', '#173048'], purple: ['#8a3fd1', '#fff'], pink: ['#ff86c0', '#173048'], brown: ['#8a5228', '#fff'] };
+const POOL = [['red', 'blue', 'yellow'], ['red', 'blue', 'yellow', 'green', 'orange'], Object.keys(COL), ['red', 'blue', 'yellow', 'green', 'orange', 'purple']], SHOW = [2, 3, 5, 3];
+const art = c => `<svg viewBox="0 0 100 150"><path d="M50 116 q-9 12 0 20 t0 14" stroke="#6b7f8c" stroke-width="2.5" fill="none"/><path d="M42 118 L58 118 L50 108Z" fill="${COL[c][0]}"/><ellipse cx="50" cy="56" rx="45" ry="55" fill="${COL[c][0]}"/><ellipse cx="50" cy="56" rx="45" ry="55" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="3"/><ellipse cx="33" cy="32" rx="9" ry="15" fill="rgba(255,255,255,.55)" transform="rotate(25 33 32)"/></svg>`;
+const play = $('play'); let bs = [], R = null, last = '', prev = 0, idle = 0;
+const size = () => Math.min(150, Math.max(84, Math.min(play.clientWidth * .27, play.clientHeight * .3)));
+function add(y) { const w = size(), W = play.clientWidth, H = play.clientHeight, n = Math.max(2, Math.floor(W / (w * 1.12))), lane = shuffle([...Array(n).keys()]).find(l => bs.every(b => b.lane !== l || Math.abs(b.y - y) > w * 1.65)); if (lane == null) return false;
+  const have = bs.filter(b => b.c === R.c).length, c = have < 2 ? R.c : bs.length - have < 2 ? shuffle(R.cols.filter(x => x !== R.c))[0] : R.cols[rnd(0, R.cols.length - 1)], el = document.createElement('button'); el.className = 'bl'; el.style.width = w + 'px'; el.setAttribute('aria-label', c + ' balloon'); el.innerHTML = art(c); const b = { c, lane, y, w, x: W / n * (lane + .5) - w / 2, sp: H / rnd(95, 125) * 10, ph: Math.random() * 6, el }; el.onpointerdown = e => { e.preventDefault(); tap(b); }; el.onclick = e => { if (!e.detail) tap(b); }; play.appendChild(el); bs.push(b); return true; }
+function clear() { bs.forEach(b => b.el.remove()); bs = []; }
+function burst(b) { const r = 9, cx = b.x + b.w / 2, cy = b.y + b.w * .55; for (let i = 0; i < r; i++) { const d = document.createElement('i'); d.className = 'bit'; d.style.cssText = `left:${cx}px;top:${cy}px;background:${COL[b.c][0]}`; play.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { const a = i / r * 6.28; d.style.transform = `translate(${Math.cos(a) * b.w * .9}px,${Math.sin(a) * b.w * .9}px) rotate(200deg)`; d.style.opacity = 0; })); setTimeout(() => d.remove(), 650); } }
+function label(b, t) { const d = document.createElement('div'); d.className = 'word'; d.textContent = t; d.style.left = Math.min(play.clientWidth - 60, Math.max(60, b.x + b.w / 2)) + 'px'; d.style.top = (b.y + b.w * .5) + 'px'; play.appendChild(d); setTimeout(() => d.remove(), 900); }
+function tap(b) { if (!R || R.done || K.paused() || !bs.includes(b)) return; idle = 0; bs.forEach(q => q.el.classList.remove('hint')); K.ac();
+  if (b.c !== R.c) { b.el.classList.remove('no'); void b.el.offsetWidth; b.el.classList.add('no'); K.tone(330, 250, .2, 'sine', .14); label(b, b.c); K.speak(`That one is ${b.c}. Find ${R.c}!`); return; }
+  bs.splice(bs.indexOf(b), 1); b.el.remove(); burst(b); K.tone(700, 90, .12, 'square', .14); K.tone(1200, 300, .07, 'sawtooth', .08); R.n++; dots(); label(b, R.count ? R.n : b.c);
+  if (R.n >= R.need) { R.done = true; const g = K.gen, r = R; bs.forEach((q, i) => setTimeout(() => { if (K.live(g) && bs.includes(q)) { burst(q); q.el.remove(); K.tone(500 + i * 60, 100, .1, 'square', .07); } }, 250 + i * 90)); setTimeout(() => { if (K.live(g)) K.win(g, r.count ? r.need + '!' : r.c + '!', r.count ? `Yay! You popped ${r.need} ${r.c} balloon${r.need > 1 ? 's' : ''}!` : `Yay! You popped the ${r.c} balloons!`); }, 350); } else K.speak(R.count ? String(R.n) : b.c + '!'); }
+const dots = () => { $('dots').innerHTML = Array.from({ length: R.need }, (_, i) => `<i class="${i < R.n ? 'on' : ''}"></i>`).join(''); };
+const ask = () => R.count ? `Pop ${R.need} ${R.c} balloon${R.need > 1 ? 's' : ''}!` : `Pop the ${R.c} balloons!`;
+function round() { clear(); const L = K.S.lvl, cols = shuffle(POOL[L]).slice(0, SHOW[L]), c = cols.find(x => x !== last); last = c; R = { c, cols, n: 0, count: L === 3, need: L === 3 ? rnd(1, 5) : 4 }; idle = 0;
+  $('card').innerHTML = `${art(c)}<span>Pop ${R.count ? R.need : ''} <span id="cw" style="background:${COL[c][0]};color:${COL[c][1]}">${c}</span></span><span id="dots"></span>`; dots(); const H = play.clientHeight; for (let i = 0; i < 9; i++) add(H * (.12 + .62 * Math.random())); K.speak(ask()); }
+function step(t) { const dt = Math.min(.05, (t - prev) / 1000); prev = t; if (R && !K.paused()) { const H = play.clientHeight; if (!R.done) { idle += dt; if (idle > 6) { idle = 0; bs.filter(b => b.c === R.c).forEach(b => b.el.classList.add('hint')); K.speak(ask()); } }
+  for (const b of bs.slice()) { b.y -= b.sp * dt; if (b.y < -b.w * 1.6) { b.el.remove(); bs.splice(bs.indexOf(b), 1); } else b.el.style.transform = `translate(${b.x + Math.sin(t / 900 + b.ph) * 7}px,${b.y}px)`; }
+  if (!R.done && bs.length < Math.max(5, Math.round(play.clientWidth * H / (size() * size() * 3.6)))) add(H + 4); } requestAnimationFrame(step); }
+$('card').onclick = () => { if (R && !R.done) K.speak(ask()); };
+addEventListener('resize', () => { if (R && !R.done) { clear(); for (let i = 0; i < 9; i++) add(play.clientHeight * (.12 + .62 * Math.random())); } });
+K.init({ key: 'balloon-save', title: 'Balloon Pop<br>Colors', emoji: '🎈', round, resume: () => R && !R.done && K.speak(ask()), levels: ['2 colors (red, blue, yellow)', '3 colors (adds green, orange)', '5 colors (adds purple, pink, brown)', 'Count them (pop 3 red)'], stickers: ['🎈', '🌈', '🪁', '🦜', '🍓', '🫐', '🍋', '🍇', '🐠', '🌻', '🎨', '🦄'], tune: [523, 0, 659, 587, 523, 0, 440, 0, 494, 0, 587, 523, 494, 392, 440, 0] });
+requestAnimationFrame(step); window.__g = { get R() { return R; }, get bs() { return bs; }, K };
+</script></body></html>

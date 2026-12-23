@@ -1,0 +1,24 @@
+/* shared by the little-kid games (balloons.html, ducks.html) — Dec 23 2026 */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; font-family: "Trebuchet MS", "Avenir Next Rounded", "Arial Rounded MT Bold", system-ui, sans-serif; color: #173048; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+#app { position: relative; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+#top { position: relative; z-index: 26; flex: none; display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); }
+.tb { width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.8); font-size: 23px; flex: none; padding: 0; }
+#stars { flex: 1; text-align: center; font-size: 27px; white-space: nowrap; filter: drop-shadow(0 2px 0 rgba(0,0,0,.15)); }
+#stars .new { display: inline-block; animation: starpop .6s; } @keyframes starpop { 0% { transform: scale(.3); } 45% { transform: scale(1.7) rotate(18deg); } }
+#card { position: relative; z-index: 5; flex: none; align-self: center; display: flex; align-items: center; gap: 14px; margin: 2px 12px 0; padding: 8px 24px; min-height: 74px; border: 0; border-radius: 28px; background: #fff; box-shadow: 0 6px 0 rgba(0,60,90,.14), 0 12px 24px rgba(0,40,70,.18); font-size: clamp(22px, 6vw, 38px); font-weight: 900; }
+#play { position: relative; z-index: 2; flex: 1; min-height: 0; }
+#start { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(150,222,250,.72); text-align: center; }
+#start .e { font-size: clamp(70px, 20vmin, 130px); line-height: 1; } #start h1 { margin: 0; font-size: clamp(34px, 9vmin, 76px); line-height: 1.05; color: #173048; }
+#start button { border: 0; border-radius: 30px; padding: 16px 48px; font-size: clamp(28px, 7vmin, 46px); font-weight: 900; color: #fff; background: linear-gradient(#45d064, #22a743); box-shadow: 0 8px 0 #167a30; animation: beat 1.3s infinite; } @keyframes beat { 50% { transform: scale(1.07); } }
+#cele { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; pointer-events: none; font-size: clamp(56px, 17vmin, 130px); font-weight: 900; color: #fff; text-shadow: 0 5px 0 #ff6a3d, 0 0 18px rgba(200,60,0,.6); text-align: center; line-height: 1; } #cele.on { display: flex; animation: starpop .6s; }
+.conf { position: fixed; z-index: 21; width: 12px; height: 16px; top: -20px; pointer-events: none; border-radius: 3px; animation: fall 1.9s linear forwards; } @keyframes fall { to { transform: translateY(112vh) rotate(760deg); } }
+.sheet { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(0,30,50,.55); padding: 14px; } .sheet.on { display: flex; }
+.sheet .box { background: #fff; border-radius: 24px; padding: 18px; width: min(460px, 100%); max-height: 92dvh; overflow: auto; -webkit-overflow-scrolling: touch; text-align: center; } .sheet h2 { margin: 0 0 8px; } .sheet p { margin: 8px 0; }
+.sheet button { display: block; width: 100%; margin-top: 8px; padding: 12px; border-radius: 12px; border: 2px solid #2bb3e8; background: #eaf8ff; font-weight: 800; font-size: 16px; text-align: left; } .sheet button.on { background: #1683b5; color: #fff; } .sheet .close { text-align: center; border-color: #ff8a3d; background: #fff3ea; }
+#gateA { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #gateA button { margin: 0; font-size: 26px; text-align: center; } #gateQ { font-size: 30px; font-weight: 900; }
+#grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } #grid div { aspect-ratio: 1; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: clamp(30px, 9vmin, 44px); background: #fff6cf; border: 3px solid #ffc83d; } #grid .no { background: #eaf8ff; border: 3px dashed #bfe3f2; color: #8fb9cb; font-weight: 900; } #grid .new { animation: starpop .9s 2; }
+#ptr { position: fixed; top: 0; left: 50%; transform: translate(-50%, -110%); z-index: 40; background: #fff; border-radius: 0 0 14px 14px; padding: 6px 14px; font-weight: 700; font-size: 13px; }
+@media (max-height: 480px) and (orientation: landscape) { #card { margin-top: -50px; min-height: 54px; padding: 4px 20px; font-size: 24px; z-index: 27; } #stars { flex: none; font-size: 15px; } #gear { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .conf { display: none; } }
