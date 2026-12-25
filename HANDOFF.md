@@ -661,3 +661,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-25 1:00 PM CT — Golf: GAME TYPE can change mid-game (take turns anytime <-> play live), from the scorecard, the "Type:" button while waiting, or the lobby. Steve: "Need the ability to change game type mid-game." Going live waits until every player has the game open. golf_site is a copy of LONE-STAR-LINKS dist/ (fe8f74f); details in that repo HANDOFF.md. siege_site/net.js was left as it is (Siege does not use the new call).
 - 2026-12-25 — Golf: one swing is one stroke: shots survive dead signal, reconnects and a closed app (details in LONE-STAR-LINKS HANDOFF.md)
 - 2026-12-25 — Golf: trees in the way go see-through, and LOOK lets you move the camera on your shot and while waiting (details in LONE-STAR-LINKS HANDOFF.md)
+- 2026-12-25 — Golf: both scores always on screen, scorecard opens while waiting (details in LONE-STAR-LINKS HANDOFF.md)
