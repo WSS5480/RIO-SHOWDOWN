@@ -670,3 +670,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-25 — Golf: the pace log shows how each swing was made (details in LONE-STAR-LINKS HANDOFF.md)
 
 - 2026-12-25 9:45 PM CT — Golf site: straighter swings (8 degrees of thumb tilt forgiven), TIME RAN OUT note, late swings no longer re-sent.
+- 2026-12-25 10:20 PM CT — Golf site: always draws the hole the match is on (Steve's hole 8 / hole 7 mix-up).
