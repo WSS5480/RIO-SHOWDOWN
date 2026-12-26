@@ -1,13 +1,13 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=my3ulrs2';
-import { createWorld, V3 } from './world.js?v=my3ulrs2';
-import { Golfer } from './golfer.js?v=my3ulrs2';
-import { createUI, yd, ft, toPar } from './ui.js?v=my3ulrs2';
-import { createAuto } from './auto.js?v=my3ulrs2';
-import { showHowTo, showControls } from './howto.js?v=my3ulrs2';
-import { createLobby } from './lobby.js?v=my3ulrs2';
+import { makeTextures, loadArt } from './tex.js?v=my3uxsq0';
+import { createWorld, V3 } from './world.js?v=my3uxsq0';
+import { Golfer } from './golfer.js?v=my3uxsq0';
+import { createUI, yd, ft, toPar } from './ui.js?v=my3uxsq0';
+import { createAuto } from './auto.js?v=my3uxsq0';
+import { showHowTo, showControls } from './howto.js?v=my3uxsq0';
+import { createLobby } from './lobby.js?v=my3uxsq0';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -607,7 +607,7 @@ function previewLocked() { // the shape implied by the locked back zone with a s
 // per frame: ball graphic rolls 1:1 under the thumb then coasts; the golfer eases after the thumb; live shape preview (throttled)
 let prevT = 0, prevKey = '';
 function trackballFrame(dt) {
-  if (A.pending) { const q = A.pending; A.pending = null; shoot(q[0], q[1]); }
+  if (A.pending) { const q = A.pending; A.pending = null; tell('swing ' + q[0].club + ' ' + (A.shapeName || '') + ' power ' + Math.round(q[0].power * 100) + ' back ' + Math.round((q[1] || 0) * 100) + ' curve ' + q[0].path + ' ' + CTL); /* what the thumb did, in the pace log (Dec 25 2026, Steve: "the stroke motions. Make sure they're all right") */ shoot(q[0], q[1]); }
   if (sw) { if (dt > 0) { TB.vx = TB.vx * 0.6 + (TB.ux / dt) * 0.4; TB.vy = TB.vy * 0.6 + (TB.uy / dt) * 0.4; } TB.bx += TB.ux; TB.by += TB.uy; }
   else { TB.bx += TB.vx * dt; TB.by += TB.vy * dt; const k = Math.exp(-3.2 * dt); TB.vx *= k; TB.vy *= k; }
   TB.ux = TB.uy = 0;
