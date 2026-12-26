@@ -668,3 +668,5 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-25 — Golf: invite anyone who has signed up, by name, with the one-tap alert; invites can be switched off (details in LONE-STAR-LINKS HANDOFF.md)
 - 2026-12-25 — Golf: joined in the browser, then the app: it finds your spot and moves it over; START warns when someone isn't here in live mode (details in LONE-STAR-LINKS HANDOFF.md)
 - 2026-12-25 — Golf: the pace log shows how each swing was made (details in LONE-STAR-LINKS HANDOFF.md)
+
+- 2026-12-25 9:45 PM CT — Golf site: straighter swings (8 degrees of thumb tilt forgiven), TIME RAN OUT note, late swings no longer re-sent.
