@@ -3,6 +3,8 @@
 This block is the newest and wins over anything older in this file. Read it fully before touching code.
 The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) and LONE-STAR-LINKS (games server).
 
+## 2026-12-27 — golf_site: new realistic golfer (draped clothes, real shoes, better posture). Built from LONE-STAR-LINKS main.
+
 ## A. Who and how
 - Steve (Walter Steven Smith) dictates by voice on his phone; terse. Replies phone-length, answer first, numbered items he can answer by number.
 - The session holder is the manager AND coder for: Frontier Casino slots, Rio Fireball roulette, Buzz Bites, Golf (Lone Star Links), Hold the Fort, Rio Showdown. Only spawn agents for big jobs (credit burn); all agents on Opus 5.5.
