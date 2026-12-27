@@ -3,6 +3,8 @@
 This block is the newest and wins over anything older in this file. Read it fully before touching code.
 The same block sits at the top of HANDOFF.md in both repos: RIO-SHOWDOWN (site) and LONE-STAR-LINKS (games server).
 
+## 2026-12-27 — golf_site: players' own golfers from a photo (MY GOLFER in the profile; golf_site/face is the face finder, loaded only when a photo is added). Built from LONE-STAR-LINKS main.
+
 ## 2026-12-27 — golf_site: new realistic golfer (draped clothes, real shoes, better posture). Built from LONE-STAR-LINKS main.
 
 ## A. Who and how
