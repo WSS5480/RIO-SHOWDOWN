@@ -673,3 +673,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-25 10:20 PM CT — Golf site: always draws the hole the match is on (Steve's hole 8 / hole 7 mix-up).
 - 2026-12-25 11:00 PM CT — Golf site: audit fixes (lost shots, stuck screens, accidental swings, first club, ties). Details in LONE-STAR-LINKS HANDOFF.md.
 - 2026-12-26 3:40 PM CT — Golf site: faster handoff between players, tap to skip.
+- 2026-12-26 11:55 PM CT — Golf site: reconnects fast on a weak signal.
