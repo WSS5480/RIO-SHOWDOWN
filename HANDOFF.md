@@ -686,3 +686,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-26 11:55 PM CT — Golf site: reconnects fast on a weak signal.
 - Dec 27 2026 8:15 PM: golf_site updated — round pictures are the golfer (not the photo) and zoom on touch (LONE-STAR-LINKS).
 - Dec 27 2026 9:18 PM: golf_site updated — outfits in MY GOLFER (shirt, style, pants, shoes, belt) (LONE-STAR-LINKS 3eafffc).
+- Dec 27 2026 10:30 PM: GAMEDAY CARDS: slots_site/sports.html + sports.js (one page, five games: ?g=gameday|stud|squares|line21|draw, &table=CODE) and five lobby cards in slots.js. Cards are real game lines from Oddable; play money only; PRACTICE tables use made-up games. Server and full notes: LONE-STAR-LINKS HANDOFF + SX-SPEC.md. Names for David's list: Gameday Hold'em, Parlay Stud, Scoreboard Poker, Line 21, Draw Duel, Gameday Cards.
