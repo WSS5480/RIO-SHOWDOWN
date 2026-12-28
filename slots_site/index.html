@@ -19,6 +19,15 @@
   #cards { display: grid; gap: 14px; }
   .gcard { display: block; position: relative; min-height: 210px; border-radius: 22px; padding: 14px 16px 16px; text-decoration: none; color: #fff; background-size: cover; background-position: center; border: 3px solid #d9a441; box-shadow: 0 10px 26px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,240,190,.3); overflow: hidden; }
   .gcard:active { transform: scale(.98); }
+  /* Gameday Cards (Dec 27 2026): five cards, five looks; the pictures are drawn in slots.js (sxCards) */
+  @font-face { font-family: Rye; src: url(fonts/rye.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Oswald; src: url(fonts/oswald600.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+  .gcard.sx { display: flex; flex-direction: column; justify-content: flex-end; min-height: 236px; } .gcard.sx h3 { margin: 104px 0 3px; line-height: 1.05; } .gcard.sx p { min-height: 54px; }
+  .gcard.sx-gameday { border-color: #ff9a2e; } .gcard.sx-gameday h3 { font: 600 clamp(24px, 8vw, 34px)/1.05 Oswald, system-ui; text-transform: uppercase; transform: skewX(-9deg); transform-origin: 0 100%; color: #fffbe9; text-shadow: 0 0 0 #ff9a2e, 2px 2px 0 #d95f00, 0 4px 8px #000; }
+  .gcard.sx-stud { border-color: #b9231f; } .gcard.sx-stud h3 { align-self: flex-start; font: 700 clamp(21px, 6.6vw, 29px)/1.1 'Courier New', Courier, monospace; color: #b9231f; text-shadow: none; border: 3px solid #b9231f; border-radius: 5px; padding: 4px 10px 2px; transform: rotate(-2deg); margin-bottom: 9px; } .gcard.sx-stud p { color: #2b2118; text-shadow: none; }
+  .gcard.sx-squares { border-color: #4b3f22; } .gcard.sx-squares h3 { font: 600 clamp(22px, 7vw, 31px)/1.05 Oswald, system-ui; letter-spacing: .06em; color: #ffb000; text-shadow: 0 0 14px rgba(255,176,0,.7); } .gcard.sx-squares p { color: #ffe9b8; }
+  .gcard.sx-line21 { border-color: #d7e0f2; } .gcard.sx-line21 h3 { font: italic 700 clamp(28px, 9vw, 40px)/1 Georgia, serif; color: #fbfdff; text-shadow: 0 3px 0 #0a1330; }
+  .gcard.sx-draw { border-color: #ffd166; } .gcard.sx-draw h3 { font: 400 clamp(26px, 8.6vw, 37px)/1 Rye, Georgia, serif; color: #ffe3a0; text-shadow: 0 3px 0 #3a0f2a, 0 0 12px #3a0f2a; }
   .gsyms { display: flex; gap: 6px; } .gsyms span { width: 48px; height: 48px; border-radius: 10px; background-size: cover; box-shadow: 0 0 0 2px #ffd24a, 0 4px 10px rgba(0,0,0,.6); }
   .gcard h3 { margin: 58px 0 2px; font: 900 clamp(22px, 7vw, 32px) Georgia, serif; color: #ffe27a; text-shadow: 0 3px 0 #5a2a05, 0 0 10px rgba(0,0,0,.8); }
   .gcard p { margin: 0 110px 0 0; font: 600 14px system-ui; color: #f3e2c0; text-shadow: 0 1px 3px #000; line-height: 1.3; }
