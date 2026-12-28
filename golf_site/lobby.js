@@ -2,7 +2,7 @@
 // "Waiting for <name>" banner. Its own file so it stays out of the swing/HUD code. One instruction on screen at a time.
 // A phone can be in several games: each is stored locally as {code, token, title, seen} (14 days) and checked with the
 // server by id. The transport is Net.ws (net.js); the server address is the one constant in net.js (SERVER).
-import { Looks, ava, addCss, createMyGolfer } from './myface.js?v=my6jhsyh';
+import { Looks, ava, addCss, createMyGolfer } from './myface.js?v=my6n4f06';
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GAMES = 'lsl-games', OLD = 'lsl-online', NAME = 'lsl-name', COLOR = 'lsl-color', ASKED = 'lsl-push-asked', KEEP = 14 * 24 * 3600e3;
@@ -524,7 +524,7 @@ export function createLobby(o) {
     if (!document.getElementById('bgPulseCss')) { const st = document.createElement('style'); st.id = 'bgPulseCss'; st.textContent = '@keyframes bgPulse{to{box-shadow:0 0 0 3px #fff3b0,0 0 22px #ffcf3f,0 5px 0 #8a5d00}}'; document.head.appendChild(st); }
   }
   let pulled = false;
-  function badge() { profButton(); if (!pulled && ptok()) { pulled = true; Looks.pull(); profPull().then(j => { if (j) { const b = document.getElementById('profBtn'); if (b) { b.remove(); profButton(); } badge(); } }); }
+  function badge() { profButton(); if (!pulled && ptok()) { pulled = true; Looks.pull().then(() => setTimeout(() => myGolfer.upgrade(() => !L.inMatch && !document.querySelector('#lobby') && !!document.getElementById('profBtn')), 2500)); profPull().then(j => { if (j) { const b = document.getElementById('profBtn'); if (b) { b.remove(); profButton(); } badge(); } }); }
     if (!Net.serverUrl()) return; if (ptok() && !L.acctSub) { L.acctSub = true; autoPush(); }
     const list = games(), inv = pullInv(); if (!list.length) return void inv.then(() => { if ((L.acctInv || []).length) setBadge([]); });
     inv.then(() => ensureNet().connect()).then(() => L.net.status(list.map(g => ({ code: g.code, token: g.token })))).then(setBadge, () => {});

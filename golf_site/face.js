@@ -4,7 +4,7 @@
 // light is evened out, the edges run into plain skin of the same tone, and the points give the shape numbers, hair and skin colours.
 //   makeLook(file | image) -> {look, face: Blob, pic: Blob, ed}   (throws FaceError with plain words to show)
 //   nudge(ed, n) -> {face, skin}   the same face a little lighter / darker;  fromSaved(faceUrl, look) -> ed, to change a saved golfer
-import { image } from './head.js?v=my6jhsyh';
+import { image } from './head.js?v=my6n4f06';
 export class FaceError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const S = 512, C0 = 768, cl = (x, a, b) => Math.min(b, Math.max(a, x)), sst = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
