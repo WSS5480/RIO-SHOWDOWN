@@ -1,7 +1,7 @@
 // Lone Star Links — the screens and HUD (DOM over the canvas). One instruction on screen at a time (#tip).
 // Every summary drills down: a player's score card -> hole-by-hole detail with Back. No sideways tables: wrapped cards.
 const G = window.Golf;
-import { ava } from './myface.js?v=my6gl25v';
+import { ava } from './myface.js?v=my6iw6ce';
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const yd = m => Math.round(m * G.YD), ft = m => Math.round(m * G.FT);

@@ -9,8 +9,8 @@
 //  - both hands are placed on the grip by two-bone arm IK with the fists wrapped round the shaft; feet stay planted on slopes / in sand by leg IK.
 // Until art/golfer.bin arrives (or if it can't) the simple golfer in oldgolfer.js stands in, with the same API.
 import * as THREE from './three.module.min.js';
-import { Golfer as SimpleGolfer } from './oldgolfer.js?v=my6gl25v';
-import { Head, loadHead } from './head.js?v=my6gl25v'; // the head: face texture, hair, cap, players' own faces
+import { Golfer as SimpleGolfer } from './oldgolfer.js?v=my6iw6ce';
+import { Head, loadHead } from './head.js?v=my6iw6ce'; // the head: face texture, hair, cap, players' own faces
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const TY = { float32: Float32Array, uint8: Uint8Array, uint16: Uint16Array, uint32: Uint32Array, int16: Int16Array, int8: Int8Array };
@@ -145,7 +145,7 @@ class RealGolfer {
   // ------------------------------------------------------------------ API (same as the simple golfer)
   setColor(c) {
     const k = new THREE.Color(c), lum = k.r * 0.3 + k.g * 0.59 + k.b * 0.11;
-    if (this.dye) this.dye.value.copy(k); this.mats.forEach(m => { if (m.name === 'shirt') m.color.copy(k); if (m.name === 'cap') m.color.copy(lum > 0.75 ? new THREE.Color(0x1d2733) : k.clone().multiplyScalar(0.85)); });
+    if (this.dye) this.dye.value.copy(k); this.mats.forEach(m => { if (m.name === 'shirt') m.color.copy(k); if (m.name === 'cap') { m.userData.ball = lum > 0.75 ? new THREE.Color(0x1d2733) : k.clone().multiplyScalar(0.85); m.color.copy(m.userData.own || m.userData.ball); } });
   }
   setClub(id) {
     this.club = id; const C = window.Golf && window.Golf.CLUB[id]; this.len = C ? C.len : 0.95; this.putt = id === 'PT';
