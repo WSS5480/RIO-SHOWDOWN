@@ -685,3 +685,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - 2026-12-26 3:40 PM CT — Golf site: faster handoff between players, tap to skip.
 - 2026-12-26 11:55 PM CT — Golf site: reconnects fast on a weak signal.
 - Dec 27 2026 8:15 PM: golf_site updated — round pictures are the golfer (not the photo) and zoom on touch (LONE-STAR-LINKS).
+- Dec 27 2026 9:18 PM: golf_site updated — outfits in MY GOLFER (shirt, style, pants, shoes, belt) (LONE-STAR-LINKS 3eafffc).
