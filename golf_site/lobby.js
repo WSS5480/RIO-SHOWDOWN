@@ -2,7 +2,7 @@
 // "Waiting for <name>" banner. Its own file so it stays out of the swing/HUD code. One instruction on screen at a time.
 // A phone can be in several games: each is stored locally as {code, token, title, seen} (14 days) and checked with the
 // server by id. The transport is Net.ws (net.js); the server address is the one constant in net.js (SERVER).
-import { Looks, ava, addCss, createMyGolfer } from './myface.js?v=my8d550q';
+import { Looks, ava, addCss, createMyGolfer } from './myface.js?v=my8dr3aw';
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GAMES = 'lsl-games', OLD = 'lsl-online', NAME = 'lsl-name', COLOR = 'lsl-color', ASKED = 'lsl-push-asked', KEEP = 14 * 24 * 3600e3;
