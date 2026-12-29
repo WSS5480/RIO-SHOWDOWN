@@ -4,8 +4,8 @@
 // (one atlas, one draw), landmarks, flag, cup, tee markers, ball + shadow + trail, aim marker, green-read grid, particles.
 // Engine frame (x right, y forward, z up) maps to Three as (x, z, -y).
 import * as THREE from './three.module.min.js';
-import { venueLayout, buildVenue } from './venue.js?v=my8aqcz8';
-import { bayFor } from './bay.js?v=my8aqcz8';
+import { venueLayout, buildVenue } from './venue.js?v=my8b5tgz';
+import { bayFor } from './bay.js?v=my8b5tgz';
 
 const G = window.Golf;
 export const V3 = (x, y, z) => new THREE.Vector3(x, z, -y);
