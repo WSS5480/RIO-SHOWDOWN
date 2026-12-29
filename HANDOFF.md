@@ -689,3 +689,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - Dec 27 2026 10:30 PM: GAMEDAY CARDS: slots_site/sports.html + sports.js (one page, five games: ?g=gameday|stud|squares|line21|draw, &table=CODE) and five lobby cards in slots.js. Cards are real game lines from Oddable; play money only; PRACTICE tables use made-up games. Server and full notes: LONE-STAR-LINKS HANDOFF + SX-SPEC.md. Names for David's list: Gameday Hold'em, Parlay Stud, Scoreboard Poker, Line 21, Draw Duel, Gameday Cards.
 - Dec 28 2026 12 AM: golf_site updated: waking the app from an alert or after 40 s away starts fresh into the same game (dead buttons, see LONE-STAR-LINKS HANDOFF).
 - Dec 28 2026 1:50 AM: golf_site updated: a set backswing no longer locks the arrows, clubs and drag (LONE-STAR-LINKS HANDOFF).
+- Dec 29 2026: golf_site updated: scorecard top right, touch fix after wake-up (LONE-STAR-LINKS HANDOFF).
