@@ -690,3 +690,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - Dec 28 2026 12 AM: golf_site updated: waking the app from an alert or after 40 s away starts fresh into the same game (dead buttons, see LONE-STAR-LINKS HANDOFF).
 - Dec 28 2026 1:50 AM: golf_site updated: a set backswing no longer locks the arrows, clubs and drag (LONE-STAR-LINKS HANDOFF).
 - Dec 29 2026: golf_site updated: scorecard top right, touch fix after wake-up (LONE-STAR-LINKS HANDOFF).
+- Dec 29 2026: golf_site updated: Laguna Madre skyline, causeway, launch (LONE-STAR-LINKS HANDOFF).
