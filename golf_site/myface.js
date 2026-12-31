@@ -3,7 +3,7 @@
 // add to the app for each persons profile." The photo work itself is src/face.js, loaded only when a photo is picked.
 // Server: POST /golf/look {t, look, face, pic} -> {ok, id} · POST /golf/look/remove {t} · GET /golf/look/mine?t= · GET /golf/look/<id> · <id>/face.jpg · <id>/pic.jpg
 import * as THREE from './three.module.min.js';
-import { Golfer } from './golfer.js?v=my8eb8lf';
+import { Golfer } from './golfer.js?v=myb459uj';
 
 const MINE = 'lsl-look', OKD = 'lsl-photo-ok', isId = id => typeof id === 'string' && /^[0-9a-f]{24}$/.test(id);
 export const Looks = {
@@ -98,7 +98,7 @@ export function createMyGolfer(o) { // {sheet, base, token, color(), back(), sig
   function work(file) {
     try { localStorage.setItem(OKD, '1'); } catch (e) {}
     const job = cur = {}; const el = o.sheet('<h2>MY GOLFER</h2><div class="spin"></div><div class="tip1 st">Opening your photo…</div><div class="note">The first time takes a little longer.</div>', () => { cur = null; home(); });
-    import('./face.js?v=my8eb8lf').then(F => F.makeLook(file, t => { if (cur === job) $q(el, '.st').textContent = t; })).then(r => { if (cur === job) edit(r); }, e => { if (cur !== job) return; if (e.name !== 'FaceError' && !e.code) console.warn('makeLook', e); home(e.code ? e.message : "That didn't work. Try another photo."); });
+    import('./face.js?v=myb459uj').then(F => F.makeLook(file, t => { if (cur === job) $q(el, '.st').textContent = t; })).then(r => { if (cur === job) edit(r); }, e => { if (cur !== job) return; if (e.name !== 'FaceError' && !e.code) console.warn('makeLook', e); home(e.code ? e.message : "That didn't work. Try another photo."); });
   }
   // r: a fresh result {look, face, pic, ed, canvas} or a saved golfer {look, id}
   function edit(r) {
@@ -122,7 +122,7 @@ export function createMyGolfer(o) { // {sheet, base, token, color(), back(), sig
     st.golfer.ready.then(() => { if (st.dead) return; const h = st.golfer.head, src = img || (r.id && Looks.full({ id: r.id, look: L }).face); if (!h) return; return h.setLook({ id: null, look: L, face: src }).then(ok => { wear(); const ld = $q(el, '.load'); if (ld) ld.remove(); if (!ok) say("Couldn't load your picture. Check your signal."); }); });
     el.querySelectorAll('.seg[data-k] button').forEach(b => { b.onclick = () => { const k = b.parentNode.dataset.k; if (k === 'pat') { fit().pat = +b.dataset.v; if (!fit().pat) delete L.fit.pat; say(''); show(); wear(); return; } if (k === 'beardLen') { const v = b.dataset.v; if (v === 'none') { L.beardAdd = false; } else { L.beardLen = +v; if (!((+L.beard || 0) > 0.3)) L.beardAdd = true; } } else if (k === 'glasses') { const v = b.dataset.v; if (v === 'sun') { L.shades = L.shades || tint; L.glasses = false; } else { delete L.shades; L.glasses = v === '1'; } } else L[k] = k === 'hairStyle' ? b.dataset.v : b.dataset.v === '1'; if (k === 'hairStyle' && L.cap && (b.dataset.v === 'bald' || b.dataset.v === 'full')) say('Turn the cap off to see it best'); else say(''); show(); redo(); }; });
     const rg = $q(el, 'input[type=range]'); rg.oninput = () => { L.build = Math.round(rg.value * 100) / 100; const G2 = st.golfer.impl; if (st.golfer.real && G2.setBuild) G2.setBuild(L.build); };
-    el.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { if (busy) return; skinJob = (async () => { const m = Math.max(-3, Math.min(3, n + +b.dataset.s)); if (m === n) return; busy = true; try { const F = await import('./face.js?v=my8eb8lf'); if (!ed) ed = await F.fromSaved(Looks.full({ id: r.id, look: L }).face, L); const q = await F.nudge(ed, m); n = m; face = q.face; canvas = q.canvas; L.skin = q.skin; redo(canvas); } catch (e) { console.warn('skin', e); say("Couldn't change that. Try again."); } busy = false; })(); }; });
+    el.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { if (busy) return; skinJob = (async () => { const m = Math.max(-3, Math.min(3, n + +b.dataset.s)); if (m === n) return; busy = true; try { const F = await import('./face.js?v=myb459uj'); if (!ed) ed = await F.fromSaved(Looks.full({ id: r.id, look: L }).face, L); const q = await F.nudge(ed, m); n = m; face = q.face; canvas = q.canvas; L.skin = q.skin; redo(canvas); } catch (e) { console.warn('skin', e); say("Couldn't change that. Try again."); } busy = false; })(); }; });
     const zb = $q(el, '[data-a=zoom]'); zb.onclick = () => { zb.textContent = st.zoom() ? 'FACE' : 'WHOLE BODY'; }; $q(el, '[data-a=other]').onclick = () => home();
     const sv = $q(el, '[data-a=save]'); sv.onclick = async () => { if (sv.disabled) return; sv.disabled = true; say('Saving…'); if (skinJob) await skinJob; busy = true; sv.disabled = true; say('Saving…'); try {
       const grab = k => fetch(Looks.full({ id: r.id, look: L }).face).then(x => { if (!x.ok) throw new Error("Couldn't load your picture. Try again."); return x.blob(); }), f = face || await grab('face'); if ($q(el, '.mg .load')) throw new Error('Your golfer is still loading. Try again.'); const p = await st.shot();

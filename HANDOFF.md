@@ -698,3 +698,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - Dec 29 2026: golf_site updated: rocket fire centered (LONE-STAR-LINKS HANDOFF).
 - Dec 29 2026: golf_site updated: rocket sound, rumble, sonic boom (LONE-STAR-LINKS HANDOFF).
 - Dec 29 2026: golf_site updated: look during the swing, clean rocket view, menu fits the unfolded phone (LONE-STAR-LINKS HANDOFF).
+- Dec 30 2026: golf_site updated: cleaner, clearer picture, HUD without boxes (LONE-STAR-LINKS HANDOFF).
