@@ -1,14 +1,14 @@
 // Lone Star Links — the app: renderer + loop, screens, turn flow, trackball swing input, shot playback, cameras,
 // sound/particle cues, auto quality, practice tee, and the debug hook (window.__golf) the capture scripts drive.
 import * as THREE from './three.module.min.js';
-import { makeTextures, loadArt } from './tex.js?v=myb78l1l';
-import { createWorld, V3 } from './world.js?v=myb78l1l';
-import { Golfer } from './golfer.js?v=myb78l1l';
-import { Looks, ava } from './myface.js?v=myb78l1l';
-import { createUI, yd, ft, toPar } from './ui.js?v=myb78l1l';
-import { createAuto } from './auto.js?v=myb78l1l';
-import { showHowTo, showControls } from './howto.js?v=myb78l1l';
-import { createLobby } from './lobby.js?v=myb78l1l';
+import { makeTextures, loadArt } from './tex.js?v=myb81l3h';
+import { createWorld, V3 } from './world.js?v=myb81l3h';
+import { Golfer } from './golfer.js?v=myb81l3h';
+import { Looks, ava } from './myface.js?v=myb81l3h';
+import { createUI, yd, ft, toPar } from './ui.js?v=myb81l3h';
+import { createAuto } from './auto.js?v=myb81l3h';
+import { showHowTo, showControls } from './howto.js?v=myb81l3h';
+import { createLobby } from './lobby.js?v=myb81l3h';
 
 var post = null;
 const G = window.Golf, SFX = window.SFX, QS = new URLSearchParams(location.search);
@@ -369,7 +369,8 @@ function refreshAim(force) {
   if (putt) {
     const sc = puttSc(), dr = H().kind === 'putt' ? G.puttRemain(H(), b.x, b.y) : d; world.showShape(null);
     // the line with break: where this aim goes at a sensible pace (finishing ~0.4 m past the cup on the flat)
-    const pp = G.predict(s, { club: 'PT', aim: A.aim, power: Math.min(1, (Math.min(dr, d + 6) + 0.4) / sc), path: 0 }); AP.putt(pp.samples);
+    // if that pace would spin off the edge of the cup, show a softer one that drops (the line used to jump sideways out of the hole)
+    const at = past => G.predict(s, { club: 'PT', aim: A.aim, power: Math.min(1, (H().kind === 'putt' ? Math.min(dr, d + 6) + past : G.puttNeed(H(), b.x, b.y, past)) / sc), path: 0 }); let pp = at(0.4); if (pp.out !== 'cup' && (pp.events || []).some(e => e.type === 'lipout')) for (const past of [0.2, 0.05, 0.6]) { const q = at(past); if (q.out === 'cup') { pp = q; break; } } AP.putt(pp.samples);
     U.setClub('PT', Math.round(sc * G.FT), 'normal');
     const h = H(); let lat = 0; const ca = Math.cos(A.aim), sa = Math.sin(A.aim); for (let k = 1; k <= 6; k++) { const t = Math.min(d, 12) * k / 6, gr = G.gradAt(h, b.x + sa * t, b.y + ca * t); lat += gr[0] * ca - gr[1] * sa; }
     U.setHud(s, { putt: true, elev: G.heightAt(h, h.pin.x, h.pin.y) - b.z, brk: Math.abs(lat / 6) < 0.004 ? 'Straight' : lat > 0 ? 'Breaks left' : 'Breaks right' });

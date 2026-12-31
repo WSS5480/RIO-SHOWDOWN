@@ -700,3 +700,4 @@ then his live-dealer screen recording: "Like this look. Including the table.")
 - Dec 29 2026: golf_site updated: look during the swing, clean rocket view, menu fits the unfolded phone (LONE-STAR-LINKS HANDOFF).
 - Dec 30 2026: golf_site updated: cleaner, clearer picture, HUD without boxes (LONE-STAR-LINKS HANDOFF).
 - Dec 31 2026: golf_site updated: real 3D trees (LONE-STAR-LINKS HANDOFF).
+- Dec 31 2026: golf_site updated: fringe putts, putt line, tree flicker (LONE-STAR-LINKS HANDOFF; games server deployed with it).
